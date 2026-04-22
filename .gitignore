@@ -21,8 +21,16 @@ Thumbs.db
 # AI Tools (OpenCode, Claude, etc.)
 .opencode/
 opencode*.json
-.opencode/
+/.opencode/
 .claude/
+agents.json
+agent*.json
+session*
+*.session*
+
+# Session Storage
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitkeep
 
 # Logs & Cache
 /storage/debugbar/
