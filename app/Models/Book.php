@@ -1,0 +1,111 @@
+<?php
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Book extends Model
+{
+    protected $fillable = [
+        'isbn', 'title', 'slug', 'author_id', 'publisher_id', 'category_id',
+        'publish_year', 'total_pages', 'language', 'cover', 'synopsis',
+        'stock', 'available_stock', 'late_fee_per_day', 'is_active',
+        'edition', 'weight', 'width', 'length', 'shelf_location', 'is_featured',
+        'risk_level', 'replacement_price'
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+        'is_featured' => 'boolean',
+        'weight' => 'decimal:2',
+        'width' => 'decimal:1',
+        'length' => 'decimal:1',
+        'replacement_price' => 'decimal:0',
+    ];
+
+    public function getRiskLabelAttribute(): string
+    {
+        return match($this->risk_level) {
+            'high' => 'Langka',
+            'medium' => 'Terbatas',
+            default => 'Umum',
+        };
+    }
+
+    public function getRiskColorAttribute(): string
+    {
+        return match($this->risk_level) {
+            'high' => 'red',
+            'medium' => 'orange',
+            default => 'green',
+        };
+    }
+
+    public function getMaxLoanAttribute(): int
+    {
+        return match($this->risk_level) {
+            'high' => 1,
+            'medium' => 2,
+            default => 5,
+        };
+    }
+
+    public function getFineMultiplierAttribute(): int
+    {
+        return match($this->risk_level) {
+            'high' => 3,
+            'medium' => 2,
+            default => 1,
+        };
+    }
+
+    public function getReplacementPriceAttribute(): int
+    {
+        return $this->replacement_price ?? ($this->late_fee_per_day * 100);
+    }
+
+    public function author()
+    {
+        return $this->belongsTo(Author::class);
+    }
+
+    public function publisher()
+    {
+        return $this->belongsTo(Publisher::class);
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function loans()
+    {
+        return $this->hasMany(BookLoan::class);
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->available_stock > 0;
+    }
+
+    public function getCoverUrlAttribute(): string
+    {
+        if ($this->cover) {
+            return asset('storage/' . $this->cover);
+        }
+        return asset('images/default-book.png');
+    }
+
+    public function requiresDeposit(): bool
+    {
+        return $this->risk_level === 'high';
+    }
+
+    public function getDepositAmountAttribute(): int
+    {
+        if (!$this->requiresDeposit()) {
+            return 0;
+        }
+        return $this->replacement_price ?? 0;
+    }
+}

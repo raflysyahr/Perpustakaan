@@ -1,0 +1,52 @@
+# Laravel specific
+/vendor/
+/node_modules/
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+/.vscode/
+/.settings.json
+/.project
+
+# AI Tools (OpenCode, Claude, etc.)
+.opencode/
+opencode*.json
+.opencode/
+.claude/
+
+# Logs & Cache
+/storage/debugbar/
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/framework/cache/*
+!/storage/framework/cache/.gitkeep
+/storage/framework/views/*.php
+!/storage/framework/views/.gitkeep
+/app/bootstrap/cache/*
+!/app/bootstrap/cache/.gitkeep
+
+# NPM/Yarn
+npm-debug.log
+yarn-error.log
+package-lock.json
+
+# Composer
+composer.phar
+
+# Testing
+.phpunit.cache/
+
+# Misc
+.fleet
+.taskkey
+.phpactor.json

@@ -1,0 +1,93 @@
+<?php
+namespace App\Http\Controllers;
+
+use App\Models\Book;
+use App\Models\Category;
+use App\Models\Author;
+use App\Models\Notification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use App\Models\User;
+
+class HomeController extends Controller
+{
+    public function index()
+    {
+        return view('home');
+    }
+
+    public function profile()
+    {
+        $user = Auth::user();
+        return view('user.profile', compact('user'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+
+        $request->validate([
+            'name'     => 'required|string|max:100',
+            'username' => 'nullable|string|max:50|alpha_dash|unique:users,username,' . $user->id,
+            'phone'    => 'nullable|string|max:20',
+            'address'  => 'nullable|string|max:500',
+            'avatar'   => 'nullable|image|max:1024',
+            'password' => 'nullable|min:8|confirmed',
+        ]);
+
+        $data = $request->only(['name', 'phone', 'address']);
+
+        if ($request->filled('username') && $request->username !== $user->username) {
+            $data['username'] = $request->username;
+        }
+
+        if ($request->hasFile('avatar')) {
+            if ($user->avatar) Storage::disk('public')->delete($user->avatar);
+            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        }
+
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $user->update($data);
+
+        return back()->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    public function markNotificationRead($id)
+    {
+        $notif = Notification::where('user_id', Auth::id())->findOrFail($id);
+        $notif->update(['is_read' => true]);
+        return back();
+    }
+
+    public function notifications()
+    {
+        $notifications = Auth::user()->notifications()->paginate(20);
+        return view('user.notifications', compact('notifications'));
+    }
+
+    public function checkUsername(Request $request)
+    {
+        $username = $request->query('username');
+        $currentUser = Auth::user();
+
+        if (!$username) {
+            return response()->json(['available' => false, 'message' => 'Username diperlukan']);
+        }
+
+        if ($username === $currentUser->username) {
+            return response()->json(['available' => 'same', 'message' => 'Tidak berubah']);
+        }
+
+        $exists = User::where('username', $username)->exists();
+
+        return response()->json([
+            'available' => !$exists,
+            'message' => $exists ? 'Username sudah digunakan' : 'Username tersedia'
+        ]);
+    }
+}

@@ -1,0 +1,278 @@
+{{-- resources/views/books/show.blade.php --}}
+@extends('layouts.app')
+@section('title', $book->title)
+
+@section('content')
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <a href="{{ route('books.index') }}" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-primary-600 mb-6 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Kembali ke Koleksi
+    </a>
+
+    <div class="bg-white rounded-3xl shadow-sm border border-ink-100 overflow-hidden">
+        <div class="grid md:grid-cols-3 gap-0">
+            {{-- Cover --}}
+            <div class="relative bg-gradient-to-br from-ink-100 to-ink-200 flex items-center justify-center p-8 min-h-[320px]">
+                <img src="{{ $book->cover }}" alt="{{ $book->title }}"
+                    class="max-h-80 w-auto shadow-2xl rounded-lg animate-float"
+                    onerror="this.src='https://via.placeholder.com/250x380/e07710/fff?text=📚'">
+                <div class="absolute top-4 left-4">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold {{ $book->isAvailable() ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white' }}">
+                        {{ $book->isAvailable() ? '✓ Tersedia' : '✗ Tidak Tersedia' }}
+                    </span>
+                </div>
+            </div>
+
+            {{-- Info --}}
+            <div class="md:col-span-2 py-8 px-6">
+                <div class="flex flex-col items-start justify-between gap-4 mb-1">
+                    <div class="grid grid-cols-2 gap-2 ">
+                        <span class="px-2 py-1 flex items-center justify-center rounded-lg text-xs font-medium" style="background-color: {{ $book->category->color }}20; color: {{ $book->category->color }}">
+                            {{ $book->category->name }}
+                        </span>
+                        <span class="px-2 py-1 flex items-center  justify-center  rounded-lg text-xs font-medium
+                            @if($book->risk_level === 'high') bg-red-100 text-red-700 border border-red-300
+                            @elseif($book->risk_level === 'medium') bg-orange-100 text-orange-700 border border-orange-300
+                            @else bg-green-100 text-green-700 border border-green-300
+                            @endif">
+                            ⛑️ {{ $book->risk_label }}
+                        </span>
+                    </div>
+                    @if($book->isbn)
+                        <span class="text-xs text-ink-400">ISBN: {{ $book->isbn }}</span>
+                    @endif
+                </div>
+
+                <h1 class="font-display text-2xl sm:text-3xl font-bold text-ink-900 mt-3 mb-2">{{ $book->title }}</h1>
+                <p class="text-ink-500 mb-6 flex items-center gap-2">
+                    @if($book->author->photo)
+                        <img src="{{ asset('/storage/'.$book->author->photo) }}" alt="{{ $book->author->name }}" class="w-8 h-8 rounded-full object-cover border border-ink-200">
+                    @else
+                        <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-sm border border-primary-200">
+                            {{ strtoupper(substr($book->author->name, 0, 1)) }}
+                        </div>
+                    @endif
+                    oleh <a href="{{ route('books.index', ['author' => $book->author_id]) }}" class="text-primary-600 font-semibold hover:underline">{{ $book->author->name }}</a>
+                </p>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
+                    @php
+                    $totalBorrowers = \App\Models\BookLoan::where('book_id', $book->id)->whereIn('status', ['active', 'overdue', 'returned'])->count();
+                    if ($totalBorrowers > 1000) {
+                        $displayBorrowers = round($totalBorrowers / 1000, 1) . 'k+';
+                    } elseif ($totalBorrowers > 99) {
+                        $displayBorrowers = '99+';
+                    } else {
+                        $displayBorrowers = $totalBorrowers . ' kali';
+                    }
+                    $details = [
+                        ['label' => 'Penerbit', 'value' => $book->publisher->name, 'html' => false],
+                        ['label' => 'Tahun Terbit', 'value' => $book->publish_year, 'html' => false],
+                        ['label' => 'Bahasa', 'value' => $book->language, 'html' => false],
+                        ['label' => 'Halaman', 'value' => $book->total_pages ? $book->total_pages . ' hal.' : '—', 'html' => false],
+                        ['label' => 'Stok', 'value' => $book->available_stock . '/' . $book->stock . ' tersedia', 'html' => false],
+                        ['label' => 'Denda/hari', 'value' => 'Rp ' . number_format($book->late_fee_per_day, 0, ',', '.'), 'html' => false],
+                        ['label' => 'Harga Ganti', 'value' => 'Rp ' . number_format($book->replacement_price, 0, ',', '.'), 'html' => false],
+                        ['label' => 'Total Dipinjam', 'value' => '<span class="cursor-pointer hover:text-primary-600 transition-colors" title="Klik untuk detail" onclick="showBorrowersModal(' . $totalBorrowers . ')">' . $displayBorrowers . '</span>', 'html' => true],
+                    ];
+                    @endphp
+                    @foreach($details as $detail)
+                    <div class="bg-ink-50 rounded-xl p-3">
+                        <p class="text-xs text-ink-400 mb-0.5">{{ $detail['label'] }}</p>
+                        @if(isset($detail['html']) && $detail['html'])
+                            <p class="text-sm font-semibold text-ink-800">{!! $detail['value'] !!}</p>
+                        @else
+                            <p class="text-sm font-semibold text-ink-800">{{ $detail['value'] }}</p>
+                        @endif
+                    </div>
+                    @endforeach
+                </div>
+
+                @if($book->synopsis)
+                <div class="mb-6">
+                    <h3 class="font-semibold text-ink-800 text-sm mb-2">Sinopsis</h3>
+                    <p class="text-sm text-ink-600 leading-relaxed">{{ $book->synopsis }}</p>
+                </div>
+                @endif
+
+                {{-- Action Buttons --}}
+                @auth
+                    @if(auth()->user()->isAdmin())
+                        <div class="flex gap-3">
+                            <a href="{{ route('admin.books.edit', $book) }}" class="flex-1 text-center py-3 border-2 border-primary-300 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 text-sm transition-colors">Edit Buku</a>
+                        </div>
+                    @else
+                        @php
+                            $activeLoan = \App\Models\BookLoan::where('user_id', auth()->id())
+                                ->where('book_id', $book->id)
+                                ->whereIn('status', ['active', 'overdue'])
+                                ->first();
+                            $pendingRequest = \App\Models\LoanRequest::where('user_id', auth()->id())
+                                ->where('book_id', $book->id)
+                                ->where('status', 'pending')
+                                ->first();
+                        @endphp
+
+                        @if($activeLoan)
+                            {{-- User has this book borrowed - show extend option --}}
+                            <div class="space-y-3">
+                                <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
+                                    <p class="text-sm text-blue-800 font-medium">📚 Sedang Dipinjam</p>
+                                    <p class="text-xs text-blue-600 mt-1">Batas kembali: {{ $activeLoan->due_date->format('d M Y') }}</p>
+                                    @if($activeLoan->is_extended)
+                                        <p class="text-xs text-green-600 mt-1">✓ Diperpanjang {{ $activeLoan->extended_at->format('d M') }}</p>
+                                    @endif
+                                </div>
+
+                                @php
+                                    $canExtend = $activeLoan->canExtend();
+                                    $hasQueue = \App\Models\Booking::where('book_id', $book->id)->where('status', 'waiting')->exists();
+                                @endphp
+
+                                @if($canExtend)
+                                    <form method="POST" action="{{ route('user.loan.extend', $activeLoan) }}">
+                                        @csrf @method('PUT')
+                                        <button type="submit" class="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-500 text-white font-medium rounded-xl hover:bg-blue-600 text-sm">
+                                            ⏰ Perpanjang 3 Hari
+                                        </button>
+                                    </form>
+                                @elseif($hasQueue)
+                                    <div class="p-2 bg-amber-50 border border-amber-200 rounded-xl text-center">
+                                        <span class="text-xs text-amber-700">Tidak dapat perpanjang - ada antrian buku</span>
+                                    </div>
+                                @elseif($activeLoan->is_extended)
+                                    <div class="p-2 bg-ink-50 border border-ink-200 rounded-xl text-center">
+                                        <span class="text-xs text-ink-500">Batasi perpanjangan (5 hari)</span>
+                                    </div>
+                                @endif
+                            @else
+                            @if($book->isAvailable() || $pendingRequest)
+                            @if($book->requiresDeposit())
+                                <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl mb-3">
+                                    <div class="flex items-center gap-2">
+                                        <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.403-2.599-1M12 8V7"/></svg>
+                                        <div>
+                                            <p class="text-sm font-medium text-amber-800">Deposit Diperlukan</p>
+                                            <p class="text-xs text-amber-600">Rp {{ number_format($book->deposit_amount, 0, ',', '.') }} - akan dikembalikan setelah buku dikembalikan</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+                            <form method="POST" action="{{ $pendingRequest ? route('user.loan-requests.cancel', $book) : route('user.request-loan', $book) }}">
+                                @csrf
+                                @if($pendingRequest)
+                                    <input type="hidden" name="_method" value="DELETE">
+                                @endif
+                                <button type="submit" class="w-full py-3.5 font-semibold rounded-xl hover:shadow-lg transition-all hover:-translate-y-0.5 text-sm {{ $pendingRequest ? 'bg-red-500 text-white hover:bg-red-600' : 'bg-gradient-to-r from-primary-500 to-primary-700 text-white hover:shadow-primary-200' }}">
+                                    {{ $pendingRequest ? '❌ Batalkan Pengajuan' : '📚 Ajukan Peminjaman' }}
+                                </button>
+                            </form>
+
+                            @php
+                                $inWishlist = \App\Models\Wishlist::where('user_id', auth()->id())->where('book_id', $book->id)->exists();
+                            @endphp
+                            @if(!$inWishlist)
+                            <form method="POST" action="{{ route('user.wishlist.add', $book) }}" class="mt-2">
+                                @csrf
+                                <button type="submit" class="w-full py-2 border border-pink-300 text-pink-600 font-medium rounded-xl hover:bg-pink-50 text-sm">
+                                    💝 Tambah ke Wishlist
+                                </button>
+                            </form>
+                            @else
+                            <div class="mt-2 p-2 bg-pink-50 border border-pink-200 rounded-xl text-center">
+                                <span class="text-xs text-pink-600">💝 Sudah di Wishlist</span>
+                            </div>
+                            @endif
+                        @else
+                            @php
+                                $userBooking = \App\Models\Booking::where('user_id', auth()->id())
+                                    ->where('book_id', $book->id)
+                                    ->whereIn('status', ['waiting', 'active'])
+                                    ->first();
+                            @endphp
+                            @if($userBooking)
+                                <div class="space-y-2">
+                                    <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                                        <p class="text-sm text-amber-800 font-medium">
+                                            @if($userBooking->status === 'active')
+                                                📅 Booking Aktif! Segera lakukan peminjaman
+                                            @else
+                                                📅 Anda dalam antrian booking
+                                            @endif
+                                        </p>
+                                        @if($userBooking->status === 'active' && $userBooking->expires_at)
+                                            <p class="text-xs text-amber-600">Batas waktu: {{ $userBooking->expires_at->format('H:i') }}</p>
+                                        @else
+                                            <p class="text-xs text-amber-600">Anda akan di-notify saat giliran tiba</p>
+                                        @endif
+                                    </div>
+                                    <form method="POST" action="{{ route('user.booking.cancel', $userBooking) }}">
+                                        @csrf
+                                        <button type="submit" class="w-full py-2.5 border border-red-300 text-red-600 font-medium rounded-xl hover:bg-red-50 text-sm">
+                                            Batalkan Booking
+                                        </button>
+                                    </form>
+</div>
+                            @else
+                                <form method="POST" action="{{ route('user.book-loan', $book) }}">
+                                    @csrf
+                                    <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-amber-200 transition-all hover:-translate-y-0.5 text-sm">
+                                        📅 Booking Buku
+                                    </button>
+                                </form>
+                                <p class="text-xs text-ink-400 text-center mt-2">Buku tidak tersedia, masuk antrian untuk prioritas</p>
+                            @endif
+                        @endif
+                        @endif
+                    @endauth
+                @else
+                    <a href="{{ route('login') }}" class="block w-full text-center py-3.5 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg transition-all text-sm">
+                        Masuk untuk Meminjam
+                    </a>
+                @endauth
+            </div>
+        </div>
+    </div>
+
+    {{-- Related Books --}}
+    @if($relatedBooks->isNotEmpty())
+    <div class="bg-white rounded-3xl  shadow-sm border border-ink-100 overflow-hidden mt-12 p-6 mx-auto">
+        <h2 class="font-display text-xl font-bold text-ink-900 mb-4">Buku Lain oleh {{ $book->author->name }}</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            @foreach($relatedBooks as $related)
+            <a href="{{ route('books.show', $related->slug) }}" class="group block">
+                <div class="overflow-hidden rounded-xl shadow-md hover-lift">
+                    <img src="{{ $related->cover }}" alt="{{ $related->title }}"
+                        class="w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-300"
+                        onerror="this.src='https://via.placeholder.com/200x300/e07710/fff?text=📚'">
+                </div>
+                <p class="mt-2 text-xs font-semibold text-ink-700 line-clamp-2 group-hover:text-primary-600 transition-colors">{{ $related->title }}</p>
+            </a>
+            @endforeach
+        </div>
+    </div>
+    @endif
+</div>
+    {{-- Modal Jumlah Peminjam --}}
+    <dialog id="borrowersModal" class="rounded-2xl shadow-xl max-w-sm w-90 mx-auto p-0 backdrop:bg-ink-900/30">
+        <div class="bg-white rounded-2xl overflow-hidden">
+            <div class="bg-gradient-to-r from-primary-500 to-primary-700 px-6 py-4 text-white flex items-center justify-between gap-3">
+                <h3 class="font-display text-lg font-bold">Total Peminjam</h3>
+                <button type="button" onclick="document.getElementById('borrowersModal').close()" class="text-white/80 hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-6 text-center">
+                <p id="borrowersCount" class="font-display text-5xl font-bold text-primary-600">—</p>
+                <p class="text-ink-500 text-sm mt-2">kali dipinjam</p>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        function showBorrowersModal(total) {
+            document.getElementById('borrowersCount').textContent = total.toLocaleString('id-ID');
+            document.getElementById('borrowersModal').showModal();
+        }
+    </script>
+@endsection
