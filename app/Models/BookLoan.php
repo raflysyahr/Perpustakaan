@@ -107,7 +107,7 @@ class BookLoan extends Model
 
         if ($this->is_extended && $this->extended_at) {
             $daysSinceExtended = $this->extended_at->diffInDays(now());
-            if ($daysSinceExtended < 5) {
+            if ($daysSinceExtended < 7) {
                 return false;
             }
         }

@@ -230,7 +230,8 @@ php artisan serve
 ### 3. Perpanjangan
 
 - Klik "Perpanjangan" di peminjaman aktif
-- Maks 3 hari, hanya 1x
+- Maks 3 hari, hanya 1x dalam seminggu
+- Reset lagi seminggu setelah melakukan perpanjangan
 - Tidak bisa jika ada antrian (booking waiting)
 
 ### 4. Booking (Antrian)
