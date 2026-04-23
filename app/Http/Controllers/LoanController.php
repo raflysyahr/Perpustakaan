@@ -134,6 +134,10 @@ class LoanController extends Controller
     {
         $user = Auth::user();
 
+        if (!$user->phone_verified) {
+            return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu sebelum meminjam buku.');
+        }
+
         // Check if user can borrow based on booking rules
         if (!Booking::canUserBorrow($user->id, $book->id, $book)) {
             $activeBookings = Booking::getActiveBookingsCount($book->id);
@@ -175,6 +179,10 @@ class LoanController extends Controller
     public function bookLoan(Request $request, Book $book)
     {
         $user = Auth::user();
+
+        if (!$user->phone_verified) {
+            return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu.');
+        }
 
         // Check if user already has any booking for this book
         $existingBooking = Booking::where('user_id', $user->id)

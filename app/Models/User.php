@@ -1,6 +1,7 @@
 <?php
 namespace App\Models;
 
+use App\Services\SmsService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -17,7 +18,117 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $hidden = ['password', 'remember_token'];
 
-    protected $casts = ['email_verified_at' => 'datetime'];
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'phone_verified' => 'boolean',
+        'phone_verify_expires_at' => 'datetime',
+    ];
+
+    public function isPhoneVerified(): bool
+    {
+        return $this->phone_verified === true;
+    }
+
+    public function canVerifyPhone(): bool
+    {
+        if ($this->phone_verified) {
+            return false;
+        }
+        
+        if (!$this->phone_verify_code || !$this->phone_verify_expires_at) {
+            return false;
+        }
+        
+        return $this->phone_verify_expires_at->isFuture();
+    }
+
+    public function sendPhoneVerificationCode(): bool
+    {
+        if (!$this->phone) {
+            return false;
+        }
+
+        $code = strtoupper(substr(md5(uniqid()), 0, 6));
+
+        $this->update([
+            'phone_verify_code' => $code,
+            'phone_verify_expires_at' => now()->addMinutes(10),
+        ]);
+
+        $sms = new SmsService();
+        $sms->sendOtp($this->phone, $code);
+
+        Notification::create([
+            'user_id' => $this->id,
+            'title' => 'Kode Verifikasi HP',
+            'message' => "Kode verifikasi nomor HP Anda: $code. Berlaku 10 menit.",
+            'type' => 'info',
+            'icon' => 'phone',
+        ]);
+
+        return true;
+    }
+
+    public function verifyPhone(string $code): bool
+    {
+        if (!$this->canVerifyPhone()) {
+            return false;
+        }
+        
+        if (strtoupper($code) !== strtoupper($this->phone_verify_code)) {
+            return false;
+        }
+        
+        $this->update([
+            'phone_verified' => true,
+            'phone_verify_code' => null,
+            'phone_verify_expires_at' => null,
+        ]);
+        
+        return true;
+    }
+
+    public static function isTemporaryPhone(string $phone): bool
+    {
+        $phone = preg_replace('/[^0-9]/', '', $phone);
+        
+        // Daftar prefix nomor sementara ( Indonesia )
+        $tempPrefixes = [
+            '62811', // Axis
+            '62812',
+            '62813',
+            '62814',
+            '62815',
+            '62816',
+            '62817',
+            '62818',
+            '62819',
+            '62821', // Tri
+            '62822',
+            '62823',
+            '62852', // Indosat
+            '62853',
+            '62854',
+            '62855',
+            '62856',
+            '62857',
+            '62858',
+            '62877', // Smartfren
+            '62878',
+            '62879',
+        ];
+        
+        foreach ($tempPrefixes as $prefix) {
+            if (str_starts_with($phone, $prefix)) {
+                return true;
+            }
+        }
+        
+        // Cek via API (opsional)
+        // bisa integrate dengan free API seperti number Verification
+        
+        return false;
+    }
 
     public function isAdmin(): bool
     {

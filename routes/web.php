@@ -12,6 +12,7 @@ use App\Http\Controllers\AuthorController;
 use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\PhoneVerificationController;
 
 // Auth Routes
 Route::middleware(['guest'])->group(function () {
@@ -55,6 +56,12 @@ Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(fu
     Route::get('/profile/check-username', [HomeController::class, 'checkUsername'])->name('profile.check-username');
     Route::post('/notifications/{id}/read', [HomeController::class, 'markNotificationRead'])->name('notification.read');
     Route::get('/notifications', [HomeController::class, 'notifications'])->name('notifications');
+    
+    // Phone Verification
+    Route::get('/phone-verify', [PhoneVerificationController::class, 'show'])->name('phone-verify');
+    Route::post('/phone-verify/send', [PhoneVerificationController::class, 'sendCode'])->name('phone-verify.send');
+    Route::post('/phone-verify/verify', [PhoneVerificationController::class, 'verify'])->name('phone-verify.verify');
+    Route::post('/phone-verify/resend', [PhoneVerificationController::class, 'resend'])->name('phone-verify.resend');
 });
 
 // Admin Routes
