@@ -2,6 +2,7 @@
 namespace App\Models;
 
 use App\Services\SmsService;
+use App\Helpers\AssetHelper;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -23,6 +24,11 @@ class User extends Authenticatable implements MustVerifyEmail
         'phone_verified' => 'boolean',
         'phone_verify_expires_at' => 'datetime',
     ];
+
+    public function getAvatarUrlAttribute(): string
+    {
+        return AssetHelper::image($this->avatar, 'images/default-avatar.png');
+    }
 
     public function isPhoneVerified(): bool
     {
@@ -152,7 +158,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function totalFines()
     {
-        return $this->loans()->where('fine_paid', false)->sum('fine_amount');
+        // Hitung semua denda yang belum dibayar dari semua loan (active + returned)
+        return $this->loans()
+            ->where('fine_amount', '>', 0)
+            ->where('fine_paid', false)
+            ->sum('fine_amount');
     }
 
     public function notifications()

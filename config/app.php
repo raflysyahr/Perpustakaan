@@ -13,7 +13,30 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Perpustakaan'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Logo
+    |--------------------------------------------------------------------------
+    |
+    | This value is the logo path of your application, which will be used when the
+    | application needs to display the logo.
+    |
+    */
+
+    'logo' => env('APP_LOGO', '/assets/logo.png'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Application Favicon
+    |--------------------------------------------------------------------------
+    |
+    | This value is the favicon path of your application, which will be used in the browser tab.
+    |
+    */
+
+    'favicon' => env('APP_FAVICON', '/assets/favicon.ico'),
 
     /*
     |--------------------------------------------------------------------------

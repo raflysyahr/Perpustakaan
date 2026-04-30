@@ -14,6 +14,20 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\PhoneVerificationController;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // Auth Routes
 Route::middleware(['guest'])->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
@@ -35,9 +49,14 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->midd
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/books', [BookController::class, 'index'])->name('books.index');
 Route::get('/books/{book:slug}', [BookController::class, 'show'])->name('books.show');
+Route::get('/books/{book:slug}/ebook', [BookController::class, 'viewEbook'])->name('books.ebook')->middleware('auth');
+
+    // 2. Stream PDF — dipanggil fetch() di JS, bukan dibuka langsung
+Route::get('/books/{book:slug}/ebook/stream', [BookController::class, 'streamEbook'])->name('books.ebook.stream')->middleware('auth');
+
 
 // User Routes (butuh email terverifikasi)
-Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(function () {
+Route::middleware(['auth', 'verified', 'user.role'])->prefix('user')->name('user.')->group(function () {
     Route::get('/loans', [LoanController::class, 'myLoans'])->name('loans');
     Route::get('/dashboard', [LoanController::class, 'userDashboard'])->name('dashboard');
     Route::get('/wishlist', [LoanController::class, 'myWishlist'])->name('wishlist');
@@ -56,7 +75,7 @@ Route::middleware(['auth', 'verified'])->prefix('user')->name('user.')->group(fu
     Route::get('/profile/check-username', [HomeController::class, 'checkUsername'])->name('profile.check-username');
     Route::post('/notifications/{id}/read', [HomeController::class, 'markNotificationRead'])->name('notification.read');
     Route::get('/notifications', [HomeController::class, 'notifications'])->name('notifications');
-    
+
     // Phone Verification
     Route::get('/phone-verify', [PhoneVerificationController::class, 'show'])->name('phone-verify');
     Route::post('/phone-verify/send', [PhoneVerificationController::class, 'sendCode'])->name('phone-verify.send');
@@ -109,3 +128,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         return response()->json(['expired' => $count]);
     });
 });
+
+// Public Authors & Publishers
+Route::get('/authors', [AuthorController::class, 'publicIndex'])->name('authors.index');
+Route::get('/publishers', [PublisherController::class, 'publicIndex'])->name('publishers.index');
+Route::get('/categories', [CategoryController::class, 'publicIndex'])->name('categories.index');
+Route::get('/categories/{category:slug}', [CategoryController::class, 'publicShow'])->name('categories.show');

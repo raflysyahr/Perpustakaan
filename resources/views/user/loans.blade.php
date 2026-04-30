@@ -12,7 +12,7 @@
     </div>
 
     {{-- Summary Cards --}}
-    <div class="grid grid-cols-3 gap-4 mb-8">
+    <div class="grid grid-cols-2 gap-4 mb-8">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-ink-100 text-center stagger-1">
             <div class="font-display text-2xl font-bold text-blue-600">{{ $activeLoans->count() }}</div>
             <div class="text-xs text-ink-500 mt-0.5">Sedang Dipinjam</div>
@@ -21,13 +21,14 @@
             <div class="font-display text-2xl font-bold text-red-600">{{ $activeLoans->where('status', 'overdue')->count() }}</div>
             <div class="text-xs text-ink-500 mt-0.5">Terlambat</div>
         </div>
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-ink-100 text-center stagger-3">
+    </div>
+        <div class="bg-white mb-4 rounded-2xl p-4 shadow-sm border border-ink-100 text-center stagger-3">
             <div class="font-display text-2xl font-bold text-{{ $totalFines > 0 ? 'red' : 'emerald' }}-600">
                 Rp {{ number_format($totalFines, 0, ',', '.') }}
             </div>
             <div class="text-xs text-ink-500 mt-0.5">Total Denda</div>
         </div>
-    </div>
+
 
     {{-- Pending Loans (Menunggu Persetujuan) --}}
     @if($pendingLoans->isNotEmpty())
@@ -39,7 +40,8 @@
 
         <div class="space-y-3">
             @foreach($pendingLoans as $req)
-            <div class="bg-white rounded-2xl p-5 shadow-sm border border-ink-100">
+            <div class="bg-white  rounded-2xl p-5 shadow-sm border border-ink-100">
+
                 <div class="flex items-start gap-4">
                     <img src="{{ $req->book->cover }}" alt="{{ $req->book->title }}"
                         class="w-14 h-20 object-cover rounded-lg shadow-sm flex-shrink-0"
@@ -90,21 +92,26 @@
                 <div class="relative book-card bg-white rounded-2xl p-5 shadow-sm border border-ink-100 overflow-hidden stagger-{{ $loop->index + 1 }} pl-7">
                     {{-- Overdue warning pulse --}}
                     @if($loan->status === 'overdue')
-                        <div class="absolute top-3 right-3 px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-xs font-bold animate-pulse">TERLAMBAT</div>
+                        <div class="absolute top-3 right-2 px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-[10px] font-bold animate-pulse">TERLAMBAT</div>
                     @endif
 
-                    <div class="flex items-start gap-4">
+                    <div class="flex  items-start gap-4">
                         <img src="{{ $loan->book->cover }}" alt="{{ $loan->book->title }}"
-                            class="w-14 h-20 object-cover rounded-lg shadow-sm flex-shrink-0"
+                            class="w-20 h-20 object-cover rounded-lg shadow-sm flex-shrink-0"
                             onerror="this.src='https://via.placeholder.com/56x80/e07710/fff?text=📚'">
                         <div class="flex-1 min-w-0">
                             <h3 class="font-semibold text-ink-900 text-sm leading-snug">{{ $loan->book->title }}</h3>
                             <p class="text-xs text-ink-500 mt-0.5">{{ $loan->book->publisher->name ?? '' }} · {{ $loan->book->publish_year }}</p>
 
+
+                        </div>
+                    </div>
+                    <div>
+                        <div>
                             <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 <div>
                                     <p class="text-xs text-ink-400">Kode Pinjam</p>
-                                    <code class="text-xs font-medium text-ink-700 bg-ink-50 px-1.5 py-0.5 rounded">{{ $loan->loan_code }}</code>
+                                    <code class="text-xs  font-medium text-ink-700 bg-ink-50 px-1.5 py-0.5 rounded">{{ $loan->loan_code }}</code>
                                 </div>
                                 <div>
                                     <p class="text-xs text-ink-400">Tanggal Pinjam</p>
@@ -251,7 +258,7 @@
                 <p class="text-xs sm:text-sm text-ink-600 mb-4">Masukkan kode verifikasi deposit dari admin:</p>
                 <form method="POST" action="{{ route('user.loan.pay-deposit', $loan) }}" class="space-y-4">
                     @csrf
-                    <input type="text" name="deposit_code" required 
+                    <input type="text" name="deposit_code" required
                         class="w-full px-4 py-3 text-center text-lg font-mono uppercase border-2 border-ink-200 rounded-xl focus:border-emerald-500 focus:ring-0 focus:outline-none"
                         placeholder="XXXXXXXX" maxlength="8">
                     <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors text-sm sm:text-base">

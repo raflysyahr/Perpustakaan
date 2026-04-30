@@ -12,6 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('book_loans', function (Blueprint $table) {
+            $table->enum('deposit_status', ['none', 'pending', 'paid', 'refunded'])->default('none')->after('fine_paid');
             $table->string('deposit_code', 10)->nullable()->unique()->after('deposit_status');
         });
     }

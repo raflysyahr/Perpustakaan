@@ -74,7 +74,7 @@
             <div class="flex items-center bg-white/10 backdrop-blur rounded-2xl border border-white/20 overflow-hidden">
                 <svg class="w-5 h-5 text-white/50 ml-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 <input type="text" name="search" placeholder="Cari buku, penulis, ISBN..." class="flex-1 px-4 py-4 bg-transparent text-white placeholder-white/40 focus:outline-none text-sm">
-                <button type="submit" class="m-2 px-6 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors text-sm">
+                <button type="submit" class="m-2 px-2 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors text-sm">
                     Cari
                 </button>
             </div>

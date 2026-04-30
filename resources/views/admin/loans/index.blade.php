@@ -52,7 +52,7 @@
             <table class="w-full text-sm">
                 <thead>
                     <tr class="bg-ink-50 text-left">
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Kode</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Kodee</th>
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Anggota</th>
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Buku</th>
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Dipinjam</th>
@@ -65,9 +65,9 @@
                 </thead>
                 <tbody class="divide-y divide-ink-100/30">
                     @forelse($loans as $loan)
-                    <tr class="hover:bg-ink-100/20 transition-colors {{ $loan->status === 'overdue' ? 'bg-red-50/30' : '' }}">
+                    <tr class="hover:bg-ink-100/10 transition-colors {{ $loan->status === 'overdue' ? 'dark:bg-red-50/10 bg-red-500/10' : '' }}">
                         <td class="px-5 py-3.5">
-                            <code class="text-xs bg-ink-100 px-2 py-0.5 rounded">{{ $loan->loan_code }}</code>
+                            <code class="text-xs truncate bg-ink-100 px-2 py-0.5 rounded">{{ $loan->loan_code }}</code>
                         </td>
                         <td class="px-5 py-3.5">
                             <div class="flex items-center gap-2">

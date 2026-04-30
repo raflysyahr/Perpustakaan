@@ -2,13 +2,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Helpers\AssetHelper;
 
 class Book extends Model
 {
     protected $fillable = [
         'isbn', 'title', 'slug', 'author_id', 'publisher_id', 'category_id',
-        'publish_year', 'total_pages', 'language', 'cover', 'synopsis',
-        'stock', 'available_stock', 'late_fee_per_day', 'is_active',
+        'publish_year', 'total_pages', 'language', 'cover', 'ebook_file', 'ebook_pages',
+        'synopsis', 'stock', 'available_stock', 'late_fee_per_day', 'is_active',
         'edition', 'weight', 'width', 'length', 'shelf_location', 'is_featured',
         'risk_level', 'replacement_price'
     ];
@@ -90,10 +91,17 @@ class Book extends Model
 
     public function getCoverUrlAttribute(): string
     {
-        if ($this->cover) {
-            return asset('storage/' . $this->cover);
-        }
-        return asset('images/default-book.png');
+        return AssetHelper::cover($this->cover);
+    }
+
+    public function getEbookUrlAttribute(): string
+    {
+        return AssetHelper::ebook($this->ebook_file);
+    }
+
+    public function hasEbook(): bool
+    {
+        return !empty($this->ebook_file);
     }
 
     public function requiresDeposit(): bool

@@ -95,11 +95,24 @@
                 </div>
                 @endif
 
+                @if($book->hasEbook())
+                <div class="mb-4">
+                    <a href="{{ route('books.ebook', $book) }}" target="_blank" class="flex items-center justify-center gap-2 w-full py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 text-sm transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        📖 Baca Ebook
+                    </a>
+                    <p class="text-xs text-center text-ink-400 mt-1">{{ $book->ebook_pages ?? '-' }} halaman</p>
+                </div>
+                @endif
+
                 {{-- Action Buttons --}}
                 @auth
                     @if(auth()->user()->isAdmin())
                         <div class="flex gap-3">
                             <a href="{{ route('admin.books.edit', $book) }}" class="flex-1 text-center py-3 border-2 border-primary-300 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 text-sm transition-colors">Edit Buku</a>
+                            <button type="button" onclick="openDeleteModal('{{ route('admin.books.destroy', $book->slug) }}', '{{ addslashes($book->title) }}')" class="px-4 py-3 border-2 border-red-300 text-red-600 font-semibold rounded-xl hover:bg-red-50 text-sm transition-colors">
+                                Hapus
+                            </button>
                         </div>
                     @else
                         @php
@@ -233,10 +246,11 @@
             </div>
         </div>
     </div>
-
+</div>
     {{-- Related Books --}}
     @if($relatedBooks->isNotEmpty())
-    <div class="bg-white rounded-3xl  shadow-sm border border-ink-100 overflow-hidden mt-12 p-6 mx-auto">
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-white rounded-3xl  shadow-sm border border-ink-100 overflow-hidden mt-0 p-6 mx-auto">
         <h2 class="font-display text-xl font-bold text-ink-900 mb-4">Buku Lain oleh {{ $book->author->name }}</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             @foreach($relatedBooks as $related)
@@ -251,8 +265,9 @@
             @endforeach
         </div>
     </div>
-    @endif
 </div>
+    @endif
+
     {{-- Modal Jumlah Peminjam --}}
     <dialog id="borrowersModal" class="rounded-2xl shadow-xl max-w-sm w-90 mx-auto p-0 backdrop:bg-ink-900/30">
         <div class="bg-white rounded-2xl overflow-hidden">
@@ -269,10 +284,46 @@
         </div>
     </dialog>
 
+    {{-- Modal Hapus Buku --}}
+    <div id="deleteBookModal" class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" style="display: none;">
+        <div class="absolute inset-0 bg-ink-900/50 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full mx-4 p-6">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </div>
+                <h3 class="font-display text-xl font-bold text-ink-900 mb-2">Hapus Buku</h3>
+                <p class="text-ink-600 mb-6">Apakah Anda yakin ingin menghapus buku <span id="modalBookTitle" class="font-semibold text-ink-800"></span>?</p>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 border border-ink-300 text-ink-700 font-semibold rounded-xl hover:bg-ink-100 transition-colors">
+                        Batal
+                    </button>
+                    <form id="deleteBookForm" method="POST" class="flex-1">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition-colors">
+                            Ya, Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         function showBorrowersModal(total) {
             document.getElementById('borrowersCount').textContent = total.toLocaleString('id-ID');
             document.getElementById('borrowersModal').showModal();
+        }
+
+        function openDeleteModal(url, title) {
+            document.getElementById('deleteBookModal').style.display = 'flex';
+            document.getElementById('modalBookTitle').textContent = title;
+            document.getElementById('deleteBookForm').action = url;
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteBookModal').style.display = 'none';
         }
     </script>
 @endsection

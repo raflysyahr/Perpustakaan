@@ -139,6 +139,11 @@ php artisan serve
 | POST | `/register` | RegisterController@register |
 | GET | `/books` | BookController@index |
 | GET | `/books/{slug}` | BookController@show |
+| GET | `/books/{slug}/ebook` | BookController@viewEbook |
+| GET | `/authors` | AuthorController@publicIndex |
+| GET | `/publishers` | PublisherController@publicIndex |
+| GET | `/categories` | CategoryController@publicIndex |
+| GET | `/categories/{slug}` | CategoryController@publicShow |
 
 ### Auth (Login Required)
 
@@ -172,6 +177,7 @@ php artisan serve
 | POST | `/loans/{loan}/pay-deposit` | user.loan.pay-deposit |
 | POST | `/bookings/{booking}/cancel` | user.booking.cancel |
 | PUT | `/profile` | user.profile.update |
+| GET | `/books/{slug}/ebook` | books.ebook |
 
 ### Admin
 
@@ -270,14 +276,24 @@ php artisan serve
 - OTP 6 digit via Twilio SMS
 - Atau simulation mode jika TWILIO_SID kosong
 - Temporary phone diblok (prefix tertentu)
+- **WAJIB hanya untuk buku Langka** (risk_level = high)
 
 ### 10. Risk Level Buku
 
-| Level | Max Pinjam | Denda | Deposit |
-|-------|-------------|-------|---------|
-| low | 5 | 1x | ❌ |
-| medium | 2 | 2x | ❌ |
-| high | 1 | 3x | ✅ |
+| Level | Max Pinjam | Denda | Deposit | Ebook |
+|-------|-------------|-------|---------|-------|
+| low | 5 | 1x | ❌ | ✅ |
+| medium | 2 | 2x | ❌ | ✅ |
+| high | 1 | 3x | ✅ | ✅ |
+
+### 11. Ebook
+
+- File disimpan di `storage/app/ebooks/` (private, tidak bisa akses langsung via URL)
+- Upload via Admin: form tambah/edit buku (field ebook)
+- Format: PDF, max 50MB
+- Akses: Login required, tidak perlu pinjam buku
+- Auto-hitung jumlah halaman saat upload
+- Display via PDF reader di browser
 
 ---
 

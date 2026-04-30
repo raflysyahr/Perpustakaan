@@ -114,7 +114,28 @@ class LoanController extends Controller
             ->latest()
             ->paginate(10);
 
-        $totalFines = $user->totalFines();
+        //$totalFines = $user->totalFines();
+// Denda dari pinjaman yang sudah dikembalikan tapi belum lunas
+$returnedFines = BookLoan::where('user_id', $user->id)
+    ->where('status', 'returned')
+    ->where('fine_paid', false)
+    ->where('fine_amount', '>', 0)
+    ->sum('fine_amount');
+
+// Denda berjalan dari pinjaman aktif/overdue yang sudah lewat due_date
+$overdueLoans = BookLoan::with('book')
+    ->where('user_id', $user->id)
+    ->whereIn('status', ['active', 'overdue'])
+    ->where('due_date', '<', today())
+    ->get();
+
+$overdueFines = 0;
+foreach ($overdueLoans as $loan) {
+    $daysLate = $loan->due_date->diffInDays(today());
+    $overdueFines += $daysLate * ($loan->book->late_fee_per_day ?? 1000);
+}
+
+$totalFines = $returnedFines + $overdueFines;
 
         return view('user.loans', compact('activeLoans', 'pendingLoans', 'loansByAuthor', 'historyLoans', 'totalFines'));
     }
@@ -134,8 +155,9 @@ class LoanController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user->phone_verified) {
-            return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu sebelum meminjam buku.');
+        // Phone verification required only for rare books (risk_level = high)
+        if ($book->risk_level === 'high' && !$user->phone_verified) {
+            return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu untuk meminjam buku langka.');
         }
 
         // Check if user can borrow based on booking rules
@@ -180,8 +202,9 @@ class LoanController extends Controller
     {
         $user = Auth::user();
 
-        if (!$user->phone_verified) {
-            return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu.');
+        // Phone verification required only for rare books (risk_level = high)
+        if ($book->risk_level === 'high' && !$user->phone_verified) {
+            return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu untuk buku langka.');
         }
 
         // Check if user already has any booking for this book
@@ -346,8 +369,8 @@ class LoanController extends Controller
             $query->where('fine_paid', true);
         } elseif ($request->status === 'unpaid') {
             $query->where(function($q) {
-                $q->where('fine_paid', false)
-                  ->where('fine_amount', '>', 0);
+                $q->where('fine_paid', false);
+                  //->where('fine_amount', '>', 0);
             });
         }
 

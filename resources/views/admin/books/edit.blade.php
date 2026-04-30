@@ -29,7 +29,7 @@
                                 <svg class="w-10 h-10 text-ink-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                 </svg>
-                                <p class="text-xs text-ink-400 text-center">Klik untuk upload</p>
+                                <p class="text-xs text-ink-400 text-center truncate max-w-[150px] block">Klik untuk upload</p>
                             </div>
                         </template>
 
@@ -53,6 +53,76 @@
                     @if($book->cover)
                         <p class="text-xs text-ink-400 text-center mt-2">Klik gambar untuk mengganti</p>
                     @endif
+
+                    {{-- Ebook Section --}}
+                    <div class="mt-4 pt-4 border-t border-ink-100">
+                        <label class="text-xs font-medium text-ink-600 mb-2 block">File Ebook (PDF)</label>
+                        @if($book->ebook_file)
+                        <div class="flex items-center justify-between p-3 bg-blue-50 rounded-xl mb-2">
+                            <div class="flex items-center gap-2">
+                                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                <span class="text-sm text-blue-700 truncate max-w-[150px] block">{{ $book->ebook_file }}</span>
+
+                            </div>
+                            <label for="ebookInput" class="text-xs text-blue-600 hover:text-blue-700 cursor-pointer">Ganti</label>
+                        </div>
+                        @else
+                        <label for="ebookInput" class="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-ink-200 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 transition-colors">
+                            <svg class="w-5 h-5 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                            <span class="text-sm text-ink-500 truncate max-w-[150px] block" id="ebookName">Klik untuk upload PDF</span>
+                        </label>
+                        @endif
+                        <input type="file" name="ebook" accept="application/pdf" id="ebookInput" class="hidden" onchange="handleEbookUpload(this)">
+                        <p id="ebookPages" class="text-xs text-primary-600 mt-2 {{ $book->ebook_pages ? '' : 'hidden' }}">
+
+                            <span id="pageCount">{{ $book->ebook_pages ? $book->ebook_pages : '0' }}</span> halaman terdeteksi
+                        </p>
+                    </div>
+
+                    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+                    <script>
+                        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+function handleEbookUpload(input) {
+                            const file = input.files[0];
+                            if (!file) return;
+
+                            const nameEl = document.getElementById('ebookName');
+                            const pagesEl = document.getElementById('ebookPages');
+                            const countEl = document.getElementById('pageCount');
+
+                            if (nameEl) nameEl.textContent = file.name;
+                            if (pagesEl) {
+                                pagesEl.classList.remove('hidden');
+                                if (countEl) countEl.textContent = '...';
+                            }
+
+const reader = new FileReader();
+                            reader.onload = function(e) {
+                                const typedarray = new Uint8Array(e.target.result);
+                                pdfjsLib.getDocument(typedarray).promise.then(function(pdf) {
+                                    if (countEl) countEl.textContent = pdf.numPages;
+
+                                    // Also update manual input field
+                                    const manualInput = document.querySelector('input[name="ebook_pages"]');
+                                    if (manualInput) manualInput.value = pdf.numPages;
+
+                                    let pagesInput = document.getElementById('ebookPagesInput');
+                                    if (pagesInput) pagesInput.remove();
+                                    pagesInput = document.createElement('input');
+                                    pagesInput.type = 'hidden';
+                                    pagesInput.name = 'ebook_pages';
+                                    pagesInput.id = 'ebookPagesInput';
+                                    pagesInput.value = pdf.numPages;
+                                    input.parentElement.appendChild(pagesInput);
+                                    console.log('Set ebook_pages to:', pdf.numPages);
+                                }).catch(function() {
+                                    if (countEl) countEl.textContent = '?';
+                                });
+                            };
+                            reader.readAsArrayBuffer(file);
+                        }
+                    </script>
                 </div>
             </div>
 
@@ -128,6 +198,12 @@
                             <input type="number" name="total_pages" value="{{ old('total_pages', $book->total_pages) }}" min="1"
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm @error('total_pages') border-red-400 @enderror">
                             @error('total_pages')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Halaman Ebook</label>
+                            <input type="number" name="ebook_pages" value="{{ old('ebook_pages', $book->ebook_pages) }}" min="1"
+                                class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
+                                placeholder="Jumlah halaman PDF">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-ink-700 mb-1.5">Edisi</label>

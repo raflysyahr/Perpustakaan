@@ -286,7 +286,7 @@
                     @foreach($recentLoans as $loan)
                     <tr class="hover:bg-ink-100/20 transition-colors">
                         <td class="px-5 py-3.5">
-                            <code class="text-xs bg-ink-100 px-2 py-0.5 rounded text-ink-600">{{ $loan->loan_code }}</code>
+                            <code class="text-xs truncate bg-ink-100 px-2 py-0.5 rounded text-ink-600">{{ $loan->loan_code }}</code>
                         </td>
                         <td class="px-5 py-3.5">
                             <div class="flex items-center gap-2">

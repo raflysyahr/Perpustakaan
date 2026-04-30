@@ -11,10 +11,19 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 
+use Illuminate\Support\Facades\DB;
+
+
 class HomeController extends Controller
 {
     public function index()
     {
+        try {
+            DB::connection()->getPdo();
+        } catch (\Exception $e) {
+            return redirect('/setup');
+        }
+
         return view('home');
     }
 

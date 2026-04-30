@@ -4,7 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'LibraFlow') - Perpustakaan Digital</title>
+    <title>@yield('title', config('app.name', 'Perpustakaan Digital'))</title>
+
+    @php
+        $favicon = config('app.favicon', '/assets/favicon.ico');
+    @endphp
+    <link rel="icon" type="image/x-icon" href="{{ asset($favicon) }}">
+    <link rel="shortcut icon" type="image/x-icon" href="{{ asset($favicon) }}">
+    <link rel="apple-touch-icon" href="{{ asset($favicon) }}">
 
     <x-assets.fonts />
     <script src="https://cdn.tailwindcss.com"></script>
@@ -45,7 +52,9 @@
         .dark .glass-card { background: rgba(35,35,35,0.95) !important; border: 1px solid rgba(255,255,255,0.08) !important; }
 
         .dark nav.glass-card { background: rgba(35,35,35,0.95) !important; }
-        .dark input, .dark select, .dark textarea { background-color: #2a2a2a !important; border-color: #3a3a3a !important; color: #ffffff !important; }
+        /*.dark input, .dark select, .dark textarea { background-color: #2a2a2a !important; border-color: #3a3a3a !important; color: #ffffff !important; }*/
+        /* Jadi: */
+        .dark input:not(.bg-transparent), .dark select:not(.bg-transparent), .dark textarea:not(.bg-transparent) { background-color: #2a2a2a !important; border-color: #3a3a3a !important; color: #ffffff !important; }
         .dark .bg-gradient-to-br.from-primary-400 { background: linear-gradient(to bottom right, #a3420c, #853612) !important; }
         .dark a:hover { background-color: rgba(255,255,255,0.05) !important; }
         .dark .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -82,12 +91,30 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                         </svg>
                     </div>
-                    <span class="font-display text-xl font-bold text-ink-900">Libra<span class="text-primary-600">Flow</span></span>
+                    @php
+                        $appName = config('app.name', 'Perpustakaan');
+                        $words = preg_split('/(?=[A-Z])|\s+/', $appName);
+                        $words = array_filter($words);
+                        $words = array_values($words);
+                        $maxChars = 10;
+                        $displayName = '';
+                        foreach ($words as $i => $word) {
+                            if ($i === 0) {
+                                $word = substr($word, 0, $maxChars);
+                            }
+                            if ($i === count($words) - 1) {
+                                $displayName .= '<span class="text-primary-600">' . $word . '</span>';
+                            } else {
+                                $displayName .= $word . ' ';
+                            }
+                        }
+                    @endphp
+                    <span class="font-display text-xl font-bold text-ink-900">{!! $displayName !!}</span>
                 </a>
 
                 {{-- Desktop Nav --}}
                 <div class="hidden w-full  md:flex items-center gap-6">
-                    <a href="{{ route('home') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('home') ? 'text-primary-600' : '' }}">Beranda</a>
+                    <a href="{{ route('home') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('home') ? 'text-primary-600' : '' }}"></a>
                     <a href="{{ route('user.dashboard') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.dashboard') ? 'text-primary-600' : '' }}">Dashboard</a>
                     <a href="{{ route('books.index') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('books.*') ? 'text-primary-600' : '' }}">Koleksi Buku</a>
                     @auth
@@ -214,6 +241,7 @@
                 Koleksi Buku
             </a>
             @auth
+            @if(!auth()->user()->isAdmin())
             <a href="{{ route('user.bookings') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.bookings') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50' }}">
                 Booking
             </a>
@@ -226,6 +254,7 @@
             <a href="{{ route('user.loans') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.loans') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50' }}">
                 Peminjaman
             </a>
+            @endif
             @endauth
         </div>
     </div>
@@ -264,7 +293,25 @@
                         <div class="w-9 h-9 bg-gradient-to-br from-primary-400 to-primary-700 rounded-lg flex items-center justify-center">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                         </div>
-                        <span class="font-display text-xl font-bold text-white">Libra<span class="text-primary-400">Flow</span></span>
+                        @php
+                        $appName = config('app.name', 'Perpustakaan');
+                        $words = preg_split('/(?=[A-Z])|\s+/', $appName);
+                        $words = array_filter($words);
+                        $words = array_values($words);
+                        $maxChars = 10;
+                        $displayName = '';
+                        foreach ($words as $i => $word) {
+                            if ($i === 0) {
+                                $word = substr($word, 0, $maxChars);
+                            }
+                            if ($i === count($words) - 1) {
+                                $displayName .= '<span class="text-primary-400">' . $word . '</span>';
+                            } else {
+                                $displayName .= $word . ' ';
+                            }
+                        }
+                    @endphp
+                    <span class="font-display text-xl font-bold text-white">{!! $displayName !!}</span>
                     </div>
                     <p class="text-sm text-ink-400 leading-relaxed">Sistem manajemen perpustakaan modern yang memudahkan akses buku dan pengelolaan koleksi.</p>
                 </div>
@@ -285,11 +332,30 @@
                     </ul>
                 </div>
             </div>
-            <div class="mt-8 pt-8 border-t border-ink-800 text-center text-xs text-ink-500">
-                © {{ date('Y') }} LibraFlow. Hak cipta dilindungi.
+<div class="mt-8 pt-8 border-t border-ink-800 text-center text-xs text-ink-500">
+                &copy; {{ date('Y') }} {{ config('app.name', 'Perpustakaan') }}. Hak cipta dilindungi.
             </div>
         </div>
     </footer>
+
+    <!-- Notification Modal -->
+    <div id="notificationModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/50" style="display: none;" onclick="if(event.target === this) this.style.display='none'">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
+            <div id="modalHeader" class="px-4 sm:px-6 py-4 text-white flex items-center justify-between">
+                <h3 id="modalTitle" class="font-display text-base sm:text-lg font-bold">Notifikasi</h3>
+                <button type="button" onclick="document.getElementById('notificationModal').style.display='none'" class="text-white/80 hover:text-white p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="p-4 sm:p-6 text-center">
+                <div id="modalIcon" class="mb-4"></div>
+                <p id="modalMessage" class="text-sm text-ink-700"></p>
+                <button onclick="document.getElementById('notificationModal').style.display='none'" class="mt-4 px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
 
     <style>
         * { font-family: 'DM Sans', sans-serif; }
@@ -365,6 +431,33 @@
     </style>
 
 <script>
+function showNotificationModal(success, message) {
+    const modal = document.getElementById('notificationModal');
+    const header = document.getElementById('modalHeader');
+    const iconDiv = document.getElementById('modalIcon');
+    const title = document.getElementById('modalTitle');
+    const messageEl = document.getElementById('modalMessage');
+
+    if (success) {
+        header.className = 'px-4 sm:px-6 py-4 text-white flex items-center justify-between bg-emerald-500';
+        title.textContent = 'Berhasil';
+        iconDiv.innerHTML = '<svg class="w-12 h-12 mx-auto text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+    } else {
+        header.className = 'px-4 sm:px-6 py-4 text-white flex items-center justify-between bg-red-500';
+        title.textContent = 'Gagal';
+        iconDiv.innerHTML = '<svg class="w-12 h-12 mx-auto text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+    }
+
+    messageEl.textContent = message;
+    modal.style.display = 'flex';
+
+    if (success) {
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 3000);
+    }
+}
+
 function markAsRead(id) {
     fetch('/user/notifications/' + id + '/read', {
         method: 'POST',
@@ -401,14 +494,14 @@ function updateBookmark(loanId, form) {
     .then(res => res.json())
     .then(data => {
         if (data.success) {
-            alert('✅ Bookmark disimpan!');
-            location.reload();
+            showNotificationModal(true, 'Bookmark berhasil disimpan!');
+            setTimeout(() => location.reload(), 1000);
         } else {
-            alert('❌ ' + data.message);
+            showNotificationModal(false, data.message || 'Gagal menyimpan bookmark');
         }
     })
     .catch(err => {
-        alert('❌ Error: ' + err.message);
+        showNotificationModal(false, 'Error: ' + err.message);
     });
 }
 

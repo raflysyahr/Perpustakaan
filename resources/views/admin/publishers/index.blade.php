@@ -11,7 +11,7 @@
             Tambah Penerbit
         </a>
     </div>
-    <div class="bg-white rounded-2xl shadow-sm border border-ink-100 overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-sm border border-ink-100 overflow-x-scroll",>
         <table class="w-full text-sm">
             <thead>
                 <tr class="bg-ink-50 text-left">
@@ -42,13 +42,10 @@
                             <a href="{{ route('admin.publishers.edit', $pub) }}" class="p-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                             </a>
-                            <form method="POST" action="{{ route('admin.publishers.destroy', $pub) }}" onsubmit="return confirm('Yakin hapus penerbit ini?')">
-                                @csrf @method('DELETE')
-                                <button class="p-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
+                            <button type="button" onclick="openDeleteModal('{{ route('admin.publishers.destroy', $pub) }}', '{{ addslashes($pub->name) }}')" class="p-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
-                            </form>
-                        </div>
+                            </div>
                     </td>
                 </tr>
                 @empty
@@ -58,5 +55,42 @@
         </table>
         <div class="px-5 py-3 border-t border-ink-100">{{ $publishers->links() }}</div>
     </div>
+
+    <div id="deletePublisherModal" class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" style="display: none;">
+        <div class="absolute inset-0 bg-ink-900/50 backdrop-blur-sm" onclick="closeDeleteModal()"></div>
+        <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full mx-4 p-6">
+            <div class="text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </div>
+                <h3 class="font-display text-xl font-bold text-ink-900 mb-2">Hapus Penerbit</h3>
+                <p class="text-ink-600 mb-6">Apakah Anda yakin ingin menghapus penerbit <span id="modalPublisherName" class="font-semibold text-ink-800"></span>?</p>
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 border border-ink-300 text-ink-700 font-semibold rounded-xl hover:bg-ink-100 transition-colors">
+                        Batal
+                    </button>
+                    <form id="deletePublisherForm" method="POST" class="flex-1">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition-colors">
+                            Ya, Hapus
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+function openDeleteModal(url, name) {
+    document.getElementById('deletePublisherModal').style.display = 'flex';
+    document.getElementById('modalPublisherName').textContent = name;
+    document.getElementById('deletePublisherForm').action = url;
+}
+
+function closeDeleteModal() {
+    document.getElementById('deletePublisherModal').style.display = 'none';
+}
+</script>
 @endsection

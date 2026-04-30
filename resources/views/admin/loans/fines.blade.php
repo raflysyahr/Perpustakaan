@@ -55,7 +55,7 @@
                     @forelse($fines as $loan)
                     <tr class="hover:bg-ink-50/50 transition-colors">
                         <td class="px-5 py-3.5">
-                            <code class="text-xs bg-ink-100 px-2 py-0.5 rounded">{{ $loan->loan_code }}</code>
+                            <code class="text-xs truncate bg-ink-100 px-2 py-0.5 rounded">{{ $loan->loan_code }}</code>
                         </td>
                         <td class="px-5 py-3.5">
                             <div class="flex items-center gap-2">
@@ -75,7 +75,7 @@
                         <td class="px-5 py-3.5">
                             <p class="text-xs font-medium text-ink-700">{{ $loan->due_date->format('d M Y') }}</p>
                             @if($loan->status === 'overdue' || ($loan->status !== 'returned' && $loan->due_date < now()))
-                                <p class="text-xs text-red-500 font-semibold">+{{ $loan->due_date->diffInDays(now()) }} hari</p>
+                                <p class="text-xs text-red-500 font-semibold">+{{ (int)($loan->due_date->diffInDays(now())) }} hari</p>
                             @endif
                         </td>
                         <td class="px-5 py-3.5">
