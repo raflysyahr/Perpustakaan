@@ -146,6 +146,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(BookLoan::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function activeLoans()
     {
         return $this->hasMany(BookLoan::class)->whereIn('status', ['active', 'overdue']);

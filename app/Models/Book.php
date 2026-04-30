@@ -84,6 +84,11 @@ class Book extends Model
         return $this->hasMany(BookLoan::class);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
     public function isAvailable(): bool
     {
         return $this->available_stock > 0;
