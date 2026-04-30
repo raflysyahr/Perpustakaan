@@ -109,6 +109,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/users', [AdminController::class, 'users'])->name('users.index');
     Route::get('/users/{user}/stats', [AdminController::class, 'userStats'])->name('users.stats');
 
+    // Reviews Management
+    Route::get('/reviews', [AdminController::class, 'adminReviews'])->name('reviews.index');
+
     // Authors, Publishers, Categories
     Route::resource('authors', AuthorController::class)->except(['show']);
     Route::resource('publishers', PublisherController::class)->except(['show']);

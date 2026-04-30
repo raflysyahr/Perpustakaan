@@ -122,4 +122,21 @@ class AdminController extends Controller
 
         return view('admin.users.index', compact('users'));
     }
+
+    public function adminReviews(Request $request)
+    {
+        $query = \App\Models\Review::with(['user', 'book']);
+
+        if ($request->search) {
+            $query->whereHas('book', function($q) use ($request) {
+                $q->where('title', 'like', "%{$request->search}%");
+            })->orWhereHas('user', function($q) use ($request) {
+                $q->where('name', 'like', "%{$request->search}%");
+            });
+        }
+
+        $reviews = $query->latest()->paginate(20);
+
+        return view('admin.reviews.index', compact('reviews'));
+    }
 }
