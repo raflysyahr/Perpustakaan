@@ -38,6 +38,20 @@
                             ⛑️ {{ $book->risk_label }}
                         </span>
                     </div>
+
+                    {{-- Average Rating --}}
+                    @if($averageRating > 0)
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="flex text-yellow-400 text-lg">
+                            @for($i = 1; $i <= 5; $i++)
+                                <span>{{ $i <= round($averageRating) ? '★' : '☆' }}</span>
+                            @endfor
+                        </div>
+                        <span class="text-sm font-semibold text-ink-700">{{ $averageRating }}</span>
+                        <span class="text-xs text-ink-400">({{ $reviews->count() }} review)</span>
+                    </div>
+                    @endif
+
                     @if($book->isbn)
                         <span class="text-xs text-ink-400">ISBN: {{ $book->isbn }}</span>
                     @endif
@@ -313,6 +327,38 @@
         </div>
     </div>
 </div>
+    @endif
+
+    {{-- Reviews List --}}
+    @if($reviews->isNotEmpty())
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-6">
+            <h2 class="font-display text-xl font-bold text-ink-900 mb-6">Review Pembaca</h2>
+            
+            <div class="space-y-6">
+                @foreach($reviews as $review)
+                <div class="flex gap-4 {{ !$loop->last ? 'pb-6 border-b border-ink-100' : '' }}">
+                    <img src="{{ $review->user->avatar_url }}" alt="{{ $review->user->name }}" 
+                        class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between mb-1">
+                            <h4 class="text-sm font-semibold text-ink-800">{{ $review->user->name }}</h4>
+                            <span class="text-xs text-ink-400">{{ $review->created_at->diffForHumans() }}</span>
+                        </div>
+                        <div class="text-yellow-400 text-sm mb-2">
+                            @for($i = 1; $i <= 5; $i++)
+                                <span>{{ $i <= $review->rating ? '★' : '☆' }}</span>
+                            @endfor
+                        </div>
+                        @if($review->review)
+                            <p class="text-sm text-ink-600 leading-relaxed">{{ $review->review }}</p>
+                        @endif
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        </div>
+    </div>
     @endif
 
     {{-- Modal Jumlah Peminjam --}}

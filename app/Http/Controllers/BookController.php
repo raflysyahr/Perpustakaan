@@ -47,6 +47,8 @@ class BookController extends Controller
 
         $userReview = null;
         $hasReturned = false;
+        $averageRating = 0;
+        $reviews = collect();
 
         if (auth()->check() && !auth()->user()->isAdmin()) {
             $userReview = \App\Models\Review::where('user_id', auth()->id())
@@ -59,7 +61,17 @@ class BookController extends Controller
                 ->exists();
         }
 
-        return view('books.show', compact('book', 'relatedBooks', 'userReview', 'hasReturned'));
+        $reviews = \App\Models\Review::with('user')
+            ->where('book_id', $book->id)
+            ->latest()
+            ->take(10)
+            ->get();
+
+        if ($reviews->isNotEmpty()) {
+            $averageRating = round($reviews->avg('rating'), 1);
+        }
+
+        return view('books.show', compact('book', 'relatedBooks', 'userReview', 'hasReturned', 'reviews', 'averageRating'));
     }
 
     // Admin methods
