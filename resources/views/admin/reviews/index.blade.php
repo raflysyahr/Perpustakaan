@@ -3,7 +3,7 @@
 @section('title', 'Kelola Review')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="{ showModal: false, deleteUrl: '', reviewUser: '', reviewBook: '' }">
 
     <div class="flex items-center justify-between mb-6">
         <div>
@@ -40,7 +40,7 @@
                     <tr class="hover:bg-ink-50/30 transition-colors">
                         <td class="px-5 py-3.5">
                             <div class="flex items-center gap-2">
-                                <img src="{{ $review->user->avatar_url }}" alt="{{ $review->user->name }}" 
+                                <img src="{{ $review->user->avatar_url }}" alt="{{ $review->user->name }}"
                                     class="w-8 h-8 rounded-full object-cover">
                                 <div>
                                     <p class="font-medium text-ink-800 text-xs">{{ $review->user->name }}</p>
@@ -70,7 +70,7 @@
                             <p class="text-ink-500 text-xs">{{ $review->created_at->format('d M Y') }}</p>
                         </td>
                         <td class="px-5 py-3.5">
-                            <button type="button" onclick="openDeleteReviewModal('{{ route('admin.reviews.destroy', $review) }}', '{{ addslashes($review->user->name) }}', '{{ addslashes($review->book->title) }}')" class="px-3 py-1.5 bg-red-100 text-red-700 text-xs font-medium rounded-lg hover:bg-red-200 transition-colors">
+                            <button type="button" @click="showModal = true; deleteUrl = '{{ route('admin.reviews.destroy', $review) }}'; reviewUser = '{{ addslashes($review->user->name) }}'; reviewBook = '{{ addslashes($review->book->title) }}'" class="px-3 py-1.5 bg-red-100 text-red-700 text-xs font-medium rounded-lg hover:bg-red-200 transition-colors">
                                 Hapus
                             </button>
                         </td>
@@ -90,26 +90,26 @@
         </div>
         @endif
     </div>
-</div>
 
     {{-- Modal Hapus Review --}}
-    <div id="deleteReviewModal" class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" style="display: none;">
-        <div class="absolute inset-0 bg-ink-900/50 backdrop-blur-sm" onclick="closeDeleteReviewModal()"></div>
-        <div class="relative bg-white rounded-2xl shadow-xl max-w-md w-full mx-4 p-6">
+    <div x-show="showModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center" role="dialog">
+        <div x-show="showModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="absolute inset-0 bg-ink-900/50 backdrop-blur-sm" @click="showModal = false"></div>
+
+        <div x-show="showModal" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95" class="relative bg-white rounded-2xl shadow-xl max-w-sm w-full mx-4 p-5">
             <div class="text-center">
-                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </div>
-                <h3 class="font-display text-xl font-bold text-ink-900 mb-2">Hapus Review</h3>
-                <p class="text-ink-600 mb-6">Apakah Anda yakin ingin menghapus review dari <span id="modalReviewUser" class="font-semibold text-ink-800"></span> untuk buku <span id="modalReviewBook" class="font-semibold text-ink-800"></span>?</p>
+                <h3 class="font-display text-lg font-bold text-ink-900 mb-2">Hapus Review</h3>
+                <p class="text-sm text-ink-600 mb-4">Apakah Anda yakin ingin menghapus review dari <span class="font-semibold text-ink-800" x-text="reviewUser"></span> untuk buku <span class="font-semibold text-ink-800" x-text="reviewBook"></span>?</p>
                 <div class="flex gap-3">
-                    <button type="button" onclick="closeDeleteReviewModal()" class="flex-1 px-4 py-2.5 border border-ink-300 text-ink-700 font-semibold rounded-xl hover:bg-ink-100 transition-colors">
+                    <button type="button" @click="showModal = false" class="flex-1 px-4 py-2 border border-ink-300 text-ink-700 font-medium rounded-xl hover:bg-ink-50 transition-colors">
                         Batal
                     </button>
-                    <form id="deleteReviewForm" method="POST" class="flex-1">
+                    <form :action="deleteUrl" method="POST" class="flex-1">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition-colors">
+                        <button type="submit" class="w-full px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition-colors">
                             Ya, Hapus
                         </button>
                     </form>
@@ -117,19 +117,5 @@
             </div>
         </div>
     </div>
-
-    @push('scripts')
-    <script>
-        function openDeleteReviewModal(url, userName, bookTitle) {
-            document.getElementById('deleteReviewModal').style.display = 'flex';
-            document.getElementById('modalReviewUser').textContent = userName;
-            document.getElementById('modalReviewBook').textContent = bookTitle;
-            document.getElementById('deleteReviewForm').action = url;
-        }
-
-        function closeDeleteReviewModal() {
-            document.getElementById('deleteReviewModal').style.display = 'none';
-        }
-    </script>
-    @endpush
+</div>
 @endsection
