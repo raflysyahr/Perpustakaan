@@ -41,14 +41,14 @@ class AssetHelper
         return asset('storage/' . $path);
     }
 
-    public static function image(string $path, string $default = 'images/default.png'): string
+    public static function image(?string $path, string $default = 'images/default.png'): string
     {
-        if (Str::startsWith($path, ['http://', 'https://'])) {
-            return $path;
+        if (empty($path)) {
+            return asset('/storage/'.$default);
         }
 
-        if (empty($path)) {
-            return asset($default);
+        if (Str::startsWith($path, ['http://', 'https://'])) {
+            return $path;
         }
 
         return asset('storage/' . $path);
