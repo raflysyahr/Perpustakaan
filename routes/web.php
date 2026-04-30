@@ -13,6 +13,7 @@ use App\Http\Controllers\PublisherController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\PhoneVerificationController;
+use App\Http\Controllers\ReviewController;
 
 
 
@@ -81,6 +82,10 @@ Route::middleware(['auth', 'verified', 'user.role'])->prefix('user')->name('user
     Route::post('/phone-verify/send', [PhoneVerificationController::class, 'sendCode'])->name('phone-verify.send');
     Route::post('/phone-verify/verify', [PhoneVerificationController::class, 'verify'])->name('phone-verify.verify');
     Route::post('/phone-verify/resend', [PhoneVerificationController::class, 'resend'])->name('phone-verify.resend');
+
+    // Review Routes
+    Route::post('/books/{book}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::put('/reviews/{review}', [ReviewController::class, 'update'])->name('reviews.update');
 });
 
 // Admin Routes
@@ -127,6 +132,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         $count = \App\Models\Booking::expireOldActiveBookings();
         return response()->json(['expired' => $count]);
     });
+
+    // Review Management
+    Route::delete('/reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
 
 // Public Authors & Publishers
