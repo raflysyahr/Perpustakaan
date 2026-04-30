@@ -247,6 +247,53 @@
         </div>
     </div>
 </div>
+
+    {{-- Review Form --}}
+    @auth
+        @if(!auth()->user()->isAdmin())
+            @if($hasReturned)
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-6">
+                    <h2 class="font-semibold text-ink-900 mb-4">
+                        {{ $userReview ? 'Edit Review Anda' : 'Tulis Review' }}
+                    </h2>
+
+                    <form method="POST" action="{{ $userReview ? route('reviews.update', $userReview) : route('reviews.store', $book) }}">
+                        @csrf
+                        @if($userReview) @method('PUT') @endif
+
+                        {{-- Star Rating --}}
+                        <div class="mb-4">
+                            <label class="text-xs text-ink-500 mb-2 block">Rating</label>
+                            <div class="flex gap-1" x-data="{ rating: {{ $userReview->rating ?? 0 }} }">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <button type="button" @click="rating = {{ $i }}" class="text-2xl focus:outline-none">
+                                        <span x-text="rating >= {{ $i }} ? '★' : '☆'" :class="rating >= {{ $i }} ? 'text-yellow-400' : 'text-ink-300'"></span>
+                                    </button>
+                                @endfor
+                                <input type="hidden" name="rating" :value="rating" required>
+                            </div>
+                        </div>
+
+                        {{-- Review Text --}}
+                        <div class="mb-4">
+                            <label class="text-xs text-ink-500 mb-2 block">Review (opsional, max 500 karakter)</label>
+                            <textarea name="review" rows="3" maxlength="500"
+                                class="w-full px-3 py-2 text-sm border border-ink-200 rounded-lg focus:border-primary-500 focus:ring-0 resize-none"
+                                placeholder="Bagaimana pendapat Anda tentang buku ini?">{{ $userReview->review ?? '' }}</textarea>
+                            <p class="text-xs text-ink-400 mt-1">{{ $userReview && $userReview->review ? strlen($userReview->review) : 0 }}/500</p>
+                        </div>
+
+                        <button type="submit" class="px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600">
+                            {{ $userReview ? 'Update Review' : 'Kirim Review' }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+            @endif
+        @endif
+    @endauth
+
     {{-- Related Books --}}
     @if($relatedBooks->isNotEmpty())
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

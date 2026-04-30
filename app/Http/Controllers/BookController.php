@@ -44,7 +44,22 @@ class BookController extends Controller
         $book->load(['author', 'publisher', 'category']);
         $relatedBooks = Book::where('author_id', $book->author_id)
             ->where('id', '!=', $book->id)->take(4)->get();
-        return view('books.show', compact('book', 'relatedBooks'));
+
+        $userReview = null;
+        $hasReturned = false;
+
+        if (auth()->check() && !auth()->user()->isAdmin()) {
+            $userReview = \App\Models\Review::where('user_id', auth()->id())
+                ->where('book_id', $book->id)
+                ->first();
+
+            $hasReturned = \App\Models\BookLoan::where('user_id', auth()->id())
+                ->where('book_id', $book->id)
+                ->where('status', 'returned')
+                ->exists();
+        }
+
+        return view('books.show', compact('book', 'relatedBooks', 'userReview', 'hasReturned'));
     }
 
     // Admin methods
