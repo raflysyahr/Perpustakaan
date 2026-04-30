@@ -272,7 +272,7 @@
                         {{ $userReview ? 'Edit Review Anda' : 'Tulis Review' }}
                     </h2>
 
-                    <form method="POST" action="{{ $userReview ? route('reviews.update', $userReview) : route('reviews.store', $book) }}">
+                    <form method="POST" action="{{ $userReview ? route('user.reviews.update', $userReview) : route('user.reviews.store', $book) }}">
                         @csrf
                         @if($userReview) @method('PUT') @endif
 
