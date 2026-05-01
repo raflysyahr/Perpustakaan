@@ -135,6 +135,12 @@ class AdminController extends Controller
             });
         }
 
+        if ($request->filter === 'flagged') {
+            $query->where('is_flagged', true);
+        } elseif ($request->filter === 'normal') {
+            $query->where('is_flagged', false);
+        }
+
         $reviews = $query->latest()->paginate(20);
 
         return view('admin.reviews.index', compact('reviews'));

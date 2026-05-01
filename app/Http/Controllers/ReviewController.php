@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Review;
 use App\Models\Book;
 use App\Models\BookLoan;
+use App\Services\BadWordService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Services\BadWordService;
 
 class ReviewController extends Controller
 {
@@ -36,11 +38,19 @@ class ReviewController extends Controller
             return back()->with('error', 'Anda sudah memberi review untuk buku ini.');
         }
 
+        $badWordService = new BadWordService();
+         $isFlagged = $badWordService->containsBadWord($request->review ??
+     '');
+
+$badWordService = new BadWordService();
+        $isFlagged = $badWordService->containsBadWord($request->review ?? '');
+
         Review::create([
             'user_id' => $user->id,
             'book_id' => $book->id,
             'rating' => $request->rating,
             'review' => $request->review,
+            'is_flagged' => $isFlagged,
         ]);
 
         return back()->with('success', 'Review berhasil disimpan!');
@@ -56,10 +66,13 @@ class ReviewController extends Controller
             'rating' => 'required|integer|min:1|max:5',
             'review' => 'nullable|string|max:500',
         ]);
+        $badWordService = new BadWordService();
+        $isFlagged = $badWordService->containsBadWord($request->review ?? '');
 
         $review->update([
             'rating' => $request->rating,
             'review' => $request->review,
+            'is_flagged' => $isFlagged,
         ]);
 
         return back()->with('success', 'Review berhasil diperbarui!');

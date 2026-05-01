@@ -12,12 +12,28 @@
         </div>
     </div>
 
-    {{-- Search --}}
+    {{-- Search + Filter --}}
     <form method="GET" class="mb-6">
-        <div class="relative max-w-sm">
-            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul buku atau nama user..."
-                class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none text-sm bg-white">
+        <div class="flex flex-col sm:flex-row gap-4">
+            <div class="relative flex-1 max-w-sm">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul buku atau nama user..."
+                    class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none text-sm bg-white">
+            </div>
+            <div class="flex rounded-xl border border-ink-200 overflow-hidden bg-white">
+                <a href="{{ route('admin.reviews.index', array_merge(request()->except('filter'), ['filter' => 'all'])) }}"
+                    class="px-4 py-2.5 text-sm font-medium transition-colors {{ request('filter', 'all') === 'all' ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-ink-50' }}">
+                    Semua
+                </a>
+                <a href="{{ route('admin.reviews.index', array_merge(request()->except('filter'), ['filter' => 'normal'])) }}"
+                    class="px-4 py-2.5 text-sm font-medium transition-colors border-l border-ink-200 {{ request('filter') === 'normal' ? 'bg-emerald-500 text-white' : 'text-ink-600 hover:bg-ink-50' }}">
+                    Normal
+                </a>
+                <a href="{{ route('admin.reviews.index', array_merge(request()->except('filter'), ['filter' => 'flagged'])) }}"
+                    class="px-4 py-2.5 text-sm font-medium transition-colors border-l border-ink-200 {{ request('filter') === 'flagged' ? 'bg-amber-500 text-white' : 'text-ink-600 hover:bg-ink-50' }}">
+                    Ditandai
+                </a>
+            </div>
         </div>
     </form>
 
@@ -60,6 +76,11 @@
                             </div>
                         </td>
                         <td class="px-5 py-3.5">
+                            @if($review->is_flagged)
+                                <div class="inline-flex items-center gap-1 px-2 py-1 bg-amber-100 border border-amber-300 rounded-lg text-xs font-medium text-amber-700 mb-1">
+                                    ⚠️ Ditandai
+                                </div>
+                            @endif
                             @if($review->review)
                                 <p class="text-ink-600 text-xs max-w-xs truncate">{{ $review->review }}</p>
                             @else

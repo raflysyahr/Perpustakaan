@@ -352,6 +352,11 @@
                                 <span>{{ $i <= $review->rating ? '★' : '☆' }}</span>
                             @endfor
                         </div>
+                        @if($review->is_flagged)
+                            <div class="mb-2 px-2 py-1 bg-amber-100 border border-amber-300 rounded-lg text-xs font-medium text-amber-700">
+                                ⚠️ Mengandung kata tidak pantas
+                            </div>
+                        @endif
                         @if($review->review)
                             <p class="text-sm text-ink-600 leading-relaxed">{{ $review->review }}</p>
                         @endif

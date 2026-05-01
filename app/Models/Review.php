@@ -6,12 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 
 class Review extends Model
 {
-    protected $fillable = [
-        'user_id', 'book_id', 'rating', 'review'
+protected $fillable = [
+        'user_id', 'book_id', 'rating', 'review', 'is_flagged'
     ];
 
-    protected $casts = [
+protected $casts = [
         'rating' => 'integer',
+        'is_flagged' => 'boolean',
     ];
 
     public function user()
