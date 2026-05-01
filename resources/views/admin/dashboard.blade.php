@@ -136,7 +136,7 @@
     </div>
 
     {{-- Modal Laporan PDF --}}
-    <dialog id="reportModal" class="rounded-2xl shadow-xl max-w-md w-full mx-auto p-0 backdrop:bg-ink-900/30">
+    <dialog id="reportModal" class="rounded-2xl shadow-xl max-w-md w-[90%] md:w-full lg:w-full mx-auto   p-0 backdrop:bg-ink-900/30">
         <div class="bg-white rounded-2xl overflow-hidden">
             <div class="bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-4 text-white flex items-center justify-between">
                 <h3 class="font-display text-lg font-bold">Download Laporan PDF</h3>

@@ -98,7 +98,7 @@
                         <td class="px-5 py-3 text-xs text-ink-700 max-w-[180px] truncate">{{ $req->book->title }}</td>
                         <td class="px-5 py-3 text-xs text-ink-500">{{ $req->updated_at->format('d M Y') }}</td>
                         <td class="px-4 py-3">
-                            <span class="px-1  py-1 rounded-full text-xs font-semibold {{ $req->status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
+                            <span class="px-1 truncate  py-1 rounded-full text-xs font-semibold {{ $req->status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
                                 <a>{{ $req->status === 'approved' ? '✓ Disetujui' : '✕ Ditolak' }}</a
                             </span>
                         </td>

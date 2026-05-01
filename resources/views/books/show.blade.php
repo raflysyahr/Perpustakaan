@@ -310,12 +310,13 @@
 
     {{-- Related Books --}}
     @if($relatedBooks->isNotEmpty())
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="max-w-5xl mx-auto px-4 sm:px-3 lg:px-8 py-8">
     <div class="bg-white rounded-3xl  shadow-sm border border-ink-100 overflow-hidden mt-0 p-6 mx-auto">
         <h2 class="font-display text-xl font-bold text-ink-900 mb-4">Buku Lain oleh {{ $book->author->name }}</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div class="overflow-x-scroll no-scrollbar w-full">
+        <div class="flex  gap-4 w-fit ">
             @foreach($relatedBooks as $related)
-            <a href="{{ route('books.show', $related->slug) }}" class="group block">
+            <a href="{{ route('books.show', $related->slug) }}" class="group block flex-1 w-[100px]">
                 <div class="overflow-hidden rounded-xl shadow-md hover-lift">
                     <img src="{{ $related->cover }}" alt="{{ $related->title }}"
                         class="w-full aspect-[2/3] object-cover group-hover:scale-105 transition-transform duration-300"
@@ -324,6 +325,7 @@
                 <p class="mt-2 text-xs font-semibold text-ink-700 line-clamp-2 group-hover:text-primary-600 transition-colors">{{ $related->title }}</p>
             </a>
             @endforeach
+        </div>
         </div>
     </div>
 </div>
@@ -334,11 +336,11 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-6">
             <h2 class="font-display text-xl font-bold text-ink-900 mb-6">Review Pembaca</h2>
-            
+
             <div class="space-y-6">
                 @foreach($reviews as $review)
                 <div class="flex gap-4 {{ !$loop->last ? 'pb-6 border-b border-ink-100' : '' }}">
-                    <img src="{{ $review->user->avatar_url }}" alt="{{ $review->user->name }}" 
+                    <img src="{{ $review->user->avatar_url }}" alt="{{ $review->user->name }}"
                         class="w-10 h-10 rounded-full object-cover flex-shrink-0">
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center justify-between mb-1">
