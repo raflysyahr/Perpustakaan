@@ -106,7 +106,7 @@
                             if ($i === count($words) - 1) {
                                 $displayName .= '<span class="text-primary-600">' . $word . '</span>';
                             } else {
-                                $displayName .= $word . ' ';
+                                $displayName .= $word . '';
                             }
                         }
                     @endphp
@@ -308,7 +308,7 @@
                             if ($i === count($words) - 1) {
                                 $displayName .= '<span class="text-primary-400">' . $word . '</span>';
                             } else {
-                                $displayName .= $word . ' ';
+                                $displayName .= $word . '';
                             }
                         }
                     @endphp
