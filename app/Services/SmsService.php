@@ -25,29 +25,29 @@ class SmsService
     {
         $to = $this->formatNumber($to);
 
-        Log::info("[Twilio SMS] Sending to: $to, From: $this->fromNumber");
+        Log::info("[Twilio WHATSAPP] Sending to: $to, From: $this->fromNumber");
 
         if (!$this->client) {
-            Log::info("[SMS SIMULATION] To: $to | Message: $message");
+            Log::info("[WHATSAPP SIMULATION] To: $to | Message: $message");
             return true;
         }
 
         try {
-            $result = $this->client->messages->create($to, [
-                'from' => $this->fromNumber,
+            $result = $this->client->messages->create('whatsapp:'.$to, [
+                'from' => 'whatsapp:'.$this->fromNumber,
                 'body' => $message,
             ]);
-            Log::info("[Twilio SMS] Success - SID: " . $result->sid . " | Status: " . $result->status);
+            Log::info("[Twilio WHATSAPP] Success - SID: " . $result->sid . " | Status: " . $result->status);
             return true;
         } catch (\Exception $e) {
-            Log::error("Twilio SMS failed: " . $e->getMessage() . " | Code: " . ($e->getCode() ?? 'no code'));
+            Log::error("Twilio WHATSAPP failed: " . $e->getMessage() . " | Code: " . ($e->getCode() ?? 'no code'));
             return false;
         }
     }
 
     public function sendOtp(string $phone, string $code): bool
     {
-        $message = "Kode verifikasi LibraFlow: $code. Berlaku 10 menit. Jangan bagikan kode ini. kirim ke nomor ak abang dek";
+        $message = "Kode verifikasi LibraFlow: $code. Berlaku 10 menit. Jangan bagikan kode ini.";
         return $this->send($phone, $message);
     }
 
@@ -64,7 +64,7 @@ class SmsService
         }
 
         $formatted = '+' . $phone;
-        Log::info("[Twilio SMS] Formatted number: $formatted");
+        Log::info("[Twilio WHATSAPP] Formatted number: $formatted");
         return $formatted;
     }
 }
