@@ -421,6 +421,11 @@ class SetupController extends Controller
         $env     = file_get_contents($envPath);
 
         foreach ($data as $key => $value) {
+            // Wrap value with quotes if it contains spaces
+            if (str_contains($value, ' ')) {
+                $value = '"' . $value . '"';
+            }
+
             if (preg_match("/^{$key}=/m", $env)) {
                 $env = preg_replace("/^{$key}=.*/m", "{$key}={$value}", $env);
             } else {
