@@ -31,6 +31,7 @@
     <x-assets.alpine />
     <x-assets.chart />
 <style>
+[x-cloak] { display: none !important; }
         .mesh-bg { background: radial-gradient(ellipse at 20% 50%, rgba(237,144,32,0.08) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(163,66,12,0.06) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(240,183,102,0.07) 0%, transparent 50%), #fdf8f0; }
 
         /* Dark Mode */
@@ -186,7 +187,7 @@
                         </div>
 
                         {{-- User Menu --}}
-                        <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                        <div class="relative" x-cloak x-data="{ open: false }" @click.outside="open = false">
                             <button @click="open = !open" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-primary-50 transition-colors">
                                 <div class="w-8 h-8 bg-gradient-to-br from-primary-300 to-primary-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
                                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
