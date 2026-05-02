@@ -41,11 +41,11 @@ class User extends Authenticatable implements MustVerifyEmail
         if ($this->phone_verified) {
             return false;
         }
-        
+
         if (!$this->phone_verify_code || !$this->phone_verify_expires_at) {
             return false;
         }
-        
+
         return $this->phone_verify_expires_at->isFuture();
     }
 
@@ -65,14 +65,6 @@ class User extends Authenticatable implements MustVerifyEmail
         $sms = new SmsService();
         $sms->sendOtp($this->phone, $code);
 
-        Notification::create([
-            'user_id' => $this->id,
-            'title' => 'Kode Verifikasi HP',
-            'message' => "Kode verifikasi nomor HP Anda: $code. Berlaku 10 menit.",
-            'type' => 'info',
-            'icon' => 'phone',
-        ]);
-
         return true;
     }
 
@@ -81,24 +73,24 @@ class User extends Authenticatable implements MustVerifyEmail
         if (!$this->canVerifyPhone()) {
             return false;
         }
-        
+
         if (strtoupper($code) !== strtoupper($this->phone_verify_code)) {
             return false;
         }
-        
+
         $this->update([
             'phone_verified' => true,
             'phone_verify_code' => null,
             'phone_verify_expires_at' => null,
         ]);
-        
+
         return true;
     }
 
     public static function isTemporaryPhone(string $phone): bool
     {
         $phone = preg_replace('/[^0-9]/', '', $phone);
-        
+
         // Daftar prefix nomor sementara ( Indonesia )
         $tempPrefixes = [
             '62811', // Axis
@@ -124,16 +116,16 @@ class User extends Authenticatable implements MustVerifyEmail
             '62878',
             '62879',
         ];
-        
+
         foreach ($tempPrefixes as $prefix) {
             if (str_starts_with($phone, $prefix)) {
                 return true;
             }
         }
-        
+
         // Cek via API (opsional)
         // bisa integrate dengan free API seperti number Verification
-        
+
         return false;
     }
 
