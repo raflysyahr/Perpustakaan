@@ -10,7 +10,25 @@
                 <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
             </div>
             <h1 class="font-display text-3xl font-bold text-ink-900">Buat Akun Baru</h1>
-            <p class="text-ink-500 mt-1 text-sm">Bergabung dengan komunitas pembaca LibraFlow</p>
+            @php
+            $appName = config('app.name', 'Perpustakaan');
+            $words = preg_split('/(?=[A-Z])|\s+/', $appName);
+            $words = array_filter($words);
+            $words = array_values($words);
+            $maxChars = 10;
+            $displayName = '';
+            foreach ($words as $i => $word) {
+                if ($i === 0) {
+                    $word = substr($word, 0, $maxChars);
+                }
+                if ($i === count($words) - 1) {
+                    $displayName .= $word ;
+                } else {
+                    $displayName .= $word ;
+                }
+            }
+            @endphp
+            <p class="text-ink-500 mt-1 text-sm">Bergabung dengan komunitas pembaca {{ $displayName }}</p>
         </div>
 
         <div class="glass-card rounded-2xl shadow-xl p-8 stagger-2">
