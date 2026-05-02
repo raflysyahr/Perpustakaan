@@ -8,7 +8,6 @@ use App\Models\BookLoan;
 use App\Services\BadWordService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Services\BadWordService;
 
 class ReviewController extends Controller
 {
