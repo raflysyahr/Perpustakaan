@@ -1,8 +1,7 @@
-
 <?php
 return [
     'words' => [
-        'anjing', 'anjir', 'anying', 'bangsat', 'brengsek',
+        'anjing', 'anjir', 'anying', 'bangsat', 'brengsek','asu','kirik',
         'bajingan', 'bedebah', 'keparat', 'laknat', 'sialan',
         'buset', 'busyet', 'kampret', 'kurang ajar', 'jahanam',
         'kontol', 'memek', 'pepek', 'titit', 'toket', 'ngentot',
