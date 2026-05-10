@@ -28,7 +28,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getAvatarUrlAttribute(): string
     {
-        return AssetHelper::image((string) $this->avatar, 'images/default-avatar.png');
+        //AssetHelper::image($this->photo, 'images/default-author.png');
+        return AssetHelper::image( $this->avatar, 'images/default-avatar.png');
     }
 
     public function isPhoneVerified(): bool

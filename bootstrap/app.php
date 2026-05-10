@@ -57,7 +57,9 @@ return Application::configure(basePath: dirname(__DIR__))
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => $e->getMessage(),
+                    'message' => app()->environment('production')
+                        ? 'Terjadi kesalahan pada server.'
+                        : $e->getMessage(),
                 ], 500);
             }
         });

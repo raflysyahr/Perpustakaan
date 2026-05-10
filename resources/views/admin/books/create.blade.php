@@ -41,7 +41,7 @@
                             </div>
                         </div>
 
-                        <div x-show="previewUrl" class="relative aspect-[2/3] rounded-xl overflow-hidden group">
+                        <div x-show="previewUrl"  class="relative aspect-[2/3] rounded-xl overflow-hidden group">
                             <img :src="previewUrl" class="w-full h-full object-cover" id="coverPreview">
                             <div class="absolute inset-0 bg-ink-900/0 group-hover:bg-ink-900/50 transition-all flex items-center justify-center">
                                 <div class="opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center gap-2">
@@ -65,6 +65,16 @@
                         <input type="file" name="cover" accept="image/*" x-ref="coverInput" @change="handleFile($event)" class="hidden" id="coverInput">
                     </div>
 
+                    {{-- Tambahan: Input URL Cover --}}
+                    <div class="mt-4 pt-4 border-t border-ink-100">
+                        <label class="text-xs font-medium text-ink-600 mb-2 block">Atau Gunakan URL Cover</label>
+                        <input type="url" name="cover_url" id="coverUrlInput"
+                            class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
+                            placeholder="https://example.com/cover.jpg"
+                            oninput="updatePreviewFromUrl(this.value)">
+                        <p class="text-xs text-ink-400 mt-1">Isi URL jika cover tersedia di internet</p>
+                    </div>
+
                     @if($errors->has('cover'))
                         <p class="text-red-500 text-xs mt-2 flex items-center gap-1">
                             <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
@@ -76,11 +86,11 @@
                     <div class="mt-4 pt-4 border-t border-ink-100">
                         <label class="text-xs font-medium text-ink-600 mb-2 block">File Ebook (PDF)</label>
                         <div class="flex items-center gap-3">
-                            <label for="ebookInput" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-ink-200 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 transition-colors">
+                            <label for="ebookInput" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-ink-200 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50/10 transition-colors">
                                 <svg class="w-5 h-5 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                                 <span class="text-sm text-ink-500" id="ebookName">Klik untuk upload PDF</span>
                             </label>
-                            <input type="file" name="ebook" accept="application/pdf" id="ebookInput" class="hidden" 
+                            <input type="file" name="ebook" accept="application/pdf" id="ebookInput" class="hidden"
                                 onchange="handleEbookUpload(this)">
                         </div>
                         <p id="ebookPages" class="text-xs text-primary-600 mt-2 hidden">
@@ -97,31 +107,31 @@
                     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
                     <script>
                         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-                        
+
                         function handleEbookUpload(input) {
                             const file = input.files[0];
                             if (!file) return;
-                            
+
                             const nameEl = document.getElementById('ebookName');
                             const pagesEl = document.getElementById('ebookPages');
                             const countEl = document.getElementById('pageCount');
-                            
+
                             if (nameEl) nameEl.textContent = file.name;
                             if (pagesEl) {
                                 pagesEl.classList.remove('hidden');
                                 if (countEl) countEl.textContent = '...';
                             }
-                            
+
 const reader = new FileReader();
                             reader.onload = function(e) {
                                 const typedarray = new Uint8Array(e.target.result);
                                 pdfjsLib.getDocument(typedarray).promise.then(function(pdf) {
                                     if (countEl) countEl.textContent = pdf.numPages;
-                                    
+
                                     // Also update manual input field
                                     const manualInput = document.querySelector('input[name="ebook_pages"]');
                                     if (manualInput) manualInput.value = pdf.numPages;
-                                    
+
                                     let pagesInput = document.getElementById('ebookPagesInput');
                                     if (pagesInput) pagesInput.remove();
                                     pagesInput = document.createElement('input');
@@ -387,5 +397,13 @@ function bookForm() {
         }
     }
 }
+
+window.updatePreviewFromUrl = function(url) {
+    const preview = document.getElementById('coverPreview');
+    if (url && url.match(/^https?:\/\/.+/)) {
+        preview.src = url;
+        preview.parentElement.classList.remove('hidden');
+    }
+};
 </script>
 @endsection

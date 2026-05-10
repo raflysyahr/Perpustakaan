@@ -29,7 +29,7 @@
                         Jelajahi Buku
                     </a>
                     @guest
-                        <a href="{{ route('register') }}" class="px-6 py-3 border-2 border-primary-300 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 transition-colors">
+                        <a href="{{ route('register') }}" class="px-6 py-3 border-2 border-primary-300 text-primary-700 font-semibold rounded-xl hover:bg-primary-50/10 transition-colors">
                             Daftar Gratis
                         </a>
                     @endguest
@@ -57,7 +57,7 @@
                 <div class="relative z-10 grid grid-cols-3 gap-3">
                     @foreach(\App\Models\Book::with('author')->take(6)->get() as $i => $book)
                         <div class="hover-lift rounded-xl overflow-hidden shadow-lg {{ $i === 1 ? 'col-start-2 -mt-4' : ($i === 3 ? 'mt-6' : ($i === 5 ? '-mt-4' : '')) }}">
-                            <img src="{{ $book->cover }}" alt="{{ $book->title }}" class="w-full h-full object-cover" onerror="this.src='https://placehold.jp/e07710/fff/150x250?text=📚'">
+                            <img src="{{ $book->cover_url }}" alt="{{ $book->title }}" class="w-full h-full object-cover" onerror="this.src='https://placehold.jp/e07710/fff/150x250?text=📚'">
                         </div>
                     @endforeach
                 </div>
@@ -109,7 +109,7 @@
             @foreach(\App\Models\Book::with(['author', 'category'])->where('is_active', true)->latest()->take(12)->get() as $book)
                 <a href="{{ route('books.show', $book->slug) }}" class="group block">
                     <div class="relative overflow-hidden rounded-xl shadow-md hover-lift">
-                        <img src="{{ $book->cover }}" alt="{{ $book->title }}"
+                        <img src="{{ $book->cover_url }}" alt="{{ $book->title }}"
                             class="w-full aspect-[2/3] object-cover transition-transform duration-500 group-hover:scale-105"
                             onerror="this.src='https://placehold.jp/{{ ltrim($book->category->color, '#') }}/fff/200x300.png?text=📚'">
                         <div class="absolute inset-0 bg-gradient-to-t from-ink-900/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -162,11 +162,11 @@
             </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-            @foreach(\App\Models\Author::withCount('books')->orderByDesc('books_count')->take(5)->get() as $author)
+            @foreach(\App\Models\Author::withCount('books')->orderByDesc('books_count')->take(6)->get() as $author)
 
                 <a href="{{ route('books.index', ['author' => $author->id]) }}" class="group text-center p-4 bg-white rounded-2xl shadow-sm hover:shadow-lg hover-lift border border-ink-100">
                     @if($author->photo)
-                        <img src="{{ asset('/storage/'.$author->photo) }}" alt="{{ $author->name }}" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border-2 border-primary-200 shadow-inner">
+                        <img src="{{ $author->photoUrl }}" alt="{{ $author->name }}" class="w-16 h-16 rounded-full mx-auto mb-3 object-cover border-2 border-primary-200 shadow-inner">
                     @else
                         <div class="w-16 h-16 rounded-full mx-auto mb-3 bg-gradient-to-br from-primary-100 to-primary-300 flex items-center justify-center text-2xl shadow-inner">
                             ✍️

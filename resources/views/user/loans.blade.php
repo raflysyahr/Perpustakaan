@@ -208,11 +208,11 @@
                                         <div class="grid grid-cols-2 gap-2 mb-2">
                                             <div>
                                                 <label class="text-xs text-ink-500">Halaman Sekarang</label>
-                                                <input type="number" name="current_page" value="{{ $loan->current_page ?? 0 }}" min="0" class="w-full px-2 py-1.5 text-sm border rounded-lg">
+                                                <input type="number" name="current_page" value="{{ $loan->current_page ?? 0 }}" min="0" max="{{ $loan->total_pages ?? $loan->book->total_pages ?? 0 }}" class="w-full px-2 py-1.5 text-sm border rounded-lg">
                                             </div>
                                             <div>
                                                 <label class="text-xs text-ink-500">Total Halaman</label>
-                                                <input type="number" name="total_pages" value="{{ $loan->total_pages ?? $loan->book->total_pages ?? '' }}" min="1" class="w-full px-2 py-1.5 text-sm border rounded-lg">
+                                                <p class="text-sm font-medium text-ink-700">{{ $loan->total_pages ?? $loan->book->total_pages ?? '?' }}</p>
                                             </div>
                                         </div>
                                         <div class="mb-2">

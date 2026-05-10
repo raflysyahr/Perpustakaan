@@ -11,6 +11,7 @@ use App\Models\Wishlist;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class LoanController extends Controller
 {
@@ -198,52 +199,135 @@ $totalFines = $returnedFines + $overdueFines;
         return back()->with('success', 'Permintaan peminjaman berhasil diajukan!');
     }
 
-    public function bookLoan(Request $request, Book $book)
-    {
-        $user = Auth::user();
 
-        // Phone verification required only for rare books (risk_level = high)
-        if ($book->risk_level === 'high' && !$user->phone_verified) {
-            return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu untuk buku langka.');
-        }
 
-        // Check if user already has any booking for this book
-        $existingBooking = Booking::where('user_id', $user->id)
-            ->where('book_id', $book->id)
-            ->whereIn('status', ['waiting', 'active'])
-            ->first();
 
-        if ($existingBooking) {
-            if ($existingBooking->status === 'active') {
-                return back()->with('error', 'Anda sudah memiliki booking aktif untuk buku ini. Silakan lakukan peminjaman.');
-            }
-            return back()->with('error', 'Anda sudah memesan buku ini.');
-        }
 
-        // Check if stock is available
-        if ($book->isAvailable()) {
-            // If stock available, redirect to request loan
-            return back()->with('error', 'Buku tersedia. Silakan langsung mengajukan peminjaman.');
-        }
 
-        // Create waiting booking (queue)
-        Booking::create([
-            'user_id' => $user->id,
-            'book_id' => $book->id,
-            'status' => 'waiting',
-        ]);
 
-        Notification::create([
-            'user_id' => $user->id,
-            'title' => 'Berhasil Masuk Antrian',
-            'message' => "Anda masuk dalam antrian booking untuk buku \"{$book->title}\". Anda akan di-notify ketika giliran tiba.",
-            'type' => 'success',
-            'icon' => 'clock',
-            'action_url' => route('user.bookings'),
-        ]);
 
-        return back()->with('success', 'Anda masuk dalam antrian booking. Anda akan di-notify.');
+
+
+
+
+public function bookLoan(Request $request, Book $book)
+{
+    $user = Auth::user();
+
+    \Log::info('[BOOKING DEBUG] bookLoan called', [
+        'user_id'              => $user->id,
+        'user_name'            => $user->name,
+        'book_id'              => $book->id,
+        'book_title'           => $book->title,
+        'book_available_stock' => $book->available_stock,
+        'book_isAvailable'     => $book->isAvailable(),
+        'risk_level'           => $book->risk_level,
+        'phone_verified'       => $user->phone_verified,
+    ]);
+
+    if ($book->risk_level === 'high' && !$user->phone_verified) {
+        \Log::warning('[BOOKING DEBUG] Redirect to phone-verify - high risk book');
+        return redirect()->route('user.phone-verify')
+            ->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu untuk buku langka.');
     }
+
+    // Cek existing booking SEBELUM masuk transaction (tidak perlu lock di sini)
+    $existingBookings = Booking::where('user_id', $user->id)
+        ->where('book_id', $book->id)
+        ->get();
+
+    \Log::info('[BOOKING DEBUG] Existing booking check', [
+        'existing_count'    => $existingBookings->count(),
+        'existing_statuses' => $existingBookings->pluck('status')->toArray(),
+    ]);
+
+    $activeOrWaiting = $existingBookings->whereIn('status', ['waiting', 'active'])->first();
+    if ($activeOrWaiting) {
+        if ($activeOrWaiting->status === 'active') {
+            return back()->with('error', 'Anda sudah memiliki booking aktif untuk buku ini. Silakan lakukan peminjaman.');
+        }
+        return back()->with('error', 'Anda sudah memesan buku ini.');
+    }
+
+    $nonCompletedCancelled = $existingBookings->whereNotIn('status', ['completed', 'cancelled']);
+    if ($nonCompletedCancelled->count() > 0) {
+        return back()->with('error', 'Terdapat booking yang belum selesai. Silakan hubungi admin.');
+    }
+
+    // Hapus booking lama di luar transaction — tidak perlu lock
+    $oldBookings = $existingBookings->whereIn('status', ['completed', 'cancelled']);
+    if ($oldBookings->count() > 0) {
+        \Log::info('[BOOKING DEBUG] Deleting old completed/cancelled bookings', [
+            'count' => $oldBookings->count(),
+            'ids'   => $oldBookings->pluck('id')->toArray(),
+        ]);
+        Booking::whereIn('id', $oldBookings->pluck('id'))->delete();
+    }
+
+    try {
+        DB::transaction(function () use ($user, $book) {
+            // Lock row buku — blokir proses lain baca stok bersamaan
+            $freshBook = Book::lockForUpdate()->find($book->id);
+
+            \Log::info('[BOOKING DEBUG] Stock check (inside lock)', [
+                'isAvailable'    => $freshBook->isAvailable(),
+                'available_stock'=> $freshBook->available_stock,
+            ]);
+
+            if ($freshBook->isAvailable()) {
+                throw new \Exception('Buku tersedia. Silakan langsung mengajukan peminjaman.');
+            }
+
+            // Cek ulang di dalam lock — cegah double booking concurrent
+            $duplicateCheck = Booking::where('user_id', $user->id)
+                ->where('book_id', $freshBook->id)
+                ->whereIn('status', ['waiting', 'active'])
+                ->exists();
+
+            if ($duplicateCheck) {
+                throw new \Exception('Anda sudah memesan buku ini.');
+            }
+
+            \Log::info('[BOOKING DEBUG] Creating booking...');
+            $booking = Booking::create([
+                'user_id' => $user->id,
+                'book_id' => $freshBook->id,
+                'status'  => 'waiting',
+            ]);
+
+            \Log::info('[BOOKING DEBUG] Booking created', [
+                'booking_id' => $booking->id,
+                'status'     => $booking->status,
+            ]);
+
+            Notification::create([
+                'user_id'    => $user->id,
+                'title'      => 'Berhasil Masuk Antrian',
+                'message'    => "Anda masuk dalam antrian booking untuk buku \"{$freshBook->title}\". Anda akan di-notify ketika giliran tiba.",
+                'type'       => 'success',
+                'icon'       => 'clock',
+                'action_url' => route('user.bookings'),
+            ]);
+        });
+
+    } catch (\Exception $e) {
+        return back()->with('error', $e->getMessage());
+    }
+
+    return back()->with('success', 'Anda masuk dalam antrian booking. Anda akan di-notify.');
+}
+
+
+
+
+
+
+
+
+
+
+
+
 
     public function cancelBooking(Booking $booking)
     {
@@ -255,7 +339,23 @@ $totalFines = $returnedFines + $overdueFines;
             return back()->with('error', 'Booking tidak dapat dibatalkan.');
         }
 
-        $booking->update(['status' => 'cancelled']);
+        // Tambah: catat apakah booking ini sedang aktif
+    $wasActive = $booking->status === 'active';
+    $bookId    = $booking->book_id;
+
+    $booking->update(['status' => 'cancelled']);
+
+    // Tambah: kalau yang dicancel aktif, lepas slot ke antrian berikutnya
+    if ($wasActive) {
+        $activeCount = Booking::where('book_id', $bookId)
+            ->where('status', 'active')
+            ->count();
+        $stock = $booking->book->available_stock;
+
+        if ($stock > $activeCount) {
+            Booking::activateNextInQueue($bookId, 1);
+        }
+    }
 
         return back()->with('success', 'Booking dibatalkan.');
     }
@@ -395,85 +495,103 @@ $totalFines = $returnedFines + $overdueFines;
         return view('admin.loans.requests', compact('loans', 'overdueCount', 'dueTodayCount'));
     }
 
+
     public function approveLoan(LoanRequest $loanRequest)
-    {
-        $user = $loanRequest->user;
-        $book = $loanRequest->book;
+{
+    try {
+        DB::transaction(function () use ($loanRequest) {
+            // Lock row buku — blokir proses lain baca stok bersamaan
+            $book = Book::lockForUpdate()->find($loanRequest->book_id);
+            $user = $loanRequest->user;
 
-        if (!$book->isAvailable()) {
-            return back()->with('error', 'Stok buku habis.');
-        }
+            if (!$book->isAvailable()) {
+                throw new \Exception('Stok buku habis.');
+            }
 
-        $activeLoans = BookLoan::where('user_id', $user->id)
-            ->whereIn('status', ['active', 'overdue'])
-            ->with('book')
-            ->get();
+            $activeLoans = BookLoan::where('user_id', $user->id)
+                ->whereIn('status', ['active', 'overdue'])
+                ->with('book')
+                ->get();
 
-        $highRiskLoans = $activeLoans->filter(fn($loan) => $loan->book->risk_level === 'high')->count();
-        $mediumRiskLoans = $activeLoans->filter(fn($loan) => $loan->book->risk_level === 'medium')->count();
-        $otherLoans = $activeLoans->filter(fn($loan) => $loan->book->risk_level === 'low')->count();
+            $highRiskLoans   = $activeLoans->filter(fn($loan) => $loan->book->risk_level === 'high')->count();
+            $mediumRiskLoans = $activeLoans->filter(fn($loan) => $loan->book->risk_level === 'medium')->count();
+            $otherLoans      = $activeLoans->filter(fn($loan) => $loan->book->risk_level === 'low')->count();
 
-        if ($book->risk_level === 'high' && $highRiskLoans >= 1) {
-            return back()->with('error', 'Batas peminjaman buku risiko tinggi sudah tercapai (maks 1 buku).');
-        }
+            if ($book->risk_level === 'high' && $highRiskLoans >= 1) {
+                throw new \Exception('Batas peminjaman buku risiko tinggi sudah tercapai (maks 1 buku).');
+            }
 
-        if ($book->risk_level === 'medium' && $mediumRiskLoans >= 2) {
-            return back()->with('error', 'Batas peminjaman buku risiko sedang sudah tercapai (maks 2 buku).');
-        }
+            if ($book->risk_level === 'medium' && $mediumRiskLoans >= 2) {
+                throw new \Exception('Batas peminjaman buku risiko sedang sudah tercapai (maks 2 buku).');
+            }
 
-        $totalActive = $highRiskLoans + $mediumRiskLoans + $otherLoans;
-        if ($book->risk_level === 'low' && $totalActive >= 10) {
-            return back()->with('error', 'Batas total peminjaman sudah tercapai (maks 10 buku).');
-        }
+            $totalActive = $highRiskLoans + $mediumRiskLoans + $otherLoans;
+            if ($book->risk_level === 'low' && $totalActive >= 10) {
+                throw new \Exception('Batas total peminjaman sudah tercapai (maks 10 buku).');
+            }
 
-        $loanData = [
-            'loan_code' => BookLoan::generateCode(),
-            'user_id' => $loanRequest->user_id,
-            'book_id' => $loanRequest->book_id,
-            'loan_date' => today(),
-            'due_date' => today()->addDays(7),
-            'status' => 'active',
-            'loan_duration_days' => 7,
-            'total_pages' => $book->total_pages ?? 0,
-        ];
+            $loanData = [
+                'loan_code'         => BookLoan::generateCode(),
+                'user_id'           => $loanRequest->user_id,
+                'book_id'           => $loanRequest->book_id,
+                'loan_date'         => today(),
+                'due_date'          => today()->addDays(7),
+                'status'            => 'active',
+                'loan_duration_days'=> 7,
+                'total_pages'       => $book->total_pages ?? 0,
+            ];
 
-        if ($book->requiresDeposit()) {
-            $loanData['deposit_amount'] = $book->deposit_amount;
-            $loanData['deposit_status'] = 'pending';
-            $loanData['deposit_code'] = strtoupper(substr(md5(uniqid()), 0, 8));
-        }
+            if ($book->requiresDeposit()) {
+                $loanData['deposit_amount'] = $book->deposit_amount;
+                $loanData['deposit_status'] = 'pending';
+                $loanData['deposit_code']   = strtoupper(substr(md5(uniqid()), 0, 8));
+            }
 
-        $loan = BookLoan::create($loanData);
+            $loan = BookLoan::create($loanData);
 
-        if ($book->requiresDeposit()) {
+            if ($book->requiresDeposit()) {
+                $loanRequest->update(['status' => 'approved']);
+
+                Notification::create([
+                    'user_id' => $loanRequest->user_id,
+                    'title'   => 'Deposit Diperlukan',
+                    'message' => "Peminjaman buku \"{$book->title}\" memerlukan deposit Rp " . number_format($book->deposit_amount, 0, ',', '.') . ". Kode verifikasi: " . $loanData['deposit_code'] . " - Sampaikan kode ini ke admin setelah melakukan pembayaran.",
+                    'type'    => 'warning',
+                    'icon'    => 'currency-dollar',
+                    'action_url' => route('user.loans'),
+                ]);
+
+                // Deposit: stok belum dikurangi, tunggu konfirmasi pembayaran
+                return;
+            }
+
+            $book->decrement('available_stock');
             $loanRequest->update(['status' => 'approved']);
 
             Notification::create([
                 'user_id' => $loanRequest->user_id,
-                'title' => 'Deposit Diperlukan',
-                'message' => "Peminjaman buku \"{$book->title}\" memerlukan deposit Rp " . number_format($book->deposit_amount, 0, ',', '.') . ". Kode verifikasi: " . $loanData['deposit_code'] . " - Sampaikan kode ini ke admin setelah melakukan pembayaran.",
-                'type' => 'warning',
-                'icon' => 'currency-dollar',
+                'title'   => 'Peminjaman Disetujui',
+                'message' => "Peminjaman buku \"{$book->title}\" telah disetujui. Harap dikembalikan sebelum " . $loan->due_date->format('d M Y'),
+                'type'    => 'success',
+                'icon'    => 'check-circle',
                 'action_url' => route('user.loans'),
             ]);
+        });
 
-            return back()->with('warning', 'Peminjaman disetujui! User harus membayar deposit dengan kode: ' . $loanData['deposit_code']);
-        }
-
-        $book->decrement('available_stock');
-        $loanRequest->update(['status' => 'approved']);
-
-        Notification::create([
-            'user_id' => $loanRequest->user_id,
-            'title' => 'Peminjaman Disetujui',
-            'message' => "Peminjaman buku \"{$book->title}\" telah disetujui. Harap dikembalikan sebelum " . $loan->due_date->format('d M Y'),
-            'type' => 'success',
-            'icon' => 'check-circle',
-            'action_url' => route('user.loans'),
-        ]);
-
-        return back()->with('success', 'Peminjaman berhasil disetujui!');
+    } catch (\Exception $e) {
+        return back()->with('error', $e->getMessage());
     }
+
+    // Flash message di luar transaction
+    if ($loanRequest->fresh()->book->requiresDeposit()) {
+        $depositCode = BookLoan::where('user_id', $loanRequest->user_id)
+            ->where('book_id', $loanRequest->book_id)
+            ->latest()->value('deposit_code');
+        return back()->with('warning', 'Peminjaman disetujui! User harus membayar deposit dengan kode: ' . $depositCode);
+    }
+
+    return back()->with('success', 'Peminjaman berhasil disetujui!');
+}
 
     public function returnLoan(Request $request, BookLoan $loan)
     {
@@ -613,15 +731,21 @@ $totalFines = $returnedFines + $overdueFines;
             return response()->json(['success' => false, 'message' => 'Peminjaman sudah dikembalikan'], 400);
         }
 
-        $request->validate([
-            'current_page' => 'required|integer|min:0',
-            'total_pages' => 'nullable|integer|min:1',
-            'notes' => 'nullable|string|max:1000',
-        ]);
+        // Ambil nilai total pages dari loan, fallback ke book
+        $maxPage = $loan->total_pages ?? $loan->book?->total_pages;
 
-        if ($request->filled('total_pages')) {
-            $loan->update(['total_pages' => $request->total_pages]);
+        // Jika total_pages tidak diketahui sama sekali, tolak request
+        if (is_null($maxPage) || $maxPage < 1) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Total halaman buku tidak ditemukan, tidak bisa memperbarui progres.'
+            ], 422);
         }
+
+        $request->validate([
+            'current_page' => "required|integer|min:0|max:{$maxPage}",
+            'notes'        => 'nullable|string|max:1000',
+        ]);
 
         $loan->updateBookmark(
             $request->current_page,

@@ -13,61 +13,61 @@
 
     {{-- Stats Cards --}}
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
-        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-5 text-white shadow-lg">
+        <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-5 text-white shadow-lg relative">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-blue-100 text-xs">Sedang Dipinjam</p>
+                    <p class="text-blue-100 text-xs">Sedang<br/> Dipinjam</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['totalLoans'] }}</p>
                 </div>
-                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
                     📚
                 </div>
             </div>
         </div>
 
-        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 text-white shadow-lg">
+        <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 text-white shadow-lg relative">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-red-100 text-xs">Terlambat</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['overdue'] }}</p>
                 </div>
-                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
                     ⚠️
                 </div>
             </div>
         </div>
 
-        <div class="bg-gradient-to-br from-amber-500 to-orange-500 rounded-2xl p-5 text-white shadow-lg">
+        <div class="bg-gradient-to-br from-amber-500 to-orange-500 rounded-2xl p-5 text-white shadow-lg relative">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-amber-100 text-xs">Booking Aktif</p>
+                    <p class="text-amber-100 text-xs">Booking <br/> Aktif</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['totalBookings'] }}</p>
                 </div>
-                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
                     📅
                 </div>
             </div>
         </div>
 
-        <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl p-5 text-white shadow-lg">
+        <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl p-5 text-white shadow-lg relative relative">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-emerald-100 text-xs">Bookmark Aktif</p>
+                    <p class="text-emerald-100 text-xs">Bookmark <br/>Aktif</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['totalBookmarks'] }}</p>
                 </div>
-                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
                     🔖
                 </div>
             </div>
         </div>
 
-        <div class="bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl p-5 text-white shadow-lg">
+        <div class="bg-gradient-to-br from-pink-500 to-rose-600 rounded-2xl p-5 text-white shadow-lg relative">
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-pink-100 text-xs">Wishlist</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['totalWishlist'] }}</p>
                 </div>
-                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
                     💝
                 </div>
             </div>
@@ -246,14 +246,14 @@
                 @else
                     <div class="space-y-2">
                         @foreach($wishlists as $wishlist)
-                        <div class="flex items-center gap-3 p-2 bg-pink-50 dark:bg-pink-900/20 rounded-xl border border-pink-100 dark:border-pink-800">
+                        <a href="{{ route('books.show', $wishlist->book) }}" class="flex items-center gap-3 p-2 bg-pink-50 dark:bg-pink-900/20 rounded-xl border border-pink-100 dark:border-pink-800">
                             <img src="{{ $wishlist->book->cover }}" alt="{{ $wishlist->book->title }}"
                                 class="w-8 h-10 object-cover rounded"
                                 onerror="this.src='https://placeholder.co/32x40/e07710/fff?text=📚'">
                             <div class="flex-1 min-w-0">
                                 <h3 class="text-xs font-medium text-ink-800 dark:text-gray-200 truncate">{{ $wishlist->book->title }}</h3>
                             </div>
-                        </div>
+                        </a>
                         @endforeach
                     </div>
                 @endif

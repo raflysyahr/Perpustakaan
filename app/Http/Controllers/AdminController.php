@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Models\LoanRequest;
 use App\Models\Booking;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;;
+use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 use DB;
 
@@ -80,6 +82,9 @@ class AdminController extends Controller
     public function userStats(User $user)
     {
         $totalLoans = $user->loans()->count();
+        $completedLoans = $user->loans()
+        ->where('status', 'returned')
+        ->count();
         $returnedOnTime = $user->loans()->where('status', 'returned')
             ->whereColumn('return_date', '<=', 'due_date')->count();
         $lateReturns = $user->loans()->where('fine_amount', '>', 0)->count();
@@ -101,7 +106,7 @@ class AdminController extends Controller
 
         return view('admin.users.stats', compact(
             'user', 'totalLoans', 'returnedOnTime', 'lateReturns',
-            'totalFinesPaid', 'totalFinesUnpaid', 'monthlyData', 'loanHistory'
+            'totalFinesPaid', 'totalFinesUnpaid', 'monthlyData', 'loanHistory','completedLoans'
         ));
     }
 
@@ -144,5 +149,84 @@ class AdminController extends Controller
         $reviews = $query->latest()->paginate(20);
 
         return view('admin.reviews.index', compact('reviews'));
+    }
+
+    public function profile()
+    {
+        $admin = auth()->user();
+        $totalBooks = Book::count();
+        $totalUsers = User::where('role', 'user')->count();
+        $totalLoans = BookLoan::count();
+
+        return view('admin.profile', compact('admin', 'totalBooks', 'totalUsers', 'totalLoans'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $admin = auth()->user();
+
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'username' => 'nullable|string|max:50|alpha_dash|unique:users,username,' . $admin->id,
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:500',
+            'avatar' => 'nullable|image|max:1024',
+            'password' => 'nullable|min:8|confirmed',
+        ]);
+
+        $data = $request->only(['name', 'phone', 'address']);
+
+        if ($request->filled('username') && $request->username !== $admin->username) {
+            $data['username'] = $request->username;
+        }
+
+        if ($request->hasFile('avatar')) {
+            if ($admin->avatar) {
+                Storage::disk('public')->delete($admin->avatar);
+            }
+            $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
+        }
+
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $admin->update($data);
+
+        return back()->with('success', 'Profil berhasil diperbarui!');
+    }
+
+    public function checkUsername(Request $request)
+    {
+        $username = $request->query('username');
+        $currentAdmin = auth()->user();
+
+        if (!$username) {
+            return response()->json(['available' => false, 'message' => 'Username diperlukan']);
+        }
+
+        if ($username === $currentAdmin->username) {
+            return response()->json(['available' => 'same', 'message' => 'Tidak berubah']);
+        }
+
+        $exists = User::where('username', $username)->exists();
+
+        return response()->json([
+            'available' => !$exists,
+            'message' => $exists ? 'Username sudah digunakan' : 'Username tersedia'
+        ]);
+    }
+
+    public function notifications()
+    {
+        $notifications = auth()->user()->notifications()->paginate(20);
+        return view('admin.notifications', compact('notifications'));
+    }
+
+    public function markNotificationRead($id)
+    {
+        $notif = \App\Models\Notification::where('user_id', auth()->id())->findOrFail($id);
+        $notif->update(['is_read' => true]);
+        return back();
     }
 }

@@ -15,16 +15,15 @@
     <div class="bg-gradient-to-br from-ink-900 to-ink-800 rounded-3xl p-6 mb-6 relative overflow-hidden">
         <div class="absolute top-0 right-0 w-48 h-48 bg-primary-500/10 rounded-full -translate-y-1/2 translate-x-1/2"></div>
         <div class="relative flex items-center gap-5">
-            <div class="w-16 h-16 bg-gradient-to-br from-primary-300 to-primary-600 rounded-2xl flex items-center justify-center text-white font-display text-2xl font-bold shadow-lg">
-                {{ strtoupper(substr($user->name, 0, 1)) }}
-            </div>
+            <img src="{{ $user->avatar_url }}" class="object-cover w-16 h-16 bg-gradient-to-br from-primary-300 to-primary-600 rounded-2xl flex items-center justify-center text-white font-display text-2xl font-bold shadow-lg"/>
+
             <div>
                 <h1 class="font-display text-2xl font-bold text-white">{{ $user->name }}</h1>
-                <p class="text-ink-400 text-sm">{{  '@'.$user->username }} · {{ $user->email }}</p>
+                <p class="text-ink-400 text-sm">{{  '@'.$user->username }} <br/> <small>{{ $user->email }}</small></p>
                 <p class="text-ink-500 text-xs mt-1">Bergabung {{ $user->created_at->format('d M Y') }}</p>
             </div>
             <div class="ml-auto">
-                <span class="px-2 absolute right-[-40px] py-1.5 flex w-[90px] gap-2 items-center rounded-full text-xs font-semibold {{ $user->is_active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400' }}">
+                <span class="px-2 absolute right-[-40px] py-1.5 flex w-[80px] gap-2 items-center rounded-full text-xs font-semibold {{ $user->is_active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400' }}">
                     {{ $user->is_active ? '● Aktif' : '● Nonaktif' }}
                 </span>
             </div>
@@ -61,7 +60,15 @@
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-ink-100">
             <h2 class="font-semibold text-ink-900 mb-4">Ringkasan Kepatuhan</h2>
             @if($totalLoans > 0)
-                @php $punctualityPct = round(($returnedOnTime / $totalLoans) * 100); @endphp
+                @php
+
+                $punctualityPct = round(($returnedOnTime / $completedLoans) * 100);
+                $latePct = round((($completedLoans - $returnedOnTime) / $completedLoans) * 100);
+
+
+
+
+                @endphp
                 <div class="space-y-4">
                     <div>
                         <div class="flex justify-between text-sm mb-1.5">
@@ -75,10 +82,10 @@
                     <div>
                         <div class="flex justify-between text-sm mb-1.5">
                             <span class="text-ink-600">Keterlambatan</span>
-                            <span class="font-semibold text-red-600">{{ 100 - $punctualityPct }}%</span>
+                            <span class="font-semibold text-red-600">{{ $latePct }}%</span>
                         </div>
                         <div class="h-3 bg-ink-100 rounded-full overflow-hidden">
-                            <div class="h-full bg-gradient-to-r from-red-400 to-red-600 rounded-full" style="width: {{ 100 - $punctualityPct }}%"></div>
+                            <div class="h-full bg-gradient-to-r from-red-400 to-red-600 rounded-full" style="width: {{ $latePct }}%"></div>
                         </div>
                     </div>
                     <div class="mt-4 p-3 rounded-xl {{ $punctualityPct >= 80 ? 'bg-emerald-50 border border-emerald-100' : ($punctualityPct >= 60 ? 'bg-amber-50 border border-amber-100' : 'bg-red-50 border border-red-100') }}">

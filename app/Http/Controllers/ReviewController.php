@@ -37,12 +37,9 @@ class ReviewController extends Controller
             return back()->with('error', 'Anda sudah memberi review untuk buku ini.');
         }
 
-        $badWordService = new BadWordService();
-         $isFlagged = $badWordService->containsBadWord($request->review ??
-     '');
 
-$badWordService = new BadWordService();
-        $isFlagged = $badWordService->containsBadWord($request->review ?? '');
+        $isFlagged = (new BadWordService())->containsBadWord($request->review ?? '');
+
 
         Review::create([
             'user_id' => $user->id,

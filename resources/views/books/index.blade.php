@@ -125,7 +125,7 @@
                 @foreach($books as $book)
                 <a href="{{ route('books.show', $book->slug) }}" class="group block stagger-{{ ($loop->index % 5) + 1 }}">
                     <div class="relative overflow-hidden rounded-xl shadow-md hover-lift bg-white">
-                        <img src="{{ $book->cover }}" alt="{{ $book->title }}"
+                        <img src="{{ $book->cover_url }}" alt="{{ $book->title }}"
                             class="w-full aspect-[2/3] object-cover transition-transform duration-500 group-hover:scale-105"
                             onerror="this.src='https://placeholder.co/200x300/?text=📚'">
 
@@ -146,9 +146,9 @@
                     <div class="mt-2 px-0.5">
                         <h3 class="text-xs font-semibold text-ink-800 line-clamp-2 leading-snug group-hover:text-primary-600 transition-colors">{{ $book->title }}</h3>
                         <p class="text-xs text-ink-400 mt-0.5 truncate">{{ $book->author->name }}</p>
-                        <div class="flex items-center justify-between mt-1">
+                        <div class="flex items-center flex-col justify-between mt-1">
                             <div class="flex gap-1">
-                                <span class="text-xs px-1.5 py-0.5 rounded" style="background-color: {{ $book->category->color }}20; color: {{ $book->category->color }}">{{ $book->category->name }}</span>
+                                <span class="text-xs px-1.5 py-0.5 rounded truncate w-[43px]" style="background-color: {{ $book->category->color }}20; color: {{ $book->category->color }}">{{ $book->category->name }}</span>
                                 <span class="text-xs px-1.5 py-0.5 rounded
                                     @if($book->risk_level === 'high') bg-red-100 text-red-700
                                     @elseif($book->risk_level === 'medium') bg-orange-100 text-orange-700
@@ -157,7 +157,7 @@
                                     ⛑️ {{ $book->risk_label }}
                                 </span>
                             </div>
-                            <span class="text-xs text-ink-400">{{ $book->available_stock }}/{{ $book->stock }}</span>
+
                         </div>
                     </div>
                 </a>

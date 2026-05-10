@@ -19,7 +19,11 @@ class PublisherController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(['name' => 'required|string|max:100']);
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'website' => 'nullable|url|max:255',
+        ]);
         Publisher::create($request->only(['name', 'city', 'website']));
         return redirect()->route('admin.publishers.index')->with('success', 'Penerbit berhasil ditambahkan!');
     }
@@ -31,7 +35,11 @@ class PublisherController extends Controller
 
     public function update(Request $request, Publisher $publisher)
     {
-        $request->validate(['name' => 'required|string|max:100']);
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'city' => 'nullable|string|max:100',
+            'website' => 'nullable|url|max:255',
+        ]);
         $publisher->update($request->only(['name', 'city', 'website']));
         return redirect()->route('admin.publishers.index')->with('success', 'Penerbit berhasil diperbarui!');
     }

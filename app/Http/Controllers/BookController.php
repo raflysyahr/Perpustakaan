@@ -13,8 +13,24 @@ use Illuminate\Support\Facades\URL;
 
 class BookController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('throttle:15,1')->only('store');
+        $this->middleware('throttle:30,1')->only('update');
+        $this->middleware('throttle:10,1')->only('destroy');
+    }
+
     public function index(Request $request)
     {
+        // Admin context — view punya query inline sendiri, cukup pass data untuk filter dropdown
+         if (request()->routeIs('admin.books.*')) {
+             return view('admin.books.index', [
+                 'categories' => Category::all(),
+                 'authors' => Author::all(),
+                 'publishers' => Publisher::all(),
+             ]);
+         }
+
         $query = Book::with(['author', 'publisher', 'category'])->where('is_active', true);
 
         if ($request->search) {
@@ -37,6 +53,46 @@ class BookController extends Controller
         $publishers = Publisher::all();
 
         return view('books.index', compact('books', 'categories', 'authors', 'publishers'));
+    }
+
+    public function adminSearch(Request $request)
+    {
+        $query = Book::with(['author', 'publisher', 'category']);
+
+        if ($request->search) {
+            $query->where(function($q) use ($request) {
+                $q->where('title', 'like', "%{$request->search}%")
+                  ->orWhere('isbn', 'like', "%{$request->search}%")
+                  ->orWhereHas('author', fn($a) => $a->where('name', 'like', "%{$request->search}%"));
+            });
+        }
+        if ($request->category) $query->where('category_id', $request->category);
+        if ($request->status === 'active') $query->where('is_active', true);
+        if ($request->status === 'inactive') $query->where('is_active', false);
+        if ($request->featured) $query->where('is_featured', true);
+
+        $books = $query->orderBy('created_at', 'desc')->take(15)->get();
+
+        return response()->json([
+            'books' => $books->map(fn($book) => [
+                'id' => $book->id,
+                'title' => $book->title,
+                'author_name' => $book->author?->name,
+                'publisher_name' => $book->publisher?->name,
+                'category_name' => $book->category?->name,
+                'publish_year' => $book->publish_year,
+                'available_stock' => $book->available_stock,
+                'stock' => $book->stock,
+                'risk_level' => $book->risk_level,
+                'risk_label' => $book->risk_label,
+                'is_featured' => $book->is_featured,
+                'is_active' => $book->is_active,
+                'cover_url' => $book->cover_url,
+                'isbn' => $book->isbn,
+                'edit_url' => route('admin.books.edit', $book),
+                'destroy_url' => route('admin.books.destroy', $book),
+            ]),
+        ]);
     }
 
     public function show(Book $book)
@@ -107,9 +163,10 @@ class BookController extends Controller
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
             'ebook_pages' => 'nullable|integer|min:1',
+            'cover_url' => 'nullable|url|max:2048',
         ]);
 
-        $data = $request->except('cover', 'ebook');
+        $data = $request->except('cover', 'ebook', 'cover_url');
         $data['slug'] = Str::slug($request->title) . '-' . time();
         $data['available_stock'] = $request->stock;
         $data['is_active'] = $request->boolean('is_active', true);
@@ -120,7 +177,10 @@ class BookController extends Controller
             $data['ebook_pages'] = (int) $request->ebook_pages;
         }
 
-        if ($request->hasFile('cover')) {
+        // Handle cover: URL atau file upload
+        if ($request->filled('cover_url')) {
+            $data['cover'] = $request->cover_url;
+        } elseif ($request->hasFile('cover')) {
             $data['cover'] = $request->file('cover')->store('covers', 'public');
         }
 
@@ -129,9 +189,35 @@ class BookController extends Controller
             // Simpan ke storage/app/ebooks/ (bukan public)
             $data['ebook_file'] = $request->file('ebook')->store('ebooks');
         }
+        if ($request->filled('ebook_pages')) {
+            $data['ebook_pages'] = $request->ebook_pages;
+
+         } elseif (isset($data['ebook_file'])) {
+    $pdfPath  = storage_path('app/' . $data['ebook_file']);
+    $maxAutoDetect = 5 * 1024 * 1024; // 5MB
+
+    if (file_exists($pdfPath) && filesize($pdfPath) <= $maxAutoDetect) {
+        // Auto-detect hanya untuk PDF <= 5MB
+        $fileSize = filesize($pdfPath);
+        $readSize = min(50 * 1024, $fileSize);
+        $handle   = fopen($pdfPath, 'rb');
+        fseek($handle, -$readSize, SEEK_END);
+        $chunk = fread($handle, $readSize);
+        fclose($handle);
+
+        preg_match_all('/\/Type\s*\/Page[^s]/', $chunk, $matches);
+        $data['ebook_pages'] = !empty($matches[0]) ? count($matches[0]) : null;
+
+    } elseif (file_exists($pdfPath)) {
+        // PDF > 5MB — pakai input manual, null kalau tidak diisi
+        $data['ebook_pages'] = $request->filled('ebook_pages')
+            ? (int) $request->ebook_pages
+            : null;
+    }
+}
 
         // Use manual input or auto-detect
-        if ($request->filled('ebook_pages')) {
+ /**       if ($request->filled('ebook_pages')) {
             $data['ebook_pages'] = $request->ebook_pages;
         } elseif (isset($data['ebook_file'])) {
             $filename = $data['ebook_file'];
@@ -140,9 +226,14 @@ class BookController extends Controller
                 $pdfContent = file_get_contents($pdfPath);
                 preg_match_all('/\/Type\s*\/Page/', $pdfContent, $matches);
                 $data['ebook_pages'] = !empty($matches[0]) ? count($matches[0]) : null;
+            }elseif (file_exists($pdfPath)) {
+                // PDF > 5MB — pakai input manual, null kalau tidak diisi
+                $data['ebook_pages'] = $request->filled('ebook_pages')
+        $        ? (int) $request->ebook_pages
+$             : null;
             }
         }
-
+  */
         Log::info('Book STORE - Request all: ', $request->all());
         Log::info('Book STORE - ebook_pages: ', [$request->input('ebook_pages') ?? 'null']);
 
@@ -159,7 +250,17 @@ class BookController extends Controller
     }
 
 public function update(Request $request, Book $book)
-    {
+{
+
+    // Debug logging
+         Log::info('Book UPDATE - Method: ', [$request->method()]);
+         Log::info('Book UPDATE - Action: ', [$request->getRequestUri()]);
+         Log::info('Book UPDATE - All input: ', $request->except(['cover',
+     'ebook']));
+         Log::info('Book UPDATE - Files: ', $request->allFiles());
+         Log::info('Book UPDATE - hasFile ebook: ', [$request->hasFile('ebook')]);
+         Log::info('Book UPDATE - _method: ', [$request->input('_method')]);
+
         $request->validate([
             'title' => 'required|max:255',
             'author_id' => 'required|exists:authors,id',
@@ -182,9 +283,10 @@ public function update(Request $request, Book $book)
             'is_active' => 'nullable|boolean',
             'is_featured' => 'nullable|boolean',
             'ebook_pages' => 'nullable|integer|min:1',
+            'cover_url' => 'nullable|url|max:2048',
         ]);
 
-        $data = $request->except(['cover', 'ebook', '_token', '_method']);
+        $data = $request->except(['cover', 'ebook', 'cover_url', '_token', '_method']);
         $data['is_active'] = $request->boolean('is_active', true);
         $data['is_featured'] = $request->boolean('is_featured', false);
 
@@ -193,28 +295,81 @@ public function update(Request $request, Book $book)
             $data['ebook_pages'] = (int) $request->ebook_pages;
         }
 
-        if ($request->hasFile('cover')) {
-            if ($book->cover) Storage::disk('public')->delete($book->cover);
+        Log::info('Book UPDATE - Cover ');
+        // Handle cover: URL atau file upload
+        if ($request->filled('cover_url')) {
+            // Hapus cover lama jika ada dan bukan URL
+
+            if ($book->cover && !Str::startsWith($book->cover, ['http://', 'https://'])) {
+    if (Storage::disk('public')->exists($book->cover)) {
+        Storage::disk('public')->delete($book->cover);
+    }
+}
+
+
+
+
+            Log::info('Book UPDATE - Cover URL');
+            $data['cover'] = $request->cover_url;
+        } elseif ($request->hasFile('cover')) {
+            if ($book->cover && !Str::startsWith($book->cover, ['http://', 'https://'])) {
+                if (Storage::disk('public')->exists($book->cover)) {
+                    Storage::disk('public')->delete($book->cover);
+                }
+            }
+            Log::info('Book UPDATE - Cover File');
             $data['cover'] = $request->file('cover')->store('covers', 'public');
         }
+
+
 
         if ($request->hasFile('ebook')) {
             if ($book->ebook_file) \Storage::delete($book->ebook_file);
             $data['ebook_file'] = $request->file('ebook')->store('ebooks');
+        }else{
+            Log::warning('Book UPDATE - No ebook file detected in request');
         }
 
         // Use manual input or auto-detect
         if ($request->filled('ebook_pages')) {
             $data['ebook_pages'] = $request->ebook_pages;
-        } elseif (isset($data['ebook_file'])) {
+	} elseif (isset($data['ebook_file'])) {
+    $pdfPath  = storage_path('app/' . $data['ebook_file']);
+    $maxAutoDetect = 5 * 1024 * 1024; // 5MB
+
+    if (file_exists($pdfPath) && filesize($pdfPath) <= $maxAutoDetect) {
+        // Auto-detect hanya untuk PDF <= 5MB
+        $fileSize = filesize($pdfPath);
+        $readSize = min(50 * 1024, $fileSize);
+        $handle   = fopen($pdfPath, 'rb');
+        fseek($handle, -$readSize, SEEK_END);
+        $chunk = fread($handle, $readSize);
+        fclose($handle);
+
+        preg_match_all('/\/Type\s*\/Page[^s]/', $chunk, $matches);
+        $data['ebook_pages'] = !empty($matches[0]) ? count($matches[0]) : null;
+
+    } elseif (file_exists($pdfPath)) {
+        // PDF > 5MB — pakai input manual, null kalau tidak diisi
+        $data['ebook_pages'] = $request->filled('ebook_pages')
+            ? (int) $request->ebook_pages
+            : null;
+    }
+}
+	/**elseif (isset($data['ebook_file'])) {
             $filename = $data['ebook_file'];
             $pdfPath = storage_path('app/' . $filename);
             if (file_exists($pdfPath)) {
                 $pdfContent = file_get_contents($pdfPath);
                 preg_match_all('/\/Type\s*\/Page/', $pdfContent, $matches);
                 $data['ebook_pages'] = !empty($matches[0]) ? count($matches[0]) : null;
-            }
-        }
+            }elseif (file_exists($pdfPath)) {
+        // PDF > 5MB — pakai input manual, null kalau tidak diisi
+        $data['ebook_pages'] = $request->filled('ebook_pages')
+            ? (int) $request->ebook_pages
+            : null;
+    }
+	}*/
 
         Log::info('Book UPDATE - Request all: ', $request->all());
         Log::info('Book UPDATE - ebook_pages via input(): ', [$request->input('ebook_pages')]);
@@ -229,14 +384,29 @@ public function update(Request $request, Book $book)
         if ($book->loans()->whereIn('status', ['active', 'overdue'])->exists()) {
             return back()->with('error', 'Buku sedang dipinjam, tidak bisa dihapus!');
         }
-        if ($book->cover) Storage::disk('public')->delete($book->cover);
-        if ($book->ebook_file) Storage::disk('public')->delete($book->ebook_file);
+        if ($book->cover && !Str::startsWith($book->cover, ['http://', 'https://'])) {
+        if (Storage::disk('public')->exists($book->cover)) {
+            Storage::disk('public')->delete($book->cover);
+        }
+    }
+    // Ebook — jangan delete kalau isinya URL
+    if ($book->ebook_file && !Str::startsWith($book->ebook_file, ['http://', 'https://'])) {
+        if (Storage::exists($book->ebook_file)) {
+            Storage::delete($book->ebook_file);
+        }
+    }
+
         $book->delete();
         return redirect()->route('admin.books.index')->with('success', 'Buku berhasil dihapus!');
     }
 
 public function viewEbook(Book $book)
 {
+
+
+
+
+
     if (!auth()->check()) {
         return redirect()->route('login');
     }
@@ -266,6 +436,9 @@ public function viewEbook(Book $book)
 
 public function streamEbook(Request $request, Book $book)  // ✅ tambah Request $request
 {
+    if (!$request->hasValidSignature()) {
+        abort(403, 'Link tidak valid atau sudah kadaluarsa.');
+    }
     if (!auth()->check()) {
         return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
     }

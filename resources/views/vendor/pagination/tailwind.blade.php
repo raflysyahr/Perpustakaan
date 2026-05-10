@@ -44,7 +44,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         </span>
                     @else
-                        <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="relative inline-flex items-center px-3 py-2 text-xs font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 transition-all">
+                        <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="relative inline-flex items-center px-3 py-2 text-xs font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-primary-50/10 hover:text-primary-600 hover:border-primary-200 transition-all">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
                         </a>
                     @endif
@@ -64,7 +64,7 @@
                                         {{ $page }}
                                     </span>
                                 @else
-                                    <a href="{{ $url }}" class="relative inline-flex items-center px-3.5 py-2 text-xs font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 transition-all">
+                                    <a href="{{ $url }}" class="relative inline-flex items-center px-3.5 py-2 text-xs font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-primary-50/10 hover:text-primary-600 hover:border-primary-200 transition-all">
                                         {{ $page }}
                                     </a>
                                 @endif
@@ -74,7 +74,7 @@
 
                     {{-- Next Page Link --}}
                     @if ($paginator->hasMorePages())
-                        <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="relative inline-flex items-center px-3 py-2 text-xs font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-primary-50 hover:text-primary-600 hover:border-primary-200 transition-all">
+                        <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="relative inline-flex items-center px-3 py-2 text-xs font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-primary-50/10 hover:text-primary-600 hover:border-primary-200 transition-all">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </a>
                     @else

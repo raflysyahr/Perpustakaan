@@ -9,7 +9,7 @@
     <div class="bg-white rounded-2xl shadow-sm border border-ink-100 overflow-hidden">
         @forelse($notifications as $notif)
             <a href="{{ $notif->action_url ? $notif->action_url : '#' }}" 
-               onclick="markAsRead({{ $notif->id }})"
+               onclick="event.preventDefault(); markAsRead({{ $notif->id }}, this.href)"
                class="flex items-start gap-3 p-4 hover:bg-primary-50/50 transition-colors border-b border-ink-200 {{ !$notif->is_read ? 'bg-primary-50/30' : '' }}">
                 <div class="w-2 h-2 rounded-full mt-2 flex-shrink-0 {{ !$notif->is_read ? 'bg-primary-500' : 'bg-ink-200' }}"></div>
                 <div class="flex-1 min-w-0">
@@ -32,16 +32,4 @@
         @endif
     </div>
 </div>
-
-<script>
-function markAsRead(id) {
-    fetch('/user/notifications/' + id + '/read', {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            'Content-Type': 'application/json'
-        }
-    });
-}
-</script>
 @endsection

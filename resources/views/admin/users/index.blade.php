@@ -58,7 +58,7 @@
             </div>
             @endif
 
-            <a href="{{ route('admin.users.stats', $user) }}" class="block w-full text-center py-2 border border-primary-200 text-primary-700 text-xs font-semibold rounded-xl hover:bg-primary-50 transition-colors">
+            <a href="{{ route('admin.users.stats', $user) }}" class="block w-full text-center py-2 border border-primary-200 text-primary-700 text-xs font-semibold rounded-xl hover:bg-primary-50/10 transition-colors">
                 Lihat Statistik Lengkap →
             </a>
         </div>

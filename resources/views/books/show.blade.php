@@ -13,7 +13,7 @@
         <div class="grid md:grid-cols-3 gap-0">
             {{-- Cover --}}
             <div class="relative bg-gradient-to-br from-ink-100 to-ink-200 flex items-center justify-center p-8 min-h-[320px]">
-                <img src="{{ $book->cover }}" alt="{{ $book->title }}"
+                <img src="{{ $book->cover_url }}" alt="{{ $book->title }}"
                     class="max-h-80 w-auto shadow-2xl rounded-lg animate-float"
                     onerror="this.src='https://via.placeholder.com/250x380/e07710/fff?text=📚'">
                 <div class="absolute top-4 left-4">
@@ -52,15 +52,20 @@
                     </div>
                     @endif
 
+                    <div class="flex justify-between w-full">
                     @if($book->isbn)
                         <span class="text-xs text-ink-400">ISBN: {{ $book->isbn }}</span>
                     @endif
+                    @if($book->shelf_location)
+                        <span class="text-xs text-ink-400">Shelf: {{ $book->shelf_location}}</span>
+                    @endif
+                    </div>
                 </div>
 
                 <h1 class="font-display text-2xl sm:text-3xl font-bold text-ink-900 mt-3 mb-2">{{ $book->title }}</h1>
                 <p class="text-ink-500 mb-6 flex items-center gap-2">
                     @if($book->author->photo)
-                        <img src="{{ asset('/storage/'.$book->author->photo) }}" alt="{{ $book->author->name }}" class="w-8 h-8 rounded-full object-cover border border-ink-200">
+                        <img src="{{ $book->author->photoUrl }}" alt="{{ $book->author->name }}" class="w-8 h-8 rounded-full object-cover border border-ink-200">
                     @else
                         <div class="w-8 h-8 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-sm border border-primary-200">
                             {{ strtoupper(substr($book->author->name, 0, 1)) }}
@@ -102,12 +107,43 @@
                     @endforeach
                 </div>
 
+                <div class="w-full mb-5">
+                    <h3>Dimensions</h3>
+
+                    <div class="grid grid-cols-2 grid-rowd-2 gap-3  mt-3">
+                    @php
+                        $dimensions = [
+                            [ "label" => "weight","value"=> $book->weight ,"html" => false,"base_unit"=>"g"],
+                            [ "label" => "width","value"=> $book->width ,"html"=> false,"base_unit"=>"cm"],
+                            [ "label"=> "length", "value"=> $book->length ,"html"=> false,"base_unit"=>"cm"]
+                        ];
+                    @endphp
+                    @foreach($dimensions as $dimension)
+                        <div class="bg-ink-50 p-2 rounded-md">
+                            <p class="text-xs capitalize text-ink-400 mb-0.5">{{ $dimension["label"] }}</p>
+                            @if(isset($dimension['html']) && $dimension['html'])
+                            <p class="text-sm font-semibold text-ink-800">
+                                {{!! $dimension["value"] !!}} {{ $dimension["base_unit"] }}
+                            </p>
+                            @else
+                                <p class="text-sm font-semibold text-ink-800">
+                                    {{ $dimension["value"] ?? '-' }} {{ $dimension["base_unit"]}}
+                                </p>
+                            @endif
+                        </div>
+                    @endforeach
+
+
+                    </div>
+                </div>
+
                 @if($book->synopsis)
                 <div class="mb-6">
                     <h3 class="font-semibold text-ink-800 text-sm mb-2">Sinopsis</h3>
                     <p class="text-sm text-ink-600 leading-relaxed">{{ $book->synopsis }}</p>
                 </div>
                 @endif
+
 
                 @if($book->hasEbook())
                 <div class="mb-4">
@@ -123,7 +159,7 @@
                 @auth
                     @if(auth()->user()->isAdmin())
                         <div class="flex gap-3">
-                            <a href="{{ route('admin.books.edit', $book) }}" class="flex-1 text-center py-3 border-2 border-primary-300 text-primary-700 font-semibold rounded-xl hover:bg-primary-50 text-sm transition-colors">Edit Buku</a>
+                            <a href="{{ route('admin.books.edit', $book) }}" class="flex-1 text-center py-3 border-2 border-primary-300 text-primary-700 font-semibold rounded-xl hover:bg-primary-50/10 text-sm transition-colors">Edit Buku</a>
                             <button type="button" onclick="openDeleteModal('{{ route('admin.books.destroy', $book->slug) }}', '{{ addslashes($book->title) }}')" class="px-4 py-3 border-2 border-red-300 text-red-600 font-semibold rounded-xl hover:bg-red-50 text-sm transition-colors">
                                 Hapus
                             </button>

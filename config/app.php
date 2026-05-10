@@ -88,7 +88,9 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    //    'timezone' => 'UTC',
+    'timezone' => 'Asia/Jakarta', // Untuk WIB
+
 
     /*
     |--------------------------------------------------------------------------

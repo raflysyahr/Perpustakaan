@@ -14,7 +14,7 @@
         <p class="text-ink-500 text-sm mt-0.5">Perbarui informasi buku</p>
     </div>
 
-    <form method="POST" action="{{ route('admin.books.update', $book) }}" enctype="multipart/form-data" x-data="bookForm()">
+    <form method="POST" action="{{ route('admin.books.update', $book) }}" enctype="multipart/form-data" x-data="bookForm()" files="true">
         @csrf @method('PUT')
 
         <div class="grid lg:grid-cols-4 gap-6">
@@ -50,7 +50,18 @@
 
                         <input type="file" name="cover" accept="image/*" x-ref="coverInput" @change="handleFile($event)" class="hidden" id="coverInput">
                     </div>
-                    @if($book->cover)
+
+                    {{-- Tambahan: Input URL Cover --}}
+                    <div class="mt-4 pt-4 border-t border-ink-100">
+                        <label class="text-xs font-medium text-ink-600 mb-2 block">Atau Gunakan URL Cover</label>
+                        <input type="url" name="cover_url" id="coverUrlInput"
+                            value="{{ old('cover_url', Str::startsWith($book->cover, ['http://', 'https://']) ? $book->cover : '') }}"
+                            class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
+                            placeholder="https://example.com/cover.jpg"
+                            oninput="updatePreviewFromUrl(this.value)">
+                        <p class="text-xs text-ink-400 mt-1">Kosongkan jika tidak ingin mengubah cover</p>
+                    </div>
+                    @if($book->cover_url)
                         <p class="text-xs text-ink-400 text-center mt-2">Klik gambar untuk mengganti</p>
                     @endif
 
@@ -67,7 +78,7 @@
                             <label for="ebookInput" class="text-xs text-blue-600 hover:text-blue-700 cursor-pointer">Ganti</label>
                         </div>
                         @else
-                        <label for="ebookInput" class="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-ink-200 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50 transition-colors">
+                        <label for="ebookInput" class="flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-ink-200 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50/10 transition-colors">
                             <svg class="w-5 h-5 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                             <span class="text-sm text-ink-500 truncate max-w-[150px] block" id="ebookName">Klik untuk upload PDF</span>
                         </label>
@@ -86,6 +97,13 @@
 function handleEbookUpload(input) {
                             const file = input.files[0];
                             if (!file) return;
+
+                            // Cek size sebelum upload (100MB limit misalnya)
+                            if (file.size > 30 * 1024 * 1024) {
+                                showAlert('File Terlalu Besar', 'Ukuran file PDF melebihi batas maksimal 30MB. Silakan kompres file terlebih dahulu.');
+                                input.value = '';
+                                return;
+                            }
 
                             const nameEl = document.getElementById('ebookName');
                             const pagesEl = document.getElementById('ebookPages');
@@ -323,7 +341,7 @@ const reader = new FileReader();
 function bookForm() {
     return {
         previewUrl: null,
-        currentCover: '{{ $book->cover }}',
+        currentCover: '{{ $book->cover_url }}',
 
         handleFile(event) {
             const file = event.target.files[0];
@@ -339,5 +357,12 @@ function bookForm() {
         }
     }
 }
+
+window.updatePreviewFromUrl = function(url) {
+    const preview = document.getElementById('coverPreview');
+    if (url && url.match(/^https?:\/\/.+/)) {
+        preview.src = url;
+    }
+};
 </script>
 @endsection

@@ -87,11 +87,18 @@
 
                 {{-- Logo --}}
                 <a href="{{ route('home') }}" class="flex items-center gap-3 group">
-                    <div class="w-9 h-9 bg-gradient-to-br from-primary-400 to-primary-700 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-primary-300/50 transition-shadow">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                        </svg>
-                    </div>
+                    @php
+                        $logoPath = config('app.logo');
+                    @endphp
+                    @if($logoPath && file_exists(public_path($logoPath)))
+                        <img src="{{ asset($logoPath) }}" alt="{{ config('app.name') }}" class="w-9 h-9 rounded-lg object-contain bg-white p-1">
+                    @else
+                        <div class="w-9 h-9 bg-gradient-to-br from-primary-400 to-primary-700 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-primary-300/50 transition-shadow">
+                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                            </svg>
+                        </div>
+                    @endif
                     @php
                         $appName = config('app.name', 'Perpustakaan');
                         $words = preg_split('/(?=[A-Z])|\s+/', $appName);
@@ -133,7 +140,7 @@
                 {{-- Right side --}}
                 <div class="flex items-center gap-3">
                     {{-- Dark Mode Toggle --}}
-                    <button @click="darkMode = !darkMode; document.documentElement.classList.toggle('dark', darkMode)" class="p-2 rounded-lg hover:bg-primary-50 dark:hover:bg-dark-700 transition-colors" title="Toggle dark mode">
+                    <button @click="darkMode = !darkMode; document.documentElement.classList.toggle('dark', darkMode)" class="p-2 rounded-lg hover:bg-primary-50/10 dark:hover:bg-dark-700 transition-colors" title="Toggle dark mode">
                         <svg x-show="!darkMode" class="w-5 h-5 text-ink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                         </svg>
@@ -145,7 +152,7 @@
                     @auth
                         {{-- Notifications --}}
                         <div class="relative" @click.outside="notifOpen = false">
-                            <button @click="notifOpen = !notifOpen" class="relative p-2 rounded-lg hover:bg-primary-50 transition-colors">
+                            <button @click="notifOpen = !notifOpen" class="relative p-2 rounded-lg hover:bg-primary-50/10 transition-colors">
                                 <svg class="w-5 h-5 text-ink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                                 </svg>
@@ -163,9 +170,9 @@
                                 </div>
                                 <div class="max-h-72 overflow-y-auto">
                                     @forelse(auth()->user()->notifications()->take(6)->get() as $notif)
-                                        <a href="{{ $notif->action_url ? $notif->action_url : route('user.notifications') }}"
-                                           onclick="markAsRead({{ $notif->id }})"
-                                           class="block p-3 hover:bg-primary-50/50 transition-colors border-b border-ink-200 {{ !$notif->is_read ? 'bg-primary-50/30' : '' }}">
+                                        <a href="{{ $notif->action_url ? $notif->action_url : (auth()->user()->isAdmin() ? route('admin.notifications') : route('user.notifications')) }}"
+                                           onclick="event.preventDefault(); markAsRead({{ $notif->id }}, this.href);"
+                                           class="block p-3 hover:bg-primary-50/10 transition-colors border-b border-ink-200 {{ !$notif->is_read ? 'bg-primary-50/30' : '' }}">
                                             <div class="flex items-start gap-2">
                                                 <div class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0 {{ !$notif->is_read ? 'bg-primary-500' : 'bg-ink-200' }}"></div>
                                                 <div class="flex-1 min-w-0">
@@ -180,7 +187,7 @@
                                         <div class="p-6 text-center text-ink-400 text-sm">Tidak ada notifikasi</div>
                                     @endforelse
                                 </div>
-                                <a href="{{ route('user.notifications') }}" class="block p-3 text-center text-sm text-primary-600 hover:bg-primary-50 font-medium border-t border-primary-100">
+                                <a href="{{ auth()->user()->isAdmin() ? route('admin.notifications') : route('user.notifications') }}" class="block p-3 text-center text-sm text-primary-600 hover:bg-primary-50/10 font-medium border-t border-primary-100">
                                     Lihat Semua Notifikasi →
                                 </a>
                             </div>
@@ -188,19 +195,25 @@
 
                         {{-- User Menu --}}
                         <div class="relative" x-cloak x-data="{ open: false }" @click.outside="open = false">
-                            <button @click="open = !open" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-primary-50 transition-colors">
+                            <button @click="open = !open" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-primary-50/10 transition-colors">
+                            @if(auth()->user()->avatarUrl)
+                                <div style="background-image:url('{{ auth()->user()->avatarUrl }}')" class="w-8 h-8 rounded-lg bg-cover bg-center"></div>
+                            @else
                                 <div class="w-8 h-8 bg-gradient-to-br from-primary-300 to-primary-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+
                                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+
                                 </div>
+                            @endif
                                 <span class="hidden sm:block text-sm font-medium text-ink-700">{{ auth()->user()->name }}</span>
                                 <svg class="w-4 h-4 text-ink-400 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
                             <div x-show="open" x-transition class="absolute right-0 mt-2 w-48 glass-card rounded-xl shadow-xl border border-primary-100 overflow-hidden z-50">
-                                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard') }}" class="flex items-center gap-2 px-4 py-3 text-sm text-ink-700 hover:bg-primary-50 transition-colors">
+                                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard') }}" class="flex items-center gap-2 px-4 py-3 text-sm text-ink-700 hover:bg-primary-50/10 transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
                                     Dashboard
                                 </a>
-                                <a href="{{ route('user.profile') }}" class="flex items-center gap-2 px-4 py-3 text-sm text-ink-700 hover:bg-primary-50 transition-colors">
+                                <a href="{{ auth()->user()->isAdmin() ? route('admin.profile') : route('user.profile') }}" class="flex items-center gap-2 px-4 py-3 text-sm text-ink-700 hover:bg-primary-50/10 transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                                     Profil
                                 </a>
@@ -235,24 +248,24 @@
             <style>
                 .no-scrollbar::-webkit-scrollbar { display: none; }
             </style>
-            <a href="{{ route('home') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('home') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50' }}">
+            <a href="{{ route('home') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('home') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
                 Beranda
             </a>
-            <a href="{{ route('books.index') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('books.*') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50' }}">
+            <a href="{{ route('books.index') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('books.*') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
                 Koleksi Buku
             </a>
             @auth
             @if(!auth()->user()->isAdmin())
-            <a href="{{ route('user.bookings') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.bookings') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50' }}">
+            <a href="{{ route('user.bookings') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.bookings') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
                 Booking
             </a>
-            <a href="{{ route('user.wishlist') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.wishlist') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50' }}">
+            <a href="{{ route('user.wishlist') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.wishlist') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
                 Wishlist
             </a>
-            <a href="{{ route('user.notifications') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.notifications') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50' }}">
+            <a href="{{ route('user.notifications') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.notifications') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
                 Notif
             </a>
-            <a href="{{ route('user.loans') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.loans') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50' }}">
+            <a href="{{ route('user.loans') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.loans') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
                 Peminjaman
             </a>
             @endif
@@ -291,9 +304,16 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div class="md:col-span-2">
                     <div class="flex items-center gap-3 mb-4">
-                        <div class="w-9 h-9 bg-gradient-to-br from-primary-400 to-primary-700 rounded-lg flex items-center justify-center">
-                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                        </div>
+                        @php
+                            $logoPath = config('app.logo');
+                        @endphp
+                        @if($logoPath && file_exists(public_path($logoPath)))
+                            <img src="{{ asset($logoPath) }}" alt="{{ config('app.name') }}" class="w-9 h-9 rounded-lg object-contain bg-white p-1">
+                        @else
+                            <div class="w-9 h-9 bg-gradient-to-br from-primary-400 to-primary-700 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                            </div>
+                        @endif
                         @php
                         $appName = config('app.name', 'Perpustakaan');
                         $words = preg_split('/(?=[A-Z])|\s+/', $appName);
@@ -356,6 +376,34 @@
                 </button>
             </div>
         </div>
+
+        <!-- Modal Alert -->
+<div x-data="alertModal()"
+     x-show="show"
+     x-cloak
+     @show-alert.window="open($event.detail.title, $event.detail.message)"
+     class="fixed inset-0 z-50 flex items-center justify-center">
+
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black/50" @click="close()"></div>
+
+    <!-- Modal -->
+    <div class="relative bg-white rounded-2xl shadow-xl p-6 max-w-sm w-full mx-4 z-10">
+        <div class="flex items-center gap-3 mb-3">
+            <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M12 3a9 9 0 100 18A9 9 0 0012 3z"/>
+                </svg>
+            </div>
+            <h3 class="font-semibold text-ink-900" x-text="title"></h3>
+        </div>
+        <p class="text-sm text-ink-500 mb-5" x-text="message"></p>
+        <button @click="close()"
+                class="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl text-sm transition-colors">
+            Mengerti
+        </button>
+    </div>
+</div>
     </div>
 
     <style>
@@ -432,6 +480,29 @@
     </style>
 
 <script>
+function alertModal() {
+    return {
+        show: false,
+        title: '',
+        message: '',
+        open(title, message) {
+            this.title = title;
+            this.message = message;
+            this.show = true;
+        },
+        close() {
+            this.show = false;
+        }
+    }
+}
+
+// Global helper biar bisa dipanggil dari mana saja
+window.showAlert = function(title, message) {
+    window.dispatchEvent(new CustomEvent('show-alert', {
+        detail: { title, message }
+    }));
+}
+
 function showNotificationModal(success, message) {
     const modal = document.getElementById('notificationModal');
     const header = document.getElementById('modalHeader');
@@ -459,16 +530,6 @@ function showNotificationModal(success, message) {
     }
 }
 
-function markAsRead(id) {
-    fetch('/user/notifications/' + id + '/read', {
-        method: 'POST',
-        headers: {
-            'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            'Content-Type': 'application/json'
-        }
-    });
-}
-
 function refreshCaptcha(key) {
     const img = document.querySelector('form img[alt="captcha"]');
     if (img) {
@@ -488,7 +549,6 @@ function updateBookmark(loanId, form) {
         },
         body: JSON.stringify({
             current_page: formData.get('current_page'),
-            total_pages: formData.get('total_pages'),
             notes: formData.get('notes')
         })
     })
@@ -521,6 +581,26 @@ function checkUsername(username) {
     });
 }
 </script>
+
+@auth
+<script>
+function markAsRead(id, actionUrl) {
+    const isAdmin = {{ auth()->user()->isAdmin() ? 'true' : 'false' }};
+    const url = isAdmin ? '/admin/notifications/' + id + '/read' : '/user/notifications/' + id + '/read';
+    fetch(url, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Content-Type': 'application/json'
+        }
+    }).finally(() => {
+        if (actionUrl && actionUrl !== '#' && actionUrl !== window.location.href) {
+            window.location.href = actionUrl;
+        }
+    });
+}
+</script>
+@endauth
 
 </body>
 </html>

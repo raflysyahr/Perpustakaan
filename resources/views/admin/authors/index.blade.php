@@ -28,7 +28,7 @@
                 <tr class="hover:bg-ink-50/50 transition-colors">
                     <td class="px-5 py-3.5">
                         @if($author->photo)
-                            <img src="{{asset('/storage/'.$author->photo) }}" alt="{{ $author->name }}" class="w-10 h-10 rounded-full object-cover border border-ink-200">
+                            <img src="{{ $author->photoUrl }}" alt="{{ $author->name }}" class="w-10 h-10 rounded-full object-cover border border-ink-200">
                         @else
                             <div class="w-10 h-10 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-sm border border-primary-200">
                                 {{ strtoupper(substr($author->name, 0, 1)) }}

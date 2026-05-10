@@ -16,7 +16,7 @@
         <div class="relative flex items-center gap-5">
             <div class="relative group">
                 @if($user->avatar)
-                    <img src="{{ asset('storage/'.$user->avatar) }}" class="w-20 h-20 rounded-2xl object-cover shadow-lg">
+                    <img src="{{ $user->avatarUrl }}" class="w-20 h-20 rounded-2xl object-cover w-20 h-20 shadow-lg">
                 @else
                     <div class="w-20 h-20 bg-gradient-to-br from-primary-300 to-primary-600 rounded-2xl flex items-center justify-center text-white font-display text-3xl font-bold shadow-lg">
                         {{ strtoupper(substr($user->name, 0, 1)) }}
@@ -27,10 +27,10 @@
                 <h2 class="font-display text-xl font-bold text-white">{{ $user->name }}</h2>
                 <p class="text-ink-400 text-sm"><span>@</span>{{ $user->username }}</p>
                 <div class="flex items-center gap-2 mt-1.5">
-                    <span class="px-2 flex w-[115px] py-0.5 rounded-full text-xs font-medium {{ $user->isAdmin() ? 'bg-primary-500/30 text-primary-300' : 'bg-emerald-500/20 text-emerald-400' }}">
+                    <span class="px-2 flex w-fit py-0.5 rounded-full text-xs font-medium {{ $user->isAdmin() ? 'bg-primary-500/30 text-primary-300' : 'bg-emerald-500/20 text-emerald-400' }}">
                         {{ $user->isAdmin() ? '👑 Admin' : '👤 Anggota' }}
                     </span>
-                    <span class="text-xs text-ink-500">Bergabung {{ $user->created_at->format('M Y') }}</span>
+                    <span class="text-[10px] text-ink-500">Bergabung<br/> {{ $user->created_at->format('M Y') }}</span>
                 </div>
             </div>
         </div>
@@ -72,7 +72,7 @@
                     <div class="w-16 h-16 rounded-xl overflow-hidden bg-ink-100 flex-shrink-0">
                         <img x-show="preview" :src="preview" class="w-full h-full object-cover">
                         @if($user->avatar)
-                            <img x-show="!preview" src="{{ asset('storage/'.$user->avatar) }}" class="w-full h-full object-cover">
+                            <img x-show="!preview" src="{{ $user->avatarUrl }}" class="w-full h-full object-cover">
                         @else
                             <div x-show="!preview" class="w-full h-full bg-gradient-to-br from-primary-200 to-primary-400 flex items-center justify-center text-white font-bold text-xl">
                                 {{ strtoupper(substr($user->name,0,1)) }}

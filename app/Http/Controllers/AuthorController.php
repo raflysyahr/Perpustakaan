@@ -20,11 +20,16 @@ class AuthorController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(['name' => 'required|string|max:100']);
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'photo_url' => 'nullable|url',
+        ]);
 
         $data = $request->only(['name', 'bio']);
 
-        if ($request->hasFile('photo')) {
+        if ($request->filled('photo_url')) {
+            $data['photo'] = $request->photo_url;
+        } elseif ($request->hasFile('photo')) {
             $data['photo'] = $request->file('photo')->store('authors', 'public');
         }
 
@@ -39,12 +44,20 @@ class AuthorController extends Controller
 
     public function update(Request $request, Author $author)
     {
-        $request->validate(['name' => 'required|string|max:100']);
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'photo_url' => 'nullable|url',
+        ]);
 
         $data = $request->only(['name', 'bio']);
 
-        if ($request->hasFile('photo')) {
-            if ($author->photo) {
+        if ($request->filled('photo_url')) {
+            if ($author->photo && !str_starts_with($author->photo, 'http')) {
+                Storage::disk('public')->delete($author->photo);
+            }
+            $data['photo'] = $request->photo_url;
+        } elseif ($request->hasFile('photo')) {
+            if ($author->photo && !str_starts_with($author->photo, 'http')) {
                 Storage::disk('public')->delete($author->photo);
             }
             $data['photo'] = $request->file('photo')->store('authors', 'public');

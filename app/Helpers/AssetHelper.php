@@ -22,10 +22,10 @@ class AssetHelper
         }
 
         if (empty($path)) {
-            return asset('images/default-book.png');
+            return asset('/storage/images/default-book.png');
         }
 
-        return asset('storage/' . $path);
+        return asset('/storage/' . $path);
     }
 
     public static function ebook(string $path): string
@@ -38,7 +38,7 @@ class AssetHelper
             return null;
         }
 
-        return asset('storage/' . $path);
+        return asset('/storage/' . $path);
     }
 
     public static function image(?string $path, string $default = 'images/default.png'): string
