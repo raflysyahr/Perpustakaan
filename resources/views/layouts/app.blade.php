@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', config('app.name', 'Perpustakaan Digital'))</title>
+    <title>@yield('title', config('app.name', 'Digital Library'))</title>
 
     @php
         $favicon = config('app.favicon', '/assets/favicon.ico');
@@ -100,7 +100,7 @@
                         </div>
                     @endif
                     @php
-                        $appName = config('app.name', 'Perpustakaan');
+                        $appName = config('app.name', 'Library');
                         $words = preg_split('/(?=[A-Z])|\s+/', $appName);
                         $words = array_filter($words);
                         $words = array_values($words);
@@ -124,15 +124,15 @@
                 <div class="hidden w-full  md:flex items-center gap-6">
                     <a href="{{ route('home') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('home') ? 'text-primary-600' : '' }}"></a>
                     <a href="{{ route('user.dashboard') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.dashboard') ? 'text-primary-600' : '' }}">Dashboard</a>
-                    <a href="{{ route('books.index') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('books.*') ? 'text-primary-600' : '' }}">Koleksi Buku</a>
+                    <a href="{{ route('books.index') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('books.*') ? 'text-primary-600' : '' }}">Book Collection</a>
                     @auth
                         @if(auth()->user()->isAdmin())
-                            <a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors">Dashboard Admin</a>
-                            <a href="{{ route('user.notifications') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.notifications') ? 'text-primary-600' : '' }}">Notifikasi</a>
+                            <a href="{{ route('admin.dashboard') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors">Admin Dashboard</a>
+                            <a href="{{ route('user.notifications') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.notifications') ? 'text-primary-600' : '' }}">Notifications</a>
                         @else
-                            <a href="{{ route('user.bookings') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.bookings') ? 'text-primary-600' : '' }}">Booking Saya</a>
-                            <a href="{{ route('user.notifications') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.notifications') ? 'text-primary-600' : '' }}">Notifikasi</a>
-                            <a href="{{ route('user.loans') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.loans') ? 'text-primary-600' : '' }}">Peminjaman Saya</a>
+                            <a href="{{ route('user.bookings') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.bookings') ? 'text-primary-600' : '' }}">My Bookings</a>
+                            <a href="{{ route('user.notifications') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.notifications') ? 'text-primary-600' : '' }}">Notifications</a>
+                            <a href="{{ route('user.loans') }}" class="text-sm font-medium text-ink-600 hover:text-primary-600 transition-colors {{ request()->routeIs('user.loans') ? 'text-primary-600' : '' }}">My Loans</a>
                         @endif
                     @endauth
                 </div>
@@ -163,9 +163,9 @@
                             </button>
                             <div x-show="notifOpen" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100" class="fixed top-16 left-2 right-2 sm:absolute sm:left-1/2 sm:right-auto sm:-translate-x-1/2 sm:top-auto sm:mt-2 sm:w-80 glass-card rounded-xl shadow-xl border border-primary-100 overflow-hidden z-50">
                                 <div class="p-3 border-b border-primary-100 flex items-center justify-between">
-                                    <span class="font-semibold text-sm text-ink-800">Notifikasi</span>
+                                    <span class="font-semibold text-sm text-ink-800">Notifications</span>
                                     @if($unread > 0)
-                                        <span class="text-xs text-primary-600">{{ $unread }} belum dibaca</span>
+                                        <span class="text-xs text-primary-600">{{ $unread }} unread</span>
                                     @endif
                                 </div>
                                 <div class="max-h-72 overflow-y-auto">
@@ -184,11 +184,11 @@
                                             </div>
                                         </a>
                                     @empty
-                                        <div class="p-6 text-center text-ink-400 text-sm">Tidak ada notifikasi</div>
+                                        <div class="p-6 text-center text-ink-400 text-sm">No notifications</div>
                                     @endforelse
                                 </div>
                                 <a href="{{ auth()->user()->isAdmin() ? route('admin.notifications') : route('user.notifications') }}" class="block p-3 text-center text-sm text-primary-600 hover:bg-primary-50/10 font-medium border-t border-primary-100">
-                                    Lihat Semua Notifikasi →
+                                    View All Notifications →
                                 </a>
                             </div>
                         </div>
@@ -215,12 +215,12 @@
                                 </a>
                                 <a href="{{ auth()->user()->isAdmin() ? route('admin.profile') : route('user.profile') }}" class="flex items-center gap-2 px-4 py-3 text-sm text-ink-700 hover:bg-primary-50/10 transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                    Profil
+                                    Profile
                                 </a>
                                 @if(!auth()->user()->phone_verified)
                                 <a href="{{ route('user.phone-verify') }}" class="flex items-center gap-2 px-4 py-3 text-sm text-amber-600 hover:bg-amber-50 transition-colors">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                                    Verifikasi Telepon
+                                    Verify Phone
                                 </a>
                                 @endif
                                 <div class="border-t border-ink-100"></div>
@@ -228,14 +228,14 @@
                                     @csrf
                                     <button type="submit" class="w-full flex items-center gap-2 px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors text-left">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                                        Keluar
+                                        Logout
                                     </button>
                                 </form>
                             </div>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="text-xs font-medium text-ink-600 hover:text-primary-600 transition-colors">Masuk</a>
-                        <a href="{{ route('register') }}" class="px-3 py-1.5 bg-gradient-to-r from-primary-500 to-primary-700 text-white text-xs font-medium rounded-lg hover:shadow-lg hover:shadow-primary-200 transition-all hover:-translate-y-0.5">Daftar</a>
+                        <a href="{{ route('login') }}" class="text-xs font-medium text-ink-600 hover:text-primary-600 transition-colors">Login</a>
+                        <a href="{{ route('register') }}" class="px-3 py-1.5 bg-gradient-to-r from-primary-500 to-primary-700 text-white text-xs font-medium rounded-lg hover:shadow-lg hover:shadow-primary-200 transition-all hover:-translate-y-0.5">Register</a>
                     @endauth
                 </div>
             </div>
@@ -249,10 +249,10 @@
                 .no-scrollbar::-webkit-scrollbar { display: none; }
             </style>
             <a href="{{ route('home') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('home') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
-                Beranda
+                Home
             </a>
             <a href="{{ route('books.index') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('books.*') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
-                Koleksi Buku
+                Book Collection
             </a>
             @auth
             @if(!auth()->user()->isAdmin())
@@ -263,10 +263,10 @@
                 Wishlist
             </a>
             <a href="{{ route('user.notifications') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.notifications') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
-                Notif
+                Notifications
             </a>
             <a href="{{ route('user.loans') }}" class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition-colors {{ request()->routeIs('user.loans') ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-primary-50/10' }}">
-                Peminjaman
+                Loans
             </a>
             @endif
             @endauth
@@ -315,7 +315,7 @@
                             </div>
                         @endif
                         @php
-                        $appName = config('app.name', 'Perpustakaan');
+                        $appName = config('app.name', 'Library');
                         $words = preg_split('/(?=[A-Z])|\s+/', $appName);
                         $words = array_filter($words);
                         $words = array_values($words);
@@ -334,27 +334,27 @@
                     @endphp
                     <span class="font-display text-xl font-bold text-white">{!! $displayName !!}</span>
                     </div>
-                    <p class="text-sm text-ink-400 leading-relaxed">Sistem manajemen perpustakaan modern yang memudahkan akses buku dan pengelolaan koleksi.</p>
+                    <p class="text-sm text-ink-400 leading-relaxed">A modern library management system that makes book access and collection management easy.</p>
                 </div>
                 <div>
-                    <h4 class="font-semibold text-white mb-3 text-sm">Navigasi</h4>
+                    <h4 class="font-semibold text-white mb-3 text-sm">Navigation</h4>
                     <ul class="space-y-2 text-sm">
-                        <li><a href="{{ route('home') }}" class="hover:text-primary-400 transition-colors">Beranda</a></li>
-                        <li><a href="{{ route('books.index') }}" class="hover:text-primary-400 transition-colors">Koleksi Buku</a></li>
-                        <li><a href="{{ route('register') }}" class="hover:text-primary-400 transition-colors">Daftar Anggota</a></li>
+                        <li><a href="{{ route('home') }}" class="hover:text-primary-400 transition-colors">Home</a></li>
+                        <li><a href="{{ route('books.index') }}" class="hover:text-primary-400 transition-colors">Book Collection</a></li>
+                        <li><a href="{{ route('register') }}" class="hover:text-primary-400 transition-colors">Member Registration</a></li>
                     </ul>
                 </div>
                 <div>
-                    <h4 class="font-semibold text-white mb-3 text-sm">Kontak</h4>
+                    <h4 class="font-semibold text-white mb-3 text-sm">Contact</h4>
                     <ul class="space-y-2 text-sm text-ink-400">
-                        <li>📍 Jl. Perpustakaan No. 1</li>
+                        <li>📍 Library St. No. 1</li>
                         <li>📞 (021) 555-0100</li>
                         <li>✉️ info@libraflow.id</li>
                     </ul>
                 </div>
             </div>
 <div class="mt-8 pt-8 border-t border-ink-800 text-center text-xs text-ink-500">
-                &copy; {{ date('Y') }} {{ config('app.name', 'Perpustakaan') }}. Hak cipta dilindungi.
+                &copy; {{ date('Y') }} {{ config('app.name', 'Library') }}. All rights reserved.
             </div>
         </div>
     </footer>
@@ -363,7 +363,7 @@
     <div id="notificationModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/50" style="display: none;" onclick="if(event.target === this) this.style.display='none'">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
             <div id="modalHeader" class="px-4 sm:px-6 py-4 text-white flex items-center justify-between">
-                <h3 id="modalTitle" class="font-display text-base sm:text-lg font-bold">Notifikasi</h3>
+                <h3 id="modalTitle" class="font-display text-base sm:text-lg font-bold">Notification</h3>
                 <button type="button" onclick="document.getElementById('notificationModal').style.display='none'" class="text-white/80 hover:text-white p-1">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
@@ -372,7 +372,7 @@
                 <div id="modalIcon" class="mb-4"></div>
                 <p id="modalMessage" class="text-sm text-ink-700"></p>
                 <button onclick="document.getElementById('notificationModal').style.display='none'" class="mt-4 px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600">
-                    Tutup
+                    Close
                 </button>
             </div>
         </div>
@@ -400,7 +400,7 @@
         <p class="text-sm text-ink-500 mb-5" x-text="message"></p>
         <button @click="close()"
                 class="w-full py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl text-sm transition-colors">
-            Mengerti
+            Got it
         </button>
     </div>
 </div>
@@ -512,11 +512,11 @@ function showNotificationModal(success, message) {
 
     if (success) {
         header.className = 'px-4 sm:px-6 py-4 text-white flex items-center justify-between bg-emerald-500';
-        title.textContent = 'Berhasil';
+        title.textContent = 'Success';
         iconDiv.innerHTML = '<svg class="w-12 h-12 mx-auto text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
     } else {
         header.className = 'px-4 sm:px-6 py-4 text-white flex items-center justify-between bg-red-500';
-        title.textContent = 'Gagal';
+        title.textContent = 'Failed';
         iconDiv.innerHTML = '<svg class="w-12 h-12 mx-auto text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
     }
 
@@ -555,10 +555,10 @@ function updateBookmark(loanId, form) {
     .then(res => res.json())
     .then(data => {
         if (data.success) {
-            showNotificationModal(true, 'Bookmark berhasil disimpan!');
+            showNotificationModal(true, 'Bookmark saved successfully!');
             setTimeout(() => location.reload(), 1000);
         } else {
-            showNotificationModal(false, data.message || 'Gagal menyimpan bookmark');
+            showNotificationModal(false, data.message || 'Failed to save bookmark');
         }
     })
     .catch(err => {

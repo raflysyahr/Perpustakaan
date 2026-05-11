@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Laporan Peminjaman</title>
+    <title>Loan Report</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
         h1 { font-size: 18px; text-align: center; margin-bottom: 5px; }
@@ -25,13 +25,13 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">📚 PERPUSTAKAAN<br>Laporan Peminjaman</div>
+        <div class="logo">📚 LIBRARY<br>Loan Report</div>
         <div class="date">
-           Dicetak: {{ now()->format('d/m/Y H:i') }}<br>
+           Printed: {{ now()->format('d/m/Y H:i') }}<br>
            @if(isset($filters['date_from']) && isset($filters['date_to']))
-                Periode: {{ $filters['date_from'] }} - {{ $filters['date_to'] }}
+                Period: {{ $filters['date_from'] }} - {{ $filters['date_to'] }}
             @else
-                Semua Data
+                All Data
             @endif
         </div>
     </div>
@@ -48,10 +48,10 @@
                 <th>No</th>
                 <th>User</th>
                 <th>Email</th>
-                <th>Buku</th>
-                <th>Tgl Pinjam</th>
-                <th>Jatuh Tempo</th>
-                <th>Tgl Kembali</th>
+                <th>Book</th>
+                <th>Loan Date</th>
+                <th>Due Date</th>
+                <th>Return Date</th>
                 <th>Status</th>
             </tr>
         </thead>
@@ -68,29 +68,29 @@
                     <td>
                         <span class="status status-{{ $loan->status }}">
                             @switch($loan->status)
-                                @case('pending') Menunggu @break
-                                @case('active') Aktif @break
-                                @case('overdue') Terlambat @break
-                                @case('returned') Dikembalikan @break
-                                @case('cancelled') Dibatalkan @break
+                                @case('pending') Pending @break
+                                @case('active') Active @break
+                                @case('overdue') Overdue @break
+                                @case('returned') Returned @break
+                                @case('cancelled') Cancelled @break
                             @endswitch
                         </span>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" style="text-align: center;">Tidak ada data peminjaman</td>
+                    <td colspan="8" style="text-align: center;">No loan data</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     <p style="text-align: right; font-weight: bold;">
-        Total: {{ $loans->count() }} peminjaman
+        Total: {{ $loans->count() }} loans
     </p>
 
     <div class="footer">
-        Laporan ini dicetak secara otomatis dari sistem Perpustakaan
+        This report was printed automatically from the Library system
     </div>
 </body>
 </html>

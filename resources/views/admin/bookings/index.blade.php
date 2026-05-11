@@ -1,24 +1,24 @@
 {{-- resources/views/admin/bookings/index.blade.php --}}
 @extends('layouts.admin')
-@section('title', 'Kelola Booking')
+@section('title', 'Manage Bookings')
 
 @section('page-content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     {{-- Header --}}
     <div class="mb-6">
-        <h1 class="font-display text-xl sm:text-2xl font-bold text-ink-900">Kelola Booking</h1>
-        <p class="text-ink-500 text-sm mt-1">Kelola antrian dan booking aktif</p>
+        <h1 class="font-display text-xl sm:text-2xl font-bold text-ink-900">Manage Bookings</h1>
+        <p class="text-ink-500 text-sm mt-1">Manage queues and active bookings</p>
     </div>
 
     {{-- Stats - Responsive Grid --}}
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 sm:p-4">
             <div class="text-xl sm:text-2xl font-bold text-gray-600">{{ \App\Models\Booking::where('status', 'waiting')->count() }}</div>
-            <div class="text-xs sm:text-sm text-gray-600">Antrian</div>
+            <div class="text-xs sm:text-sm text-gray-600">Queue</div>
         </div>
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 sm:p-4">
             <div class="text-xl sm:text-2xl font-bold text-amber-600">{{ \App\Models\Booking::where('status', 'active')->count() }}</div>
-            <div class="text-xs sm:text-sm text-amber-600">Aktif</div>
+            <div class="text-xs sm:text-sm text-amber-600">Active</div>
         </div>
         <div class="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
             <div class="text-xl sm:text-2xl font-bold text-red-600">{{ \App\Models\Booking::where('status', 'expired')->count() }}</div>
@@ -26,16 +26,16 @@
         </div>
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 sm:p-4">
             <div class="text-xl sm:text-2xl font-bold text-emerald-600">{{ \App\Models\Booking::where('status', 'completed')->count() }}</div>
-            <div class="text-xs sm:text-sm text-emerald-600">Selesai</div>
+            <div class="text-xs sm:text-sm text-emerald-600">Completed</div>
         </div>
     </div>
 
     {{-- Filter --}}
     <div class="mb-4 flex gap-2">
-        <a href="{{ route('admin.bookings') }}" class="px-3 py-1.5 text-xs font-medium rounded-lg {{ !request('status') ? 'bg-primary-500 text-white' : 'bg-white text-ink-600 border border-ink-200 hover:bg-ink-50' }}">Semua</a>
-        <a href="{{ route('admin.bookings', ['status' => 'waiting']) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg {{ request('status') == 'waiting' ? 'bg-primary-500 text-white' : 'bg-white text-ink-600 border border-ink-200 hover:bg-ink-50' }}">Antrian</a>
-        <a href="{{ route('admin.bookings', ['status' => 'active']) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg {{ request('status') == 'active' ? 'bg-primary-500 text-white' : 'bg-white text-ink-600 border border-ink-200 hover:bg-ink-50' }}">Aktif</a>
-        <a href="{{ route('admin.bookings', ['status' => 'completed']) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg {{ request('status') == 'completed' ? 'bg-primary-500 text-white' : 'bg-white text-ink-600 border border-ink-200 hover:bg-ink-50' }}">Selesai</a>
+        <a href="{{ route('admin.bookings') }}" class="px-3 py-1.5 text-xs font-medium rounded-lg {{ !request('status') ? 'bg-primary-500 text-white' : 'bg-white text-ink-600 border border-ink-200 hover:bg-ink-50' }}">All</a>
+        <a href="{{ route('admin.bookings', ['status' => 'waiting']) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg {{ request('status') == 'waiting' ? 'bg-primary-500 text-white' : 'bg-white text-ink-600 border border-ink-200 hover:bg-ink-50' }}">Queue</a>
+        <a href="{{ route('admin.bookings', ['status' => 'active']) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg {{ request('status') == 'active' ? 'bg-primary-500 text-white' : 'bg-white text-ink-600 border border-ink-200 hover:bg-ink-50' }}">Active</a>
+        <a href="{{ route('admin.bookings', ['status' => 'completed']) }}" class="px-3 py-1.5 text-xs font-medium rounded-lg {{ request('status') == 'completed' ? 'bg-primary-500 text-white' : 'bg-white text-ink-600 border border-ink-200 hover:bg-ink-50' }}">Completed</a>
     </div>
 
 {{-- Mobile: Card Layout --}}
@@ -53,13 +53,13 @@
                         </div>
                     </div>
                     @if($booking->status === 'waiting')
-                        <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">Antrian</span>
+                        <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">Queue</span>
                     @elseif($booking->status === 'active')
-                        <span class="px-2 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">Aktif</span>
+                        <span class="px-2 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">Active</span>
                     @elseif($booking->status === 'expired')
                         <span class="px-2 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">Expired</span>
                     @elseif($booking->status === 'completed')
-                        <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded-full">Selesai</span>
+                        <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded-full">Completed</span>
                     @endif
                 </div>
                 
@@ -70,25 +70,25 @@
                 
                 <div class="flex items-center justify-between pt-3 border-t border-ink-100">
                     <div>
-                        <p class="text-xs text-ink-400">Waktu Booking</p>
+                        <p class="text-xs text-ink-400">Booking Time</p>
                         <p class="text-xs text-ink-700">{{ $booking->created_at->format('d M, H:i') }}</p>
                         <p class="text-xs text-ink-400">{{ $booking->created_at->diffForHumans() }}</p>
                         @if($booking->status === 'waiting' && $booking->book->available_stock > 0)
-                            <p class="text-xs text-amber-600">Tersedia {{ $booking->created_at->diffForHumans() }}</p>
+                            <p class="text-xs text-amber-600">Available {{ $booking->created_at->diffForHumans() }}</p>
                         @endif
                         @if(in_array($booking->status, ['completed', 'expired']))
-                            <p class="text-xs text-emerald-600 mt-1">Dikembalikan {{ $booking->updated_at->diffForHumans() }}</p>
+                            <p class="text-xs text-emerald-600 mt-1">Returned {{ $booking->updated_at->diffForHumans() }}</p>
                         @endif
                     </div>
                     <div class="text-right">
-                        <p class="text-xs text-ink-400">Posisi</p>
+                        <p class="text-xs text-ink-400">Position</p>
                         <p class="text-sm text-ink-700">#{{ \App\Models\Booking::where('book_id', $booking->book_id)->where('status', 'waiting')->where('created_at', '<', $booking->created_at)->count() + 1 }}</p>
                     </div>
                     @if(in_array($booking->status, ['waiting', 'active']))
                         <form method="POST" action="{{ route('admin.bookings.cancel', $booking) }}">
                             @csrf
                             <button type="submit" class="px-3 py-1.5 text-xs text-red-600 hover:text-red-800 border border-red-200 rounded-lg hover:bg-red-50">
-                                Batalkan
+                                Cancel
                             </button>
                         </form>
                     @endif
@@ -96,7 +96,7 @@
             </div>
         @empty
             <div class="bg-white rounded-2xl p-8 text-center text-ink-400">
-                Tidak ada booking
+                No bookings
             </div>
         @endforelse
     </div>
@@ -106,12 +106,12 @@
         <table class="w-full">
             <thead class="bg-ink-100 border-b border-ink-200">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Anggota</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Buku</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Member</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Book</th>
                     <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Status</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Waktu Booking</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Posisi</th>
-                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Aksi</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Booking Time</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Position</th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold text-ink-600 uppercase">Action</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-ink-200">
@@ -134,13 +134,13 @@
                         </td>
                         <td class="px-6 py-4">
                             @if($booking->status === 'waiting')
-                                <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">Antrian</span>
+                                <span class="px-2 py-1 bg-gray-100 text-gray-700 text-xs font-medium rounded-full">Queue</span>
                             @elseif($booking->status === 'active')
-                                <span class="px-2 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">Aktif</span>
+                                <span class="px-2 py-1 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">Active</span>
                             @elseif($booking->status === 'expired')
                                 <span class="px-2 py-1 bg-red-100 text-red-700 text-xs font-medium rounded-full">Expired</span>
                             @elseif($booking->status === 'completed')
-                                <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded-full">Selesai</span>
+                                <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs font-medium rounded-full">Completed</span>
                             @else
                                 <span class="px-2 py-1 bg-ink-100 text-ink-600 text-xs font-medium rounded-full">{{ $booking->status }}</span>
                             @endif
@@ -149,10 +149,10 @@
                             <p class="text-xs text-ink-700">{{ $booking->created_at->format('d M Y, H:i') }}</p>
                             <p class="text-xs text-ink-400">{{ $booking->created_at->diffForHumans() }}</p>
                             @if($booking->status === 'waiting' && $booking->book->available_stock > 0)
-                                <p class="text-xs text-amber-600 mt-1">Tersedia {{ $booking->created_at->diffForHumans() }}</p>
+                                <p class="text-xs text-amber-600 mt-1">Available {{ $booking->created_at->diffForHumans() }}</p>
                             @endif
                             @if(in_array($booking->status, ['completed', 'expired']))
-                                <p class="text-xs text-emerald-600 mt-1">Dikembalikan {{ $booking->updated_at->diffForHumans() }}</p>
+                                <p class="text-xs text-emerald-600 mt-1">Returned {{ $booking->updated_at->diffForHumans() }}</p>
                             @endif
                         </td>
                         <td class="px-6 py-4">
@@ -162,7 +162,7 @@
                             @if(in_array($booking->status, ['waiting', 'active']))
                                 <form method="POST" action="{{ route('admin.bookings.cancel', $booking) }}">
                                     @csrf
-                                    <button type="submit" class="text-xs text-red-600 hover:text-red-800">Batalkan</button>
+                                    <button type="submit" class="text-xs text-red-600 hover:text-red-800">Cancel</button>
                                 </form>
                             @endif
                         </td>
@@ -170,7 +170,7 @@
                 @empty
                     <tr>
                         <td colspan="5" class="px-6 py-12 text-center text-ink-400">
-                            Tidak ada booking
+                            No bookings
                         </td>
                     </tr>
                 @endforelse

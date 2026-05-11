@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Laporan Denda</title>
+    <title>Fine Report</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
         h1 { font-size: 18px; text-align: center; margin-bottom: 5px; }
@@ -30,9 +30,9 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">📚 PERPUSTAKAAN<br>Laporan Denda</div>
+        <div class="logo">📚 LIBRARY<br>Fine Report</div>
         <div class="date">
-            Dicetak: {{ now()->format('d/m/Y H:i') }}
+            Printed: {{ now()->format('d/m/Y H:i') }}
         </div>
     </div>
 
@@ -40,15 +40,15 @@
         <div class="summary-grid">
             <div class="summary-item">
                 <div class="summary-value total">Rp {{ number_format($totalFines, 0, ',', '.') }}</div>
-                <div class="summary-label">TOTAL DENDA</div>
+                <div class="summary-label">TOTAL FINES</div>
             </div>
             <div class="summary-item">
                 <div class="summary-value paid-color">Rp {{ number_format($paidFines, 0, ',', '.') }}</div>
-                <div class="summary-label">SUDAH DIBAYAR</div>
+                <div class="summary-label">PAID</div>
             </div>
             <div class="summary-item">
                 <div class="summary-value unpaid-color">Rp {{ number_format($unpaidFines, 0, ',', '.') }}</div>
-                <div class="summary-label">BELUM DIBAYAR</div>
+                <div class="summary-label">UNPAID</div>
             </div>
         </div>
     </div>
@@ -56,9 +56,9 @@
     @if(isset($filters['paid']) || isset($filters['date_from']))
         <div class="filters">
             <strong>Filter:</strong>
-            @if(isset($filters['paid'])) Status = {{ $filters['paid'] === 'paid' ? 'Sudah Dibayar' : 'Belum Dibayar' }} @endif
+            @if(isset($filters['paid'])) Status = {{ $filters['paid'] === 'paid' ? 'Paid' : 'Unpaid' }} @endif
             @if(isset($filters['date_from']) && isset($filters['date_to']))
-                Periode: {{ $filters['date_from'] }} - {{ $filters['date_to'] }}
+                Period: {{ $filters['date_from'] }} - {{ $filters['date_to'] }}
             @endif
         </div>
     @endif
@@ -69,10 +69,10 @@
                 <th>No</th>
                 <th>User</th>
                 <th>Email</th>
-                <th>Buku</th>
-                <th>Tgl Pinjam</th>
-                <th>Tgl Kembali</th>
-                <th>Jumlah Denda</th>
+                <th>Book</th>
+                <th>Loan Date</th>
+                <th>Return Date</th>
+                <th>Fine Amount</th>
                 <th>Status</th>
             </tr>
         </thead>
@@ -88,26 +88,26 @@
                     <td>Rp {{ number_format($fine->fine_amount, 0, ',', '.') }}</td>
                     <td>
                         @if($fine->fine_paid)
-                            <span class="paid">Lunas</span>
+                            <span class="paid">Paid</span>
                         @else
-                            <span class="unpaid">Belum</span>
+                            <span class="unpaid">Unpaid</span>
                         @endif
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" style="text-align: center;">Tidak ada data denda</td>
+                    <td colspan="8" style="text-align: center;">No fine data</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     <p style="text-align: right; font-weight: bold;">
-        Total: {{ $fines->count() }} transaksi denda
+        Total: {{ $fines->count() }} fine transactions
     </p>
 
     <div class="footer">
-        Laporan ini dicetak secara otomatis dari sistem Perpustakaan
+        This report was printed automatically from the Library system
     </div>
 </body>
 </html>

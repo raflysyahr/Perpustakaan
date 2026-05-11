@@ -4,21 +4,21 @@
         <div class="flex justify-between flex-1 sm:hidden">
             @if ($paginator->onFirstPage())
                 <span class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-ink-400 bg-white border border-ink-200 cursor-default rounded-xl">
-                    Sebelumnya
+                    Previous
                 </span>
             @else
                 <a href="{{ $paginator->previousPageUrl() }}" class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-ink-50 transition-colors">
-                    Sebelumnya
+                    Previous
                 </a>
             @endif
 
             @if ($paginator->hasMorePages())
                 <a href="{{ $paginator->nextPageUrl() }}" class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-ink-50 transition-colors">
-                    Selanjutnya
+                    Next
                 </a>
             @else
                 <span class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-ink-400 bg-white border border-ink-200 cursor-default rounded-xl">
-                    Selanjutnya
+                    Next
                 </span>
             @endif
         </div>
@@ -26,13 +26,13 @@
         <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
                 <p class="text-xs text-ink-500">
-                    Menampilkan
+                    Showing
                     <span class="font-medium text-ink-700">{{ $paginator->firstItem() }}</span>
                     –
                     <span class="font-medium text-ink-700">{{ $paginator->lastItem() }}</span>
-                    dari
+                    of
                     <span class="font-medium text-ink-700">{{ $paginator->total() }}</span>
-                    data
+                    entries
                 </p>
             </div>
 

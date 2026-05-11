@@ -1,32 +1,32 @@
 {{-- resources/views/user/loans.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Peminjaman Saya')
+@section('title', 'My Loans')
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     {{-- Header --}}
     <div class="mb-8">
-        <h1 class="font-display text-3xl font-bold text-ink-900">Peminjaman Saya</h1>
-        <p class="text-ink-500 text-sm mt-1">Kelola buku yang sedang dan pernah Anda pinjam</p>
+        <h1 class="font-display text-3xl font-bold text-ink-900">My Loans</h1>
+        <p class="text-ink-500 text-sm mt-1">Manage books you currently or have previously borrowed</p>
     </div>
 
     {{-- Summary Cards --}}
     <div class="grid grid-cols-2 gap-4 mb-8">
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-ink-100 text-center stagger-1">
             <div class="font-display text-2xl font-bold text-blue-600">{{ $activeLoans->count() }}</div>
-            <div class="text-xs text-ink-500 mt-0.5">Sedang Dipinjam</div>
+            <div class="text-xs text-ink-500 mt-0.5">Currently Borrowed</div>
         </div>
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-ink-100 text-center stagger-2">
             <div class="font-display text-2xl font-bold text-red-600">{{ $activeLoans->where('status', 'overdue')->count() }}</div>
-            <div class="text-xs text-ink-500 mt-0.5">Terlambat</div>
+            <div class="text-xs text-ink-500 mt-0.5">Overdue</div>
         </div>
     </div>
         <div class="bg-white mb-4 rounded-2xl p-4 shadow-sm border border-ink-100 text-center stagger-3">
             <div class="font-display text-2xl font-bold text-{{ $totalFines > 0 ? 'red' : 'emerald' }}-600">
                 Rp {{ number_format($totalFines, 0, ',', '.') }}
             </div>
-            <div class="text-xs text-ink-500 mt-0.5">Total Denda</div>
+            <div class="text-xs text-ink-500 mt-0.5">Total Fines</div>
         </div>
 
 
@@ -35,7 +35,7 @@
     <div class="mb-8">
         <h2 class="font-semibold text-ink-900 mb-4 flex items-center gap-2">
             <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
-            Menunggu Persetujuan
+            Pending Approval
         </h2>
 
         <div class="space-y-3">
@@ -56,10 +56,10 @@
 
                         <div class="flex items-center gap-2 mt-2">
                             <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-xs font-medium rounded-full">
-                                Menunggu
+                                Pending
                             </span>
                             <span class="text-xs text-ink-400">
-                                Diajukan {{ $req->created_at->diffForHumans() }}
+                                Submitted {{ $req->created_at->diffForHumans() }}
                             </span>
                         </div>
                     </div>
@@ -75,7 +75,7 @@
     <div class="mb-8">
         <h2 class="font-semibold text-ink-900 mb-4 flex items-center gap-2">
             <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
-            Buku Sedang Dipinjam
+            Currently Borrowed Books
         </h2>
 
         {{-- Grouped by Author --}}
@@ -84,7 +84,7 @@
             <div class="flex items-center gap-2 mb-2 px-1">
                 <div class="w-6 h-6 bg-primary-100 rounded-md flex items-center justify-center text-xs">✍️</div>
                 <span class="text-sm font-semibold text-ink-700">{{ $authorName }}</span>
-                <span class="text-xs text-ink-400">({{ $loans->count() }} buku)</span>
+                <span class="text-xs text-ink-400">({{ $loans->count() }} books)</span>
             </div>
 
             <div class="space-y-3">
@@ -92,7 +92,7 @@
                 <div class="relative book-card bg-white rounded-2xl p-5 shadow-sm border border-ink-100 overflow-hidden stagger-{{ $loop->index + 1 }} pl-7">
                     {{-- Overdue warning pulse --}}
                     @if($loan->status === 'overdue')
-                        <div class="absolute top-3 right-2 px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-[10px] font-bold animate-pulse">TERLAMBAT</div>
+                        <div class="absolute top-3 right-2 px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-[10px] font-bold animate-pulse">OVERDUE</div>
                     @endif
 
                     <div class="flex  items-start gap-4">
@@ -110,24 +110,24 @@
                         <div>
                             <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
                                 <div>
-                                    <p class="text-xs text-ink-400">Kode Pinjam</p>
+                                    <p class="text-xs text-ink-400">Loan Code</p>
                                     <code class="text-xs  font-medium text-ink-700 bg-ink-50 px-1.5 py-0.5 rounded">{{ $loan->loan_code }}</code>
                                 </div>
                                 <div>
-                                    <p class="text-xs text-ink-400">Tanggal Pinjam</p>
+                                    <p class="text-xs text-ink-400">Loan Date</p>
                                     <p class="text-xs font-medium text-ink-700">{{ $loan->loan_date->format('d M Y') }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-xs text-ink-400">Batas Kembali</p>
+                                    <p class="text-xs text-ink-400">Due Date</p>
                                     <p class="text-xs font-medium {{ $loan->status === 'overdue' ? 'text-red-600' : 'text-ink-700' }}">{{ $loan->due_date->format('d M Y') }}</p>
                                 </div>
                                 <div>
                                     @if($loan->status === 'overdue')
-                                        <p class="text-xs text-red-400">Denda (est.)</p>
+                                        <p class="text-xs text-red-400">Fine (est.)</p>
                                         <p class="text-xs font-bold text-red-600">Rp {{ number_format($loan->calculateFine(), 0, ',', '.') }}</p>
                                     @else
-                                        <p class="text-xs text-ink-400">Sisa Waktu</p>
-                                        <p class="text-xs font-semibold text-emerald-600">{{ $loan->days_remaining }} hari lagi</p>
+                                        <p class="text-xs text-ink-400">Time Left</p>
+                                        <p class="text-xs font-semibold text-emerald-600">{{ $loan->days_remaining }} days left</p>
                                     @endif
                                 </div>
                             </div>
@@ -141,23 +141,23 @@
                                 <form method="POST" action="{{ route('user.loan.extend', $loan) }}" class="mt-2">
                                     @csrf @method('PUT')
                                     <button type="submit" class="flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-lg hover:bg-blue-200">
-                                        ⏰ Perpanjang 3 Hari
+                                        ⏰ Extend 3 Days
                                     </button>
                                 </form>
                             @elseif($loan->is_extended && $loan->extended_at)
                                 <div class="mt-2">
-                                    <span class="text-xs text-ink-400">✓ Diperpanjang {{ $loan->extended_at->format('d M') }}</span>
+                                    <span class="text-xs text-ink-400">✓ Extended {{ $loan->extended_at->format('d M') }}</span>
                                     @if($hasQueue)
-                                        <p class="text-xs text-amber-600">Tidak dapat perpanjang - ada antrian</p>
+                                        <p class="text-xs text-amber-600">Cannot extend - queue exists</p>
                                     @endif
                                 </div>
                             @elseif($hasQueue && ($loan->status === 'overdue' || $loan->days_remaining <= 0))
                                 <div class="mt-2">
-                                    <span class="text-xs text-amber-600">Tidak dapat perpanjang - ada antrian buku</span>
+                                    <span class="text-xs text-amber-600">Cannot extend - books in queue</span>
                                 </div>
                             @elseif($loan->status === 'overdue' || $loan->days_remaining <= 0)
                                 <div class="mt-2">
-                                    <span class="text-xs text-red-500">Tidak dapat diperpanjang</span>
+                                    <span class="text-xs text-red-500">Cannot be extended</span>
                                 </div>
                             @endif
 
@@ -171,7 +171,7 @@
                                     <div class="flex items-center gap-2 col-span-1">
                                         @if($loan->isDepositPaid())
                                             <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                            <span class="text-xs font-medium text-emerald-700">Deposit Lunas (Rp {{ number_format($loan->deposit_amount, 0, ',', '.') }})</span>
+                                            <span class="text-xs font-medium text-emerald-700">Deposit Paid (Rp {{ number_format($loan->deposit_amount, 0, ',', '.') }})</span>
                                         @elseif($loan->isDepositPending())
                                             <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                             <span class="text-xs font-medium text-amber-700">Deposit: Rp {{ number_format($loan->deposit_amount, 0, ',', '.') }}</span>
@@ -188,7 +188,7 @@
                                         <div class="mt-2">
                                             <button type="button" onclick="document.getElementById('depositModal{{ $loan->id }}').style.display='flex'" class="flex items-center gap-1 px-2 py-1 bg-emerald-500 text-white text-xs font-medium rounded-lg hover:bg-emerald-600">
                                                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-                                                Konfirmasi Deposit
+                                                Confirm Deposit
                                             </button>
                                         </div>
                                     @endif
@@ -200,27 +200,27 @@
                             <div class="mt-3" x-data="{ open{{ $loan->id }}: false }">
                                 <button @click="open{{ $loan->id }} = !open{{ $loan->id }}" class="flex items-center gap-2 text-xs text-primary-600 hover:text-primary-700">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                                    <span>🔖 Bookmark ({{ $loan->current_page ?? 0 }}/{{ $loan->total_pages ?? $loan->book->total_pages ?? '?' }} halaman)</span>
+                                    <span>🔖 Bookmark ({{ $loan->current_page ?? 0 }}/{{ $loan->total_pages ?? $loan->book->total_pages ?? '?' }} pages)</span>
                                 </button>
 
                                 <div x-show="open{{ $loan->id }}" x-transition class="mt-2 p-3 bg-primary-50 rounded-lg">
                                     <form onsubmit="event.preventDefault(); updateBookmark({{ $loan->id }}, this)">
                                         <div class="grid grid-cols-2 gap-2 mb-2">
                                             <div>
-                                                <label class="text-xs text-ink-500">Halaman Sekarang</label>
+                                                <label class="text-xs text-ink-500">Current Page</label>
                                                 <input type="number" name="current_page" value="{{ $loan->current_page ?? 0 }}" min="0" max="{{ $loan->total_pages ?? $loan->book->total_pages ?? 0 }}" class="w-full px-2 py-1.5 text-sm border rounded-lg">
                                             </div>
                                             <div>
-                                                <label class="text-xs text-ink-500">Total Halaman</label>
+                                                <label class="text-xs text-ink-500">Total Pages</label>
                                                 <p class="text-sm font-medium text-ink-700">{{ $loan->total_pages ?? $loan->book->total_pages ?? '?' }}</p>
                                             </div>
                                         </div>
                                         <div class="mb-2">
-                                            <label class="text-xs text-ink-500">Catatan (opsional)</label>
-                                            <textarea name="notes" rows="2" class="w-full px-2 py-1.5 text-sm border rounded-lg" placeholder="Catatan progreso membaca...">{{ $loan->bookmark_notes ?? '' }}</textarea>
+                                            <label class="text-xs text-ink-500">Notes (optional)</label>
+                                            <textarea name="notes" rows="2" class="w-full px-2 py-1.5 text-sm border rounded-lg" placeholder="Reading progress notes...">{{ $loan->bookmark_notes ?? '' }}</textarea>
                                         </div>
                                         <button type="submit" class="px-3 py-1.5 bg-primary-500 text-white text-xs rounded-lg hover:bg-primary-600">
-                                            💾 Simpan Bookmark
+                                            💾 Save Bookmark
                                         </button>
                                     </form>
                                 </div>
@@ -236,10 +236,10 @@
     @else
     <div class="mb-8 bg-white rounded-2xl p-10 text-center border border-ink-100">
         <div class="text-5xl mb-3">📭</div>
-        <h3 class="font-semibold text-ink-700 mb-1">Tidak ada buku yang dipinjam</h3>
-        <p class="text-sm text-ink-400 mb-4">Jelajahi koleksi buku kami dan mulai meminjam</p>
+        <h3 class="font-semibold text-ink-700 mb-1">No books borrowed</h3>
+        <p class="text-sm text-ink-400 mb-4">Browse our book collection and start borrowing</p>
         <a href="{{ route('books.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-white text-sm font-medium rounded-xl hover:bg-primary-600 transition-colors">
-            Jelajahi Buku
+            Explore Books
         </a>
     </div>
     @endif
@@ -249,20 +249,20 @@
     <div id="depositModal{{ $loan->id }}" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/50" style="display: none;" onclick="if(event.target === this) this.style.display='none'">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
             <div class="bg-gradient-to-r from-emerald-500 to-emerald-700 px-4 sm:px-6 py-4 text-white flex items-center justify-between">
-                <h3 class="font-display text-base sm:text-lg font-bold">Konfirmasi Deposit</h3>
+                <h3 class="font-display text-base sm:text-lg font-bold">Confirm Deposit</h3>
                 <button type="button" onclick="document.getElementById('depositModal{{ $loan->id }}').style.display='none'" class="text-white/80 hover:text-white p-1">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
             <div class="p-4 sm:p-6">
-                <p class="text-xs sm:text-sm text-ink-600 mb-4">Masukkan kode verifikasi deposit dari admin:</p>
+                <p class="text-xs sm:text-sm text-ink-600 mb-4">Enter the deposit verification code from admin:</p>
                 <form method="POST" action="{{ route('user.loan.pay-deposit', $loan) }}" class="space-y-4">
                     @csrf
                     <input type="text" name="deposit_code" required
                         class="w-full px-4 py-3 text-center text-lg font-mono uppercase border-2 border-ink-200 rounded-xl focus:border-emerald-500 focus:ring-0 focus:outline-none"
                         placeholder="XXXXXXXX" maxlength="8">
                     <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors text-sm sm:text-base">
-                        Verifikasi
+                        Verify
                     </button>
                 </form>
             </div>
@@ -274,7 +274,7 @@
     <div>
         <h2 class="font-semibold text-ink-900 mb-4 flex items-center gap-2">
             <span class="w-2 h-2 bg-emerald-500 rounded-full"></span>
-            Riwayat Peminjaman
+            Loan History
         </h2>
 
         @if($historyLoans->isNotEmpty())
@@ -283,10 +283,10 @@
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="bg-ink-50 text-left">
-                            <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Buku</th>
-                            <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Dipinjam</th>
-                            <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Dikembalikan</th>
-                            <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Denda</th>
+                            <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Book</th>
+                            <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Borrowed</th>
+                            <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Returned</th>
+                            <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Fine</th>
                             <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Status</th>
                         </tr>
                     </thead>
@@ -303,14 +303,14 @@
                                 @if($loan->fine_amount > 0)
                                     <span class="text-xs font-semibold {{ $loan->fine_paid ? 'text-emerald-600' : 'text-red-600' }}">
                                         Rp {{ number_format($loan->fine_amount, 0, ',', '.') }}
-                                        @if($loan->fine_paid) <span class="text-xs">(Lunas)</span> @endif
+                                        @if($loan->fine_paid) <span class="text-xs">(Paid)</span> @endif
                                     </span>
                                 @else
                                     <span class="text-xs text-ink-400">—</span>
                                 @endif
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Dikembalikan</span>
+                                <span class="px-2 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Returned</span>
                             </td>
                         </tr>
                         @endforeach
@@ -323,7 +323,7 @@
         </div>
         @else
         <div class="bg-ink-50 rounded-2xl p-8 text-center">
-            <p class="text-sm text-ink-400">Belum ada riwayat peminjaman</p>
+            <p class="text-sm text-ink-400">No loan history yet</p>
         </div>
         @endif
     </div>

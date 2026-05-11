@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Pengaturan Aplikasi</title>
+    <title>Setup — Application Settings</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -118,9 +118,9 @@
 <body>
 <div class="card">
     <div class="card-header">
-        <div class="step-badge">Step 3 dari 4</div>
-        <h1>Pengaturan Aplikasi</h1>
-        <p>Nama dan logo aplikasi. Kosongkan untuk menggunakan default.</p>
+        <div class="step-badge">Step 3 of 4</div>
+        <h1>Application Settings</h1>
+        <p>Application name and logo. Leave empty to use defaults.</p>
     </div>
     <div class="card-body">
         <div class="steps">
@@ -142,35 +142,35 @@
             @csrf
 
             <div class="form-group">
-                <label>Nama Aplikasi <span class="hint">(kosongkan untuk default: Perpustakaan)</span></label>
-                <input type="text" name="app_name" value="{{ old('app_name') }}" placeholder="Perpustakaan">
+                <label>Application Name <span class="hint">(leave empty for default: Library)</span></label>
+                <input type="text" name="app_name" value="{{ old('app_name') }}" placeholder="Library">
             </div>
 
             <div class="form-group">
-                <label>Logo Header <span class="hint">(PNG/JPG, max 2MB, kosongkan untuk default)</span></label>
+                <label>Logo Header <span class="hint">(PNG/JPG, max 2MB, leave empty for default)</span></label>
                 <div class="file-input-wrapper">
-                    <label for="logo" class="file-input-btn">Pilih File</label>
+                    <label for="logo" class="file-input-btn">Choose File</label>
                     <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/jpg">
-                    <span class="file-name" id="logo-name">Tidak ada file dipilih</span>
+                    <span class="file-name" id="logo-name">No file selected</span>
                 </div>
                 <div class="preview-box" id="logo-preview">
-                    <span class="preview-placeholder">Pratinjau logo</span>
+                    <span class="preview-placeholder">Logo Preview</span>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Favicon <span class="hint">(ICO/PNG, max 1MB, kosongkan untuk default)</span></label>
+                <label>Favicon <span class="hint">(ICO/PNG, max 1MB, leave empty for default)</span></label>
                 <div class="file-input-wrapper">
-                    <label for="favicon" class="file-input-btn">Pilih File</label>
+                    <label for="favicon" class="file-input-btn">Choose File</label>
                     <input type="file" id="favicon" name="favicon" accept="image/png,image/x-icon,image/vnd.microsoft.icon">
-                    <span class="file-name" id="favicon-name">Tidak ada file dipilih</span>
+                    <span class="file-name" id="favicon-name">No file selected</span>
                 </div>
                 <div class="preview-box" id="favicon-preview">
-                    <span class="preview-placeholder">Pratinjau favicon</span>
+                    <span class="preview-placeholder">Favicon Preview</span>
                 </div>
             </div>
 
-            <button type="submit" id="submit-btn">Simpan & Lanjut →</button>
+            <button type="submit" id="submit-btn">Save & Continue →</button>
         </form>
     </div>
 </div>
@@ -182,7 +182,7 @@ const alertMsg = document.getElementById('alert-msg');
 
 document.getElementById('logo').addEventListener('change', function(e) {
     const file = e.target.files[0];
-    document.getElementById('logo-name').textContent = file ? file.name : 'Tidak ada file dipilih';
+    document.getElementById('logo-name').textContent = file ? file.name : 'No file selected';
     
     if (file) {
         const reader = new FileReader();
@@ -191,13 +191,13 @@ document.getElementById('logo').addEventListener('change', function(e) {
         };
         reader.readAsDataURL(file);
     } else {
-        document.getElementById('logo-preview').innerHTML = '<span class="preview-placeholder">Pratinjau logo</span>';
+        document.getElementById('logo-preview').innerHTML = '<span class="preview-placeholder">Logo Preview</span>';
     }
 });
 
 document.getElementById('favicon').addEventListener('change', function(e) {
     const file = e.target.files[0];
-    document.getElementById('favicon-name').textContent = file ? file.name : 'Tidak ada file选取';
+    document.getElementById('favicon-name').textContent = file ? file.name : 'No file selected';
     
     if (file) {
         const reader = new FileReader();
@@ -206,7 +206,7 @@ document.getElementById('favicon').addEventListener('change', function(e) {
         };
         reader.readAsDataURL(file);
     } else {
-        document.getElementById('favicon-preview').innerHTML = '<span class="preview-placeholder">Pratinjau favicon</span>';
+        document.getElementById('favicon-preview').innerHTML = '<span class="preview-placeholder">Favicon Preview</span>';
     }
 });
 
@@ -214,7 +214,7 @@ form.addEventListener('submit', async function(e) {
     e.preventDefault();
     
     btn.disabled = true;
-    btn.textContent = 'Memproses...';
+    btn.textContent = 'Processing...';
     alertMsg.innerHTML = '';
 
     const formData = new FormData(form);
@@ -233,12 +233,12 @@ form.addEventListener('submit', async function(e) {
             }
         } else {
             const errorData = await res.json();
-            showError(errorData.message || 'Terjadi kesalahan');
+            showError(errorData.message || 'An error occurred');
             btn.disabled = false;
-            btn.textContent = 'Simpan & Lanjut →';
+            btn.textContent = 'Save & Continue →';
         }
     } catch (err) {
-        btn.textContent = 'Menunggu server...';
+        btn.textContent = 'Waiting for server...';
         
         await new Promise(r => setTimeout(r, 3000));
         
@@ -248,9 +248,9 @@ form.addEventListener('submit', async function(e) {
                 window.location.href = '{{ route("setup.complete") }}';
             }
         } catch {
-            showError('Tidak dapat terhubung ke server. Silakan coba lagi.');
+            showError('Cannot connect to server. Please try again.');
             btn.disabled = false;
-            btn.textContent = 'Simpan & Lanjut →';
+            btn.textContent = 'Save & Continue →';
         }
     }
 });

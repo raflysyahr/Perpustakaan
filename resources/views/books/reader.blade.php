@@ -41,7 +41,7 @@
                 <div class="flex items-center gap-2">
                     <a href="{{ route('books.show', $book->slug) }}" class="flex items-center gap-1.5 text-primary-600 hover:text-primary-700 font-medium text-sm">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-                        <span>Kembali</span>
+                        <span>Back</span>
                     </a>
                     <div class="h-4 w-px bg-ink-200"></div>
                     <div>
@@ -50,7 +50,7 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs sm:text-sm text-ink-600">📄 <span id="pageCount">-</span> halaman</span>
+                    <span class="text-xs sm:text-sm text-ink-600">📄 <span id="pageCount">-</span> pages</span>
                     {{-- Download button removed for security --}}
                 </div>
             </div>
@@ -78,7 +78,7 @@
     <div id="loading" class="fixed inset-0 flex items-center justify-center bg-white/80 z-40">
         <div class="text-center">
             <svg class="animate-spin w-6 h-6 sm:w-8 sm:h-8 text-primary-500 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            <p class="text-xs sm:text-sm text-ink-500">Memuat PDF...</p>
+            <p class="text-xs sm:text-sm text-ink-500">Loading PDF...</p>
         </div>
     </div>
 
@@ -133,7 +133,7 @@
 
                     const pageLabel = document.createElement('div');
                     pageLabel.className = 'text-xs sm:text-sm text-ink-400 mb-1 sm:mb-2 select-none';
-                    pageLabel.textContent = 'Halaman ' + i + ' / ' + pdf.numPages;
+                    pageLabel.textContent = 'Page ' + i + ' of ' + pdf.numPages;
 
                     const canvas = document.createElement('canvas');
                     canvas.className = 'w-full max-w-full shadow-lg border border-ink-200 bg-white select-none';
@@ -151,7 +151,7 @@
                 });
             }
         }).catch(function(error) {
-            document.getElementById('loading').innerHTML = '<p class="text-red-500 text-sm select-none">Gagal memuat PDF</p>';
+            document.getElementById('loading').innerHTML = '<p class="text-red-500 text-sm select-none">Failed to load PDF</p>';
         });
     </script>
 </body>

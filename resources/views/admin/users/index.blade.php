@@ -1,14 +1,14 @@
 {{-- resources/views/admin/users/index.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Daftar Anggota')
+@section('title', 'Member List')
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <div class="flex items-center justify-between mb-6">
         <div>
-            <h1 class="font-display text-2xl font-bold text-ink-900">Daftar Anggota</h1>
-            <p class="text-ink-500 text-sm mt-0.5">{{ \App\Models\User::where('role','user')->count() }} anggota terdaftar</p>
+            <h1 class="font-display text-2xl font-bold text-ink-900">Member List</h1>
+            <p class="text-ink-500 text-sm mt-0.5">{{ \App\Models\User::where('role','user')->count() }} registered members</p>
         </div>
     </div>
 
@@ -16,7 +16,7 @@
     <form method="GET" class="mb-6">
         <div class="relative max-w-sm">
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau email..."
+            <input type="text" name="search" value="{{ request('search') }}" placeholder="Search name or email..."
                 class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none text-sm bg-white">
         </div>
     </form>
@@ -43,23 +43,23 @@
                 </div>
                 <div class="text-center bg-blue-50 rounded-xl p-2">
                     <p class="font-bold text-blue-700 text-sm">{{ $user->active_loans_count }}</p>
-                    <p class="text-xs text-ink-400">Aktif</p>
+                    <p class="text-xs text-ink-400">Active</p>
                 </div>
                 <div class="text-center {{ $user->overdue_loans_count > 0 ? 'bg-red-50' : 'bg-ink-50' }} rounded-xl p-2">
                     <p class="font-bold {{ $user->overdue_loans_count > 0 ? 'text-red-600' : 'text-ink-800' }} text-sm">{{ $user->overdue_loans_count }}</p>
-                    <p class="text-xs text-ink-400">Telat</p>
+                    <p class="text-xs text-ink-400">Overdue</p>
                 </div>
             </div>
 
             @php $totalUnpaid = $user->totalFines(); @endphp
             @if($totalUnpaid > 0)
             <div class="mb-3 px-2.5 py-1.5 bg-red-50 rounded-lg border border-red-100">
-                <p class="text-xs text-red-600 font-medium">⚠️ Denda: Rp {{ number_format($totalUnpaid, 0, ',', '.') }}</p>
+                <p class="text-xs text-red-600 font-medium">⚠️ Fine: Rp {{ number_format($totalUnpaid, 0, ',', '.') }}</p>
             </div>
             @endif
 
             <a href="{{ route('admin.users.stats', $user) }}" class="block w-full text-center py-2 border border-primary-200 text-primary-700 text-xs font-semibold rounded-xl hover:bg-primary-50/10 transition-colors">
-                Lihat Statistik Lengkap →
+                View Full Stats →
             </a>
         </div>
         @endforeach

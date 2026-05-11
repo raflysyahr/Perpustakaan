@@ -1,21 +1,21 @@
 {{-- resources/views/admin/authors/create.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Tambah Penulis')
+@section('title', 'Add Author')
 
 @section('content')
 <div class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
     <a href="{{ route('admin.authors.index') }}" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-primary-600 mb-6 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-        Kembali
+        Back
     </a>
-    <h1 class="font-display text-2xl font-bold text-ink-900 mb-6">Tambah Penulis</h1>
+    <h1 class="font-display text-2xl font-bold text-ink-900 mb-6">Add Author</h1>
     <form method="POST" action="{{ route('admin.authors.store') }}" enctype="multipart/form-data" x-data="{ photoSource: 'file' }" class="bg-white rounded-2xl p-6 shadow-sm border border-ink-100 space-y-4">
         @csrf
-        <x-inputs.text name="name" label="Nama Penulis" :required="true" placeholder="Masukkan nama penulis" />
-        <x-inputs.textarea name="bio" label="Bio / Deskripsi" placeholder="Deskripsi singkat tentang penulis..." />
+        <x-inputs.text name="name" label="Author Name" :required="true" placeholder="Enter author name" />
+        <x-inputs.textarea name="bio" label="Bio / Description" placeholder="Short description about the author..." />
 
         <div>
-            <label class="block text-sm font-medium text-ink-600 mb-2">Foto Profil</label>
+            <label class="block text-sm font-medium text-ink-600 mb-2">Profile Photo</label>
             <div class="flex gap-4 mb-3">
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="radio" name="photo_source" value="file" x-model="photoSource" class="w-4 h-4 text-primary-600 focus:ring-primary-400">
@@ -23,7 +23,7 @@
                 </label>
                 <label class="flex items-center gap-2 cursor-pointer">
                     <input type="radio" name="photo_source" value="url" x-model="photoSource" class="w-4 h-4 text-primary-600 focus:ring-primary-400">
-                    <span class="text-sm text-ink-700">Dari URL</span>
+                    <span class="text-sm text-ink-700">From URL</span>
                 </label>
             </div>
 
@@ -46,9 +46,9 @@
         <div class="flex gap-3 pt-2">
             <button type="submit" class="px-8 py-3 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary-200 transition-all text-sm flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                Simpan
+                Save
             </button>
-            <a href="{{ route('admin.authors.index') }}" class="px-8 py-3 border border-ink-300 text-ink-600 rounded-xl hover:bg-ink-50 transition-colors text-sm text-center">Batal</a>
+            <a href="{{ route('admin.authors.index') }}" class="px-8 py-3 border border-ink-300 text-ink-600 rounded-xl hover:bg-ink-50 transition-colors text-sm text-center">Cancel</a>
         </div>
     </form>
 </div>

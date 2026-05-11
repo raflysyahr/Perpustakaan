@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Akun Admin</title>
+    <title>Setup — Admin Account</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -74,9 +74,9 @@
 <body>
 <div class="card">
     <div class="card-header">
-        <div class="step-badge">Step 2 dari 3</div>
-        <h1>Buat Akun Admin</h1>
-        <p>Akun ini digunakan untuk login pertama kali.</p>
+        <div class="step-badge">Step 2 of 3</div>
+        <h1>Create Admin Account</h1>
+        <p>This account will be used for the first login.</p>
     </div>
     <div class="card-body">
         <div class="steps">
@@ -97,7 +97,7 @@
             @csrf
 
             <div class="form-group">
-                <label>Nama Lengkap</label>
+                <label>Full Name</label>
                 <input type="text" name="name" value="{{ old('name') }}" placeholder="Admin" required>
             </div>
 
@@ -113,15 +113,15 @@
 
             <div class="form-group">
                 <label>Password</label>
-                <input type="password" name="password" placeholder="Min. 8 karakter" required minlength="8">
+                <input type="password" name="password" placeholder="Min. 8 characters" required minlength="8">
             </div>
 
             <div class="form-group">
-                <label>Konfirmasi Password</label>
-                <input type="password" name="password_confirmation" placeholder="Ulangi password" required>
+                <label>Confirm Password</label>
+                <input type="password" name="password_confirmation" placeholder="Repeat password" required>
             </div>
 
-            <button type="submit" id="submit-btn">Buat Akun & Selesai →</button>
+            <button type="submit" id="submit-btn">Create Account & Finish →</button>
         </form>
     </div>
 </div>
@@ -135,7 +135,7 @@ form.addEventListener('submit', async function(e) {
     e.preventDefault();
     
     btn.disabled = true;
-    btn.textContent = 'Memproses...';
+    btn.textContent = 'Processing...';
     alertMsg.innerHTML = '';
 
     const formData = new FormData(form);
@@ -154,15 +154,15 @@ form.addEventListener('submit', async function(e) {
             }
         } else {
             const errorData = await res.json();
-            showError(errorData.message || errorData.errors?.email?.[0] || 'Terjadi kesalahan');
+            showError(errorData.message || errorData.errors?.email?.[0] || 'An error occurred');
             btn.disabled = false;
-            btn.textContent = 'Buat Akun & Selesai →';
+            btn.textContent = 'Create Account & Finish →';
         }
     } catch (err) {
-        // Connection error - server mungkin restart
-        btn.textContent = 'Menunggu server...';
+        // Connection error - server may restart
+        btn.textContent = 'Waiting for server...';
         
-        // Wait 3 detik, lalu cek server
+        // Wait 3 seconds, then check server
         await new Promise(r => setTimeout(r, 3000));
         
         try {
@@ -171,9 +171,9 @@ form.addEventListener('submit', async function(e) {
                 window.location.href = '{{ route("setup.complete") }}';
             }
         } catch {
-            showError('Tidak dapat terhubung ke server. Silakan coba lagi.');
+            showError('Cannot connect to server. Please try again.');
             btn.disabled = false;
-            btn.textContent = 'Buat Akun & Selesai →';
+            btn.textContent = 'Create Account & Finish →';
         }
     }
 });

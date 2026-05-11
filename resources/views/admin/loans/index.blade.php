@@ -1,6 +1,6 @@
 {{-- resources/views/admin/loans/index.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Manajemen Peminjaman')
+@section('title', 'Loan Management')
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="{ showModal: false, returnUrl: '', bookTitle: '' }">
@@ -8,19 +8,19 @@
     {{-- Header --}}
     <div class="flex items-center justify-between mb-6">
         <div>
-            <h1 class="font-display text-2xl font-bold text-ink-900">Manajemen Peminjaman</h1>
-            <p class="text-ink-500 text-sm mt-0.5">Kelola seluruh peminjaman buku</p>
+            <h1 class="font-display text-2xl font-bold text-ink-900">Loan Management</h1>
+            <p class="text-ink-500 text-sm mt-0.5">Manage all book loans</p>
         </div>
         <div class="flex gap-2">
             @if($overdueCount > 0)
             <span class="flex items-center gap-1.5 px-3 py-2 bg-red-50 text-red-700 rounded-xl text-xs font-semibold border border-red-100">
                 <span class="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
-                {{ $overdueCount }} Terlambat
+                {{ $overdueCount }} Overdue
             </span>
             @endif
             @if($dueTodayCount > 0)
             <span class="flex items-center gap-1.5 px-3 py-2 bg-amber-50 text-amber-700 rounded-xl text-xs font-semibold border border-amber-100">
-                ⏰ {{ $dueTodayCount }} Jatuh Tempo Hari Ini
+                ⏰ {{ $dueTodayCount }} Due Today
             </span>
             @endif
         </div>
@@ -29,14 +29,14 @@
     {{-- Filters --}}
     <form method="GET" class="flex flex-wrap items-center gap-3 mb-6 bg-white rounded-2xl p-4 shadow-sm border border-ink-100">
         <div class="flex-1 min-w-[200px]">
-            <input type="text" name="user_name" value="{{ request('user_name') }}" placeholder="Cari nama anggota..."
+            <input type="text" name="user_name" value="{{ request('user_name') }}" placeholder="Search member name..."
                 class="w-full px-4 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm">
         </div>
         <select name="status" class="px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm">
-            <option value="">Semua Status</option>
-            <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Aktif</option>
-            <option value="overdue" {{ request('status') === 'overdue' ? 'selected' : '' }}>Terlambat</option>
-            <option value="returned" {{ request('status') === 'returned' ? 'selected' : '' }}>Dikembalikan</option>
+            <option value="">All Status</option>
+            <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
+            <option value="overdue" {{ request('status') === 'overdue' ? 'selected' : '' }}>Overdue</option>
+            <option value="returned" {{ request('status') === 'returned' ? 'selected' : '' }}>Returned</option>
         </select>
         <button type="submit" class="px-5 py-2.5 bg-primary-500 text-white text-sm font-medium rounded-xl hover:bg-primary-600 transition-colors">
             Filter
@@ -52,15 +52,15 @@
             <table class="w-full text-sm">
                 <thead>
                     <tr class="bg-ink-50 text-left">
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Kodee</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Anggota</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Buku</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Dipinjam</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Jatuh Tempo</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Denda</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Code</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Member</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Book</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Borrowed</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Due Date</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Fine</th>
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Deposit</th>
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Status</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Aksi</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase tracking-wider">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-ink-100/30">
@@ -88,9 +88,9 @@
                         <td class="px-5 py-3.5">
                             <p class="text-xs font-medium {{ $loan->status === 'overdue' ? 'text-red-600' : 'text-ink-700' }}">{{ $loan->due_date->format('d M Y') }}</p>
                             @if($loan->status === 'overdue')
-                                <p class="text-xs text-red-500 font-semibold">+{{ $loan->days_overdue }} hari</p>
+                                <p class="text-xs text-red-500 font-semibold">+{{ $loan->days_overdue }} days</p>
                             @elseif($loan->status === 'active')
-                                <p class="text-xs text-emerald-600">{{ $loan->days_remaining }} hari lagi</p>
+                                <p class="text-xs text-emerald-600">{{ $loan->days_remaining }} days left</p>
                             @endif
                         </td>
                         <td class="px-5 py-3.5">
@@ -100,10 +100,10 @@
                                     @if(!$loan->fine_paid)
                                         <form method="POST" action="{{ route('admin.loans.pay-fine', $loan) }}" class="mt-1">
                                             @csrf
-                                            <button type="submit" class="text-xs text-primary-600 hover:underline">Tandai Lunas</button>
+                                            <button type="submit" class="text-xs text-primary-600 hover:underline">Mark as Paid</button>
                                         </form>
                                     @else
-                                        <span class="text-xs text-emerald-600">✓ Lunas</span>
+                                        <span class="text-xs text-emerald-600">✓ Paid</span>
                                     @endif
                                 </div>
                             @elseif($loan->status === 'overdue')
@@ -115,11 +115,11 @@
                         <td class="px-5 py-3.5">
                             @if($loan->hasDeposit())
                                 @if($loan->isDepositPaid())
-                                    <span class="text-xs font-semibold text-emerald-600">✓ Lunas</span>
+                                    <span class="text-xs font-semibold text-emerald-600">✓ Paid</span>
                                 @elseif($loan->isDepositPending())
                                     <div>
-                                        <span class="text-xs font-semibold text-amber-600">Menunggu</span>
-                                        <p class="text-xs text-ink-400 mt-0.5">Kode: <code class="bg-amber-100 px-1 rounded font-mono">{{ $loan->deposit_code }}</code></p>
+                                        <span class="text-xs font-semibold text-amber-600">Pending</span>
+                                        <p class="text-xs text-ink-400 mt-0.5">Code: <code class="bg-amber-100 px-1 rounded font-mono">{{ $loan->deposit_code }}</code></p>
                                     </div>
                                 @else
                                     <span class="text-xs text-ink-400">—</span>
@@ -138,11 +138,11 @@
                                 'lost'     => 'bg-ink-100 text-ink-600',
                             ];
                             $statusLabel = [
-                                'active'   => 'Aktif',
-                                'overdue'  => 'Terlambat',
-                                'returned' => 'Dikembalikan',
-                                'pending'  => 'Menunggu',
-                                'lost'     => 'Hilang',
+                                'active'   => 'Active',
+                                'overdue'  => 'Overdue',
+                                'returned' => 'Returned',
+                                'pending'  => 'Pending',
+                                'lost'     => 'Lost',
                             ];
                             @endphp
                             <span class="px-2 py-1 rounded-full text-xs font-semibold {{ $statusConfig[$loan->status] ?? 'bg-ink-100 text-ink-600' }}">
@@ -160,10 +160,10 @@
                             @if(in_array($loan->status, ['active', 'overdue']))
                                 @if($canReturn)
                                     <button type="button" @click="showModal = true; returnUrl = '{{ route('admin.loans.return', $loan) }}'; bookTitle = '{{ addslashes($loan->book->title) }}'" class="px-3 py-1.5 bg-primary-500 hover:bg-primary-600 text-white text-xs font-semibold rounded-lg transition-colors">
-                                        Kembalikan
+                                        Return
                                     </button>
                                 @elseif($loan->hasDeposit() && !$loan->isDepositPaid())
-                                    <span class="text-xs text-amber-600" title="Menunggu deposit lunas">⏳ Menunggu</span>
+                                    <span class="text-xs text-amber-600" title="Waiting for deposit payment">⏳ Pending</span>
                                 @endif
                             @else
                                 <span class="text-xs text-ink-300">—</span>
@@ -174,7 +174,7 @@
                     <tr>
                         <td colspan="8" class="px-5 py-12 text-center">
                             <div class="text-4xl mb-2">📭</div>
-                            <p class="text-sm text-ink-400">Tidak ada data peminjaman</p>
+                            <p class="text-sm text-ink-400">No loan data found</p>
                         </td>
                     </tr>
                     @endforelse
@@ -182,7 +182,7 @@
             </table>
         </div>
         <div class="px-5 py-4 border-t border-ink-100 flex items-center justify-between">
-            <p class="text-xs text-ink-400">Menampilkan {{ $loans->firstItem() ?? 0 }}–{{ $loans->lastItem() ?? 0 }} dari {{ $loans->total() }} data</p>
+            <p class="text-xs text-ink-400">Showing {{ $loans->firstItem() ?? 0 }}–{{ $loans->lastItem() ?? 0 }} of {{ $loans->total() }} entries</p>
             {{ $loans->withQueryString()->links() }}
         </div>
     </div>
@@ -196,17 +196,17 @@
                 <div class="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
                     <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
-                <h3 class="font-display text-xl font-bold text-ink-900 mb-2">Konfirmasi Pengembalian</h3>
-                <p class="text-ink-600 mb-6">Apakah Anda yakin ingin mengembalikan buku <span class="font-semibold text-ink-800" x-text="bookTitle"></span>?</p>
+                <h3 class="font-display text-xl font-bold text-ink-900 mb-2">Confirm Return</h3>
+                <p class="text-ink-600 mb-6">Are you sure you want to return the book <span class="font-semibold text-ink-800" x-text="bookTitle"></span>?</p>
 
                 <div class="flex gap-3">
                     <button type="button" @click="showModal = false" class="flex-1 px-4 py-2.5 border border-ink-300 text-ink-700 font-semibold rounded-xl hover:bg-ink-50 transition-colors">
-                        Batal
+                        Cancel
                     </button>
                     <form :action="returnUrl" method="POST" class="flex-1">
                         @csrf
                         <button type="submit" class="w-full px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors">
-                            Ya, Kembalikan
+                            Yes, Return
                         </button>
                     </form>
                 </div>

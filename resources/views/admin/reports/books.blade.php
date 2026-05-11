@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Laporan Buku</title>
+    <title>Book Report</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
         h1 { font-size: 18px; text-align: center; margin-bottom: 5px; }
@@ -26,17 +26,17 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">📚 PERPUSTAKAAN<br>Laporan Buku</div>
+        <div class="logo">📚 LIBRARY<br>Book Report</div>
         <div class="date">
-            Dicetak: {{ now()->format('d/m/Y H:i') }}
+            Printed: {{ now()->format('d/m/Y H:i') }}
         </div>
     </div>
 
     @if(isset($filters['risk']) || isset($filters['category']))
         <div class="filters">
             <strong>Filter:</strong>
-            @if(isset($filters['risk'])) Resiko = {{ ucfirst($filters['risk']) }} @endif
-            @if(isset($filters['category'])) Kategori = {{ $filters['category'] }} @endif
+            @if(isset($filters['risk'])) Risk = {{ ucfirst($filters['risk']) }} @endif
+            @if(isset($filters['category'])) Category = {{ $filters['category'] }} @endif
         </div>
     @endif
 
@@ -44,15 +44,15 @@
         <thead>
             <tr>
                 <th>No</th>
-                <th>Judul</th>
+                <th>Title</th>
                 <th>ISBN</th>
-                <th>Penulis</th>
-                <th>Penerbit</th>
-                <th>Kategori</th>
-                <th>Stok</th>
-                <th>Tersedia</th>
-                <th>Resiko</th>
-                <th>Denda/Hari</th>
+                <th>Author</th>
+                <th>Publisher</th>
+                <th>Category</th>
+                <th>Stock</th>
+                <th>Available</th>
+                <th>Risk</th>
+                <th>Fine/Day</th>
             </tr>
         </thead>
         <tbody>
@@ -77,18 +77,18 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="10" style="text-align: center;">Tidak ada data buku</td>
+                    <td colspan="10" style="text-align: center;">No book data</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     <p style="text-align: right; font-weight: bold;">
-        Total: {{ $books->count() }} buku
+        Total: {{ $books->count() }} books
     </p>
 
     <div class="footer">
-        Laporan ini dicetak secara otomatis dari sistem Perpustakaan
+        This report was printed automatically from the Library system
     </div>
 </body>
 </html>

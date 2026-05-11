@@ -1,23 +1,23 @@
 {{-- resources/views/user/bookings.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Booking Saya')
+@section('title', 'My Bookings')
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     {{-- Header --}}
     <div class="mb-8">
-        <h1 class="font-display text-3xl font-bold text-ink-900">Booking Saya</h1>
-        <p class="text-ink-500 text-sm mt-1">Kelola buku yang telah Anda pesan</p>
+        <h1 class="font-display text-3xl font-bold text-ink-900">My Bookings</h1>
+        <p class="text-ink-500 text-sm mt-1">Manage the books you have reserved</p>
     </div>
 
     @if($bookings->isEmpty())
         <div class="bg-white rounded-2xl p-12 shadow-sm border border-ink-100 text-center">
             <div class="text-6xl mb-4">📅</div>
-            <h3 class="font-semibold text-ink-700 text-lg mb-2">Belum Ada Booking</h3>
-            <p class="text-ink-500 text-sm mb-6">Anda belum memesan buku apapun. Koleksi buku tersedia di halaman koleksi.</p>
+            <h3 class="font-semibold text-ink-700 text-lg mb-2">No Bookings Yet</h3>
+            <p class="text-ink-500 text-sm mb-6">You haven't reserved any books. Browse the collection to find books to borrow.</p>
             <a href="{{ route('books.index') }}" class="inline-block px-6 py-3 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary-200 transition-all text-sm">
-                Lihat Koleksi Buku
+                View Book Collection
             </a>
         </div>
     @else
@@ -35,16 +35,16 @@
                             
                             <div class="flex flex-wrap items-center gap-2 mt-1 sm:mt-2">
                                 @if($booking->status === 'waiting')
-                                    <span class="px-2 py-0.5 bg-gray-100 text-gray-700 text-[10px] sm:text-xs font-medium rounded-full">Dalam Antrian</span>
+                                    <span class="px-2 py-0.5 bg-gray-100 text-gray-700 text-[10px] sm:text-xs font-medium rounded-full">In Queue</span>
                                 @elseif($booking->status === 'active')
-                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] sm:text-xs font-medium rounded-full">Aktif - Prioritas</span>
+                                    <span class="px-2 py-0.5 bg-amber-100 text-amber-700 text-[10px] sm:text-xs font-medium rounded-full">Active - Priority</span>
                                 @endif
 
                                 @if($booking->status === 'active' && $booking->expires_at)
                                     @php $remaining = now()->diffInMinutes($booking->expires_at); @endphp
                                     @if($remaining > 0)
                                         <span class="text-[10px] sm:text-xs text-amber-600 font-medium countdown" data-expires="{{ $booking->expires_at->format('Y-m-d H:i:s') }}">
-                                            <span class="countdown-text">{{ $remaining }}</span> menit
+                                            <span class="countdown-text">{{ $remaining }}</span> min
                                         </span>
                                     @else
                                         <span class="text-[10px] sm:text-xs text-red-600 font-medium">Expired</span>
@@ -59,7 +59,7 @@
                             <form method="POST" action="{{ route('user.booking.cancel', $booking) }}" class="flex-shrink-0">
                                 @csrf
                                 <button type="submit" class="px-3 py-1.5 sm:px-4 sm:py-2 border border-red-300 text-red-600 font-medium rounded-lg sm:rounded-xl hover:bg-red-50 text-xs sm:text-sm">
-                                    Batalkan
+                                    Cancel
                                 </button>
                             </form>
                         @endif

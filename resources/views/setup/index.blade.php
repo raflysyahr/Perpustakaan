@@ -8,7 +8,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Konfigurasi Database</title>
+    <title>Setup — Database Configuration</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -109,9 +109,9 @@
 <body>
 <div class="card">
     <div class="card-header">
-        <div class="step-badge">Step 1 dari 3</div>
-        <h1>Konfigurasi Database</h1>
-        <p>Masukkan detail koneksi database MySQL.</p>
+        <div class="step-badge">Step 1 of 3</div>
+        <h1>Database Configuration</h1>
+        <p>Enter MySQL database connection details.</p>
     </div>
     <div class="card-body">
         <div class="steps">
@@ -143,8 +143,8 @@
             </div>
 
             <div class="form-group">
-                <label>Nama Database</label>
-                <input type="text" name="db_database" value="{{ old('db_database') }}" placeholder="nama_database" required>
+                <label>Database Name</label>
+                <input type="text" name="db_database" value="{{ old('db_database') }}" placeholder="database_name" required>
             </div>
 
             <div class="form-group">
@@ -153,12 +153,12 @@
             </div>
 
             <div class="form-group">
-                <label>Password <span class="hint">(kosongkan jika tidak ada)</span></label>
+                <label>Password <span class="hint">(leave empty if none)</span></label>
                 <input type="password" name="db_password" placeholder="••••••••">
             </div>
 
             <div class="btn-row">
-                <button type="submit" id="submit-btn" class="btn-primary">Simpan & Lanjut →</button>
+                <button type="submit" id="submit-btn" class="btn-primary">Save & Continue →</button>
                 <button type="button" class="btn-outline" onclick="testConn()">Test</button>
             </div>
         </form>
@@ -174,7 +174,7 @@ form.addEventListener('submit', async function(e) {
     e.preventDefault();
     
     btn.disabled = true;
-    btn.textContent = 'Memproses...';
+    btn.textContent = 'Processing...';
     testResult.style.display = 'none';
 
     const formData = new FormData(form);
@@ -193,13 +193,13 @@ form.addEventListener('submit', async function(e) {
             }
         } else {
             const errorData = await res.json();
-            showError(errorData.message || errorData.errors?.db_host?.[0] || 'Terjadi kesalahan');
+            showError(errorData.message || errorData.errors?.db_host?.[0] || 'An error occurred');
             btn.disabled = false;
-            btn.textContent = 'Simpan & Lanjut →';
+            btn.textContent = 'Save & Continue →';
         }
     } catch (err) {
         // Connection error - server restart
-        btn.textContent = 'Menunggu server...';
+        btn.textContent = 'Waiting for server...';
         
         await new Promise(r => setTimeout(r, 3000));
         
@@ -209,9 +209,9 @@ form.addEventListener('submit', async function(e) {
                 window.location.href = '{{ route("setup.admin") }}';
             }
         } catch {
-            showError('Tidak dapat terhubung ke server. Silakan coba lagi.');
+            showError('Cannot connect to server. Please try again.');
             btn.disabled = false;
-            btn.textContent = 'Simpan & Lanjut →';
+            btn.textContent = 'Save & Continue →';
         }
     }
 });
@@ -233,7 +233,7 @@ async function testConn() {
         testResult.textContent = (json.success ? '✓ ' : '✗ ') + json.message;
     } catch (e) {
         testResult.className = 'alert alert-error';
-        testResult.textContent = 'Gagal menghubungi server.';
+        testResult.textContent = 'Failed to connect to server.';
     }
 
     btn.disabled = false;

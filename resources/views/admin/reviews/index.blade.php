@@ -1,14 +1,14 @@
 {{-- resources/views/admin/reviews/index.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Kelola Review')
+@section('title', 'Manage Reviews')
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-data="{ showModal: false, deleteUrl: '', reviewUser: '', reviewBook: '' }">
 
     <div class="flex items-center justify-between mb-6">
         <div>
-            <h1 class="font-display text-2xl font-bold text-ink-900">Kelola Review</h1>
-            <p class="text-ink-500 text-sm mt-0.5">{{ \App\Models\Review::count() }} total review</p>
+            <h1 class="font-display text-2xl font-bold text-ink-900">Manage Reviews</h1>
+            <p class="text-ink-500 text-sm mt-0.5">{{ \App\Models\Review::count() }} total reviews</p>
         </div>
     </div>
 
@@ -18,14 +18,14 @@
         <div class="flex flex-col sm:flex-row gap-4">
             <div class="relative flex-1 max-w-sm">
                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari judul buku atau nama user..."
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search book title or user name..."
                     class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none text-sm bg-white">
             </div>
 
       <div class="grid grid-cols-3 text-center rounded-xl border border-ink-200 overflow-hidden bg-white">
     <button type="button" data-filter="all" onclick="setFilter('all')"
         class="px-4 py-2.5 text-sm font-medium transition-colors {{ request('filter', 'all') === 'all' ? 'bg-primary-500 text-white' : 'text-ink-600 hover:bg-ink-50' }}">
-        Semua
+        All
     </button>
     <button type="button" data-filter="normal" onclick="setFilter('normal')"
         class="px-4 py-2.5 text-sm font-medium transition-colors border-l border-ink-200 {{ request('filter') === 'normal' ? 'bg-emerald-500 text-white' : 'text-ink-600 hover:bg-ink-50' }}">
@@ -33,7 +33,7 @@
     </button>
     <button type="button" data-filter="flagged" onclick="setFilter('flagged')"
         class="px-4 py-2.5 text-sm font-medium transition-colors border-l border-ink-200 {{ request('filter') === 'flagged' ? 'bg-amber-500 text-white' : 'text-ink-600 hover:bg-ink-50' }}">
-        Ditandai
+        Flagged
     </button>
 </div>
 
@@ -48,11 +48,11 @@
                 <thead>
                     <tr class="bg-ink-50 text-left">
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">User</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Buku</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Book</th>
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Rating</th>
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Review</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Tanggal</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Aksi</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Date</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Action</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-ink-100">
@@ -82,7 +82,7 @@
                         <td class="px-5 py-3.5">
                             @if($review->is_flagged)
                                 <div class="inline-flex items-center gap-1 px-2 py-1 bg-amber-100 border border-amber-300 rounded-lg text-xs font-medium text-amber-700 mb-1">
-                                    ⚠️ Ditandai
+                                    ⚠️ Flagged
                                 </div>
                             @endif
                             @if($review->review)
@@ -96,7 +96,7 @@
                         </td>
                         <td class="px-5 py-3.5">
                             <button type="button" @click="showModal = true; deleteUrl = '{{ route('admin.reviews.destroy', $review) }}'; reviewUser = '{{ addslashes($review->user->name) }}'; reviewBook = '{{ addslashes($review->book->title) }}'" class="px-3 py-1.5 bg-red-100 text-red-700 text-xs font-medium rounded-lg hover:bg-red-200 transition-colors">
-                                Hapus
+                                Delete
                             </button>
                         </td>
                     </tr>
@@ -110,8 +110,8 @@
         @else
         <div class="p-8 text-center">
             <div class="text-5xl mb-3">📭</div>
-            <h3 class="font-semibold text-ink-700 mb-1">Tidak ada review</h3>
-            <p class="text-sm text-ink-400">Review akan muncul setelah user memberi penilaian buku.</p>
+            <h3 class="font-semibold text-ink-700 mb-1">No reviews</h3>
+            <p class="text-sm text-ink-400">Reviews will appear after users rate books.</p>
         </div>
         @endif
     </div>
@@ -125,17 +125,17 @@
                 <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
                     <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </div>
-                <h3 class="font-display text-lg font-bold text-ink-900 mb-2">Hapus Review</h3>
-                <p class="text-sm text-ink-600 mb-4">Apakah Anda yakin ingin menghapus review dari <span class="font-semibold text-ink-800" x-text="reviewUser"></span> untuk buku <span class="font-semibold text-ink-800" x-text="reviewBook"></span>?</p>
+                <h3 class="font-display text-lg font-bold text-ink-900 mb-2">Delete Review</h3>
+                <p class="text-sm text-ink-600 mb-4">Are you sure you want to delete the review from <span class="font-semibold text-ink-800" x-text="reviewUser"></span> for the book <span class="font-semibold text-ink-800" x-text="reviewBook"></span>?</p>
                 <div class="flex gap-3">
                     <button type="button" @click="showModal = false" class="flex-1 px-4 py-2 border border-ink-300 text-ink-700 font-medium rounded-xl hover:bg-ink-50 transition-colors">
-                        Batal
+                        Cancel
                     </button>
                     <form :action="deleteUrl" method="POST" class="flex-1">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="w-full px-4 py-2 bg-red-500 hover:bg-red-600 text-white font-medium rounded-xl transition-colors">
-                            Ya, Hapus
+                            Yes, Delete
                         </button>
                     </form>
                 </div>

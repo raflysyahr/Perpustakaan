@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Laporan User</title>
+    <title>User Report</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
         h1 { font-size: 18px; text-align: center; margin-bottom: 5px; }
@@ -30,9 +30,9 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">📚 PERPUSTAKAAN<br>Laporan User</div>
+        <div class="logo">📚 LIBRARY<br>User Report</div>
         <div class="date">
-            Dicetak: {{ now()->format('d/m/Y H:i') }}
+            Printed: {{ now()->format('d/m/Y H:i') }}
         </div>
     </div>
 
@@ -40,11 +40,11 @@
         <div class="summary-grid">
             <div class="summary-item">
                 <div class="summary-value">{{ $totalUsers }}</div>
-                <div class="summary-label">TOTAL USER</div>
+                <div class="summary-label">TOTAL USERS</div>
             </div>
             <div class="summary-item">
                 <div class="summary-value" style="color: #27ae60;">{{ $verifiedUsers }}</div>
-                <div class="summary-label">TERVERIFIKASI</div>
+                <div class="summary-label">VERIFIED</div>
             </div>
             <div class="summary-item">
                 <div class="summary-value" style="color: #9b59b6;">{{ $adminUsers }}</div>
@@ -57,7 +57,7 @@
         <div class="filters">
             <strong>Filter:</strong>
             @if(isset($filters['role'])) Role = {{ ucfirst($filters['role']) }} @endif
-            @if(isset($filters['verified'])) Verifikasi = {{ $filters['verified'] }} @endif
+            @if(isset($filters['verified'])) Verified = {{ $filters['verified'] }} @endif
         </div>
     @endif
 
@@ -65,12 +65,12 @@
         <thead>
             <tr>
                 <th>No</th>
-                <th>Nama</th>
+                <th>Name</th>
                 <th>Email</th>
                 <th>Role</th>
-                <th>Verifikasi</th>
-                <th>Tanggal Daftar</th>
-                <th>Terakhir Login</th>
+                <th>Verified</th>
+                <th>Registration Date</th>
+                <th>Last Login</th>
             </tr>
         </thead>
         <tbody>
@@ -85,25 +85,25 @@
                         </span>
                     </td>
                     <td class="{{ $user->email_verified_at ? 'verified' : 'unverified' }}">
-                        {{ $user->email_verified_at ? '✓ Terverifikasi' : '✗ Belum' }}
+                        {{ $user->email_verified_at ? '✓ Verified' : '✗ Unverified' }}
                     </td>
                     <td>{{ $user->created_at->format('d/m/Y') }}</td>
                     <td>{{ $user->last_login_at ? $user->last_login_at->format('d/m/Y H:i') : '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" style="text-align: center;">Tidak ada data user</td>
+                    <td colspan="7" style="text-align: center;">No user data</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     <p style="text-align: right; font-weight: bold;">
-        Total: {{ $users->count() }} user
+        Total: {{ $users->count() }} users
     </p>
 
     <div class="footer">
-        Laporan ini dicetak secara otomatis dari sistem Perpustakaan
+        This report was printed automatically from the Library system
     </div>
 </body>
 </html>

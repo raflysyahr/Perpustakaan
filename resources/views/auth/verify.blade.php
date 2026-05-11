@@ -1,6 +1,6 @@
 {{-- resources/views/auth/verify.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Verifikasi Email')
+@section('title', 'Verify Email')
 
 @section('content')
 <div class="max-w-md mx-auto px-4 py-16">
@@ -11,9 +11,9 @@
             </svg>
         </div>
 
-        <h1 class="font-display text-xl font-bold text-ink-900 mb-2">Verifikasi Email Anda</h1>
+        <h1 class="font-display text-xl font-bold text-ink-900 mb-2">Verify Your Email</h1>
         <p class="text-ink-500 text-sm mb-6">
-            Kami telah mengirim link verifikasi ke email Anda:<br>
+            We've sent a verification link to your email:<br>
             <span class="font-semibold text-ink-700">{{ auth()->user()->email }}</span>
         </p>
 
@@ -26,12 +26,12 @@
         <form method="POST" action="{{ route('verification.resend') }}" class="mb-4">
             @csrf
             <button type="submit" class="text-primary-600 hover:text-primary-700 text-sm font-medium">
-                Kirim Ulang Link Verifikasi
+                Resend Verification Link
             </button>
         </form>
 
         <div class="text-xs text-ink-400">
-            Sudah verifikasi? <a href="{{ route('home') }}" class="text-primary-600 hover:underline">Kembali ke Beranda</a>
+            Already verified? <a href="{{ route('home') }}" class="text-primary-600 hover:underline">Back to Home</a>
         </div>
     </div>
 </div>

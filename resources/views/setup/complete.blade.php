@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Selesai</title>
+    <title>Setup — Complete</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -68,12 +68,12 @@
         <span></span><span></span><span></span>
     </div>
 
-    <h1>Instalasi Selesai!</h1>
-    <p>Aplikasi berhasil dikonfigurasi dan siap digunakan.<br>
-       Database terhubung dan akun admin sudah dibuat.</p>
+    <h1>Installation Complete!</h1>
+    <p>Application configured successfully and ready to use.<br>
+       Database connected and admin account has been created.</p>
 
     <div class="btn-row">
-        <a href="/" class="btn-primary">Buka Aplikasi →</a>
+        <a href="/" class="btn-primary">Open Application →</a>
         <a href="/login" class="btn-outline">Login</a>
     </div>
 </div>

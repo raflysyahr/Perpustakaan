@@ -1,20 +1,20 @@
 {{-- resources/views/admin/categories/create.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Tambah Kategori')
+@section('title', 'Add Category')
 
 @section('content')
 <div class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
     <a href="{{ route('admin.categories.index') }}" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-primary-600 mb-6 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-        Kembali
+        Back
     </a>
-    <h1 class="font-display text-2xl font-bold text-ink-900 mb-6">Tambah Kategori</h1>
+    <h1 class="font-display text-2xl font-bold text-ink-900 mb-6">Add Category</h1>
     <form method="POST" action="{{ route('admin.categories.store') }}" class="bg-white rounded-2xl p-6 shadow-sm border border-ink-100 space-y-4">
         @csrf
-        <x-inputs.text name="name" label="Nama Kategori" :required="true" placeholder="Masukkan nama kategori" />
+        <x-inputs.text name="name" label="Category Name" :required="true" placeholder="Enter category name" />
         
         <div>
-            <label class="block text-xs font-medium text-ink-700 mb-1.5">Warna <span class="text-red-500">*</span></label>
+            <label class="block text-xs font-medium text-ink-700 mb-1.5">Color <span class="text-red-500">*</span></label>
             <div class="flex items-center gap-3">
                 <input type="color" name="color" value="{{ old('color', '#6366f1') }}"
                     class="w-12 h-10 rounded-lg border border-ink-200 cursor-pointer">
@@ -29,17 +29,17 @@
                     <button type="button" onclick="document.querySelector('input[name=color]').value = '#6366f1'" class="w-8 h-8 rounded-full bg-indigo-500 hover:ring-2 ring-offset-2 ring-indigo-400 transition-all"></button>
                 </div>
             </div>
-            <p class="text-xs text-ink-400 mt-2">Klik warna untuk memilih</p>
+            <p class="text-xs text-ink-400 mt-2">Click a color to select</p>
         </div>
 
-        <x-inputs.textarea name="description" label="Deskripsi" rows="3" placeholder="Deskripsi singkat kategori..." />
+        <x-inputs.textarea name="description" label="Description" rows="3" placeholder="Short description of the category..." />
         
         <div class="flex gap-3 pt-2">
             <button type="submit" class="px-8 py-3 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary-200 transition-all text-sm flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                Simpan
+                Save
             </button>
-            <a href="{{ route('admin.categories.index') }}" class="px-8 py-3 border border-ink-300 text-ink-600 rounded-xl hover:bg-ink-50 transition-colors text-sm text-center">Batal</a>
+            <a href="{{ route('admin.categories.index') }}" class="px-8 py-3 border border-ink-300 text-ink-600 rounded-xl hover:bg-ink-50 transition-colors text-sm text-center">Cancel</a>
         </div>
     </form>
 </div>

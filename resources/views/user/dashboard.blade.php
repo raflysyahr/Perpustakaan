@@ -8,7 +8,7 @@
     {{-- Header --}}
     <div class="mb-8">
         <h1 class="font-display text-3xl font-bold text-ink-900">Dashboard</h1>
-        <p class="text-ink-500 text-sm mt-1">Selamat datang kembali, {{ auth()->user()->name }}!</p>
+        <p class="text-ink-500 text-sm mt-1">Welcome back, {{ auth()->user()->name }}!</p>
     </div>
 
     {{-- Stats Cards --}}
@@ -16,7 +16,7 @@
         <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-5 text-white shadow-lg relative">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-blue-100 text-xs">Sedang<br/> Dipinjam</p>
+                    <p class="text-blue-100 text-xs">Currently<br/> Borrowed</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['totalLoans'] }}</p>
                 </div>
                 <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
@@ -28,7 +28,7 @@
         <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-2xl p-5 text-white shadow-lg relative">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-red-100 text-xs">Terlambat</p>
+                    <p class="text-red-100 text-xs">Overdue</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['overdue'] }}</p>
                 </div>
                 <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
@@ -40,7 +40,7 @@
         <div class="bg-gradient-to-br from-amber-500 to-orange-500 rounded-2xl p-5 text-white shadow-lg relative">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-amber-100 text-xs">Booking <br/> Aktif</p>
+                    <p class="text-amber-100 text-xs">Active <br/> Bookings</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['totalBookings'] }}</p>
                 </div>
                 <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
@@ -52,7 +52,7 @@
         <div class="bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl p-5 text-white shadow-lg relative relative">
             <div class="flex items-center justify-between">
                 <div>
-                    <p class="text-emerald-100 text-xs">Bookmark <br/>Aktif</p>
+                    <p class="text-emerald-100 text-xs">Active <br/>Bookmarks</p>
                     <p class="font-display text-3xl font-bold mt-1">{{ $stats['totalBookmarks'] }}</p>
                 </div>
                 <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center absolute touch-none select-none pointer-events-none top-[50%] -translate-y-[50%] right-4">
@@ -80,15 +80,15 @@
             <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-5">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-semibold text-ink-900 flex items-center gap-2">
-                        <span>📚</span> Peminjaman Aktif
+                        <span>📚</span> Active Loans
                     </h2>
-                    <a href="{{ route('user.loans') }}" class="text-xs text-primary-600 hover:underline">Lihat semua →</a>
+                    <a href="{{ route('user.loans') }}" class="text-xs text-primary-600 hover:underline">View all →</a>
                 </div>
 
                 @if($activeLoans->isEmpty())
                     <div class="text-center py-8 text-ink-400">
                         <div class="text-4xl mb-2">📭</div>
-                        <p class="text-sm">Tidak ada peminjaman aktif</p>
+                        <p class="text-sm">No active loans</p>
                     </div>
                 @else
                     <div class="space-y-3">
@@ -99,7 +99,7 @@
                                 onerror="this.src='https://placeholder.co/48x64/e07710/fff?text=📚'">
                             <div class="flex-1 min-w-0">
                                 <h3 class="font-medium text-ink-800 text-sm truncate">{{ $loan->book->title }}</h3>
-                                <p class="text-xs text-ink-500">Batas: {{ $loan->due_date->format('d M') }}</p>
+                                <p class="text-xs text-ink-500">Due: {{ $loan->due_date->format('d M') }}</p>
                                 @if($loan->current_page > 0)
                                     <div class="mt-1">
                                         <div class="flex items-center gap-1 text-xs text-emerald-600">
@@ -114,9 +114,9 @@
                             </div>
                             <div class="text-right">
                                 @if($loan->status === 'overdue')
-                                    <span class="px-2 py-1 bg-red-100 text-red-700 text-xs rounded-full font-medium">Terlambat</span>
+                                    <span class="px-2 py-1 bg-red-100 text-red-700 text-xs rounded-full font-medium">Overdue</span>
                                 @else
-                                    <span class="text-xs text-ink-500">{{ $loan->days_remaining }} hari</span>
+                                    <span class="text-xs text-ink-500">{{ $loan->days_remaining }} days</span>
                                 @endif
                             </div>
                         </div>
@@ -129,15 +129,15 @@
             <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-5">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-semibold text-ink-900 flex items-center gap-2">
-                        <span>📅</span> Booking
+                        <span>📅</span> Bookings
                     </h2>
-                    <a href="{{ route('user.bookings') }}" class="text-xs text-primary-600 hover:underline">Lihat semua →</a>
+                    <a href="{{ route('user.bookings') }}" class="text-xs text-primary-600 hover:underline">View all →</a>
                 </div>
 
                 @if($bookings->isEmpty())
                     <div class="text-center py-8 text-ink-400">
                         <div class="text-4xl mb-2">📭</div>
-                        <p class="text-sm">Tidak ada booking aktif</p>
+                        <p class="text-sm">No active bookings</p>
                     </div>
                 @else
                     <div class="space-y-3">
@@ -150,15 +150,15 @@
                                 <h3 class="font-medium text-ink-800 text-sm truncate">{{ $booking->book->title }}</h3>
                                 <p class="text-xs text-amber-600 mt-0.5">
                                     @if($booking->status === 'active')
-                                        🎯 Booking aktif! Segera pinjam
+                                        🎯 Booking active! Borrow now
                                     @else
-                                        ⏳ Dalam antrian
+                                        ⏳ In queue
                                     @endif
                                 </p>
                             </div>
                             <form method="POST" action="{{ route('user.booking.cancel', $booking) }}">
                                 @csrf
-                                <button type="submit" class="text-xs text-red-500 hover:text-red-700">Batal</button>
+                                <button type="submit" class="text-xs text-red-500 hover:text-red-700">Cancel</button>
                             </form>
                         </div>
                         @endforeach
@@ -180,8 +180,8 @@
                 @if($loansWithBookmark->isEmpty())
                     <div class="text-center py-6 text-ink-400">
                         <div class="text-3xl mb-2">📖</div>
-                        <p class="text-sm">Belum ada bookmark</p>
-                        <p class="text-xs mt-1">Update progreso baca di halaman peminjaman</p>
+                        <p class="text-sm">No bookmarks yet</p>
+                        <p class="text-xs mt-1">Update reading progress on the loans page</p>
                     </div>
                 @else
                     <div class="space-y-3">
@@ -190,7 +190,7 @@
                             <h3 class="font-medium text-ink-800 text-sm truncate">{{ $loan->book->title }}</h3>
                             <div class="mt-2">
                                 <div class="flex justify-between text-xs text-ink-600 mb-1">
-                                    <span>Halaman {{ $loan->current_page }}</span>
+                                    <span>Page {{ $loan->current_page }}</span>
                                     <span>{{ $loan->progress_percent }}%</span>
                                 </div>
                                 <div class="h-2 bg-ink-200 rounded-full overflow-hidden">
@@ -208,23 +208,23 @@
 
             {{-- Quick Actions --}}
             <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-5 dark:bg-gray-800 dark:border-gray-700">
-                <h2 class="font-semibold text-ink-900 dark:text-gray-100 mb-4">Aksi Cepat</h2>
+                <h2 class="font-semibold text-ink-900 dark:text-gray-100 mb-4">Quick Actions</h2>
                 <div class="space-y-2">
                     <a href="{{ route('books.index') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                         <span class="text-lg">📚</span>
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Jelajahi Buku</span>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Explore Books</span>
                     </a>
                     <a href="{{ route('user.loans') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                         <span class="text-lg">📋</span>
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Riwayat Peminjaman</span>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Loan History</span>
                     </a>
                     <a href="{{ route('user.profile') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                         <span class="text-lg">👤</span>
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Profil Saya</span>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">My Profile</span>
                     </a>
                     <a href="{{ route('user.wishlist') }}" class="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
                         <span class="text-lg">💝</span>
-                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">Wishlist Saya</span>
+                        <span class="text-sm font-medium text-gray-700 dark:text-gray-200">My Wishlist</span>
                     </a>
                 </div>
             </div>
@@ -235,13 +235,13 @@
                     <h2 class="font-semibold text-ink-900 dark:text-gray-100 flex items-center gap-2">
                         <span>💝</span> Wishlist
                     </h2>
-                    <a href="{{ route('user.wishlist') }}" class="text-xs text-primary-600 hover:underline">Lihat semua →</a>
+                    <a href="{{ route('user.wishlist') }}" class="text-xs text-primary-600 hover:underline">View all →</a>
                 </div>
 
                 @if($wishlists->isEmpty())
                     <div class="text-center py-6 text-ink-400">
                         <div class="text-3xl mb-2">💝</div>
-                        <p class="text-sm">Wishlist masih kosong</p>
+                        <p class="text-sm">Wishlist is empty</p>
                     </div>
                 @else
                     <div class="space-y-2">

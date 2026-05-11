@@ -1,6 +1,6 @@
 {{-- resources/views/auth/login.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Masuk')
+@section('title', 'Login')
 
 @section('content')
 <div class="min-h-screen flex items-center justify-center py-16 px-4">
@@ -10,9 +10,9 @@
             <div class="w-16 h-16 bg-gradient-to-br from-primary-400 to-primary-700 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-primary-200 animate-float">
                 <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
             </div>
-            <h1 class="font-display text-3xl font-bold text-ink-900">Selamat Datang</h1>
+            <h1 class="font-display text-3xl font-bold text-ink-900">Welcome</h1>
             @php
-            $appName = config('app.name', 'Perpustakaan');
+            $appName = config('app.name', 'Library');
             $words = preg_split('/(?=[A-Z])|\s+/', $appName);
             $words = array_filter($words);
             $words = array_values($words);
@@ -29,7 +29,7 @@
                         }
                     }
             @endphp
-            <p class="text-ink-500 mt-1 text-sm">Masuk ke akun {{ $displayName }} Anda</p>
+            <p class="text-ink-500 mt-1 text-sm">Login to your {{ $displayName }} account</p>
         </div>
 
         <div class="glass-card rounded-2xl shadow-xl p-8 stagger-2">
@@ -51,18 +51,18 @@
                 @endif
                 @if(session('sisa_percobaan'))
                     <div class="px-4 py-3 bg-orange-50 border border-orange-200 rounded-xl text-sm text-orange-700">
-                        Sisa percobaan: {{ session('sisa_percobaan') }}
+                        Remaining attempts: {{ session('sisa_percobaan') }}
                     </div>
                 @endif
 
                 <div class="space-y-5">
                 <div>
-                    <label class="block text-sm font-medium text-ink-700 mb-1.5">Email atau Username</label>
+                    <label class="block text-sm font-medium text-ink-700 mb-1.5">Email or Username</label>
                     <div class="relative">
                         <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 12a4 4 0 10-8 0 4 4 0 008 0zm0 0v1.5a2.5 2.5 0 005 0V12a9 9 0 10-9 9m4.5-1.206a8.959 8.959 0 01-4.5 1.207"/></svg>
                         <input type="text" name="login" value="{{ old('login') }}" required autofocus
                             class="w-full pl-10 pr-4 py-3 rounded-xl border border-ink-200 focus:border-primary-400 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white/80"
-                            placeholder="email@contoh.com atau username">
+                            placeholder="email@example.com or username">
                     </div>
                 </div>
 
@@ -84,7 +84,7 @@
                 <div class="flex items-center justify-between">
                     <label class="flex items-center gap-2 cursor-pointer">
                         <input type="checkbox" name="remember" class="w-4 h-4 rounded border-ink-300 text-primary-500 focus:ring-primary-100">
-                        <span class="text-sm text-ink-600">Ingat saya</span>
+                        <span class="text-sm text-ink-600">Remember me</span>
                     </label>
                 </div>
 
@@ -92,7 +92,7 @@
                     <input type="checkbox" name="human" id="human" value="1" required
                         class="w-5 h-5 rounded border-ink-300 text-primary-600 focus:ring-primary-500">
                     <label for="human" class="text-sm text-ink-700 cursor-pointer select-none">
-                        Saya bukan robot
+                        I'm not a robot
                     </label>
                 </div>
                 <input type="checkbox" name="bot_check" class="hidden" style="display:none" tabindex="-1" autocomplete="off">
@@ -102,13 +102,13 @@
                 @enderror
 
                 <button type="submit" class="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary-200 transition-all hover:-translate-y-0.5">
-                    Masuk
+                    Login
                 </button>
             </form>
         </div>
 
         <p class="text-center text-sm text-ink-500 mt-6">
-            Belum punya akun? <a href="{{ route('register') }}" class="text-primary-600 hover:text-primary-700 font-medium">Daftar</a>
+            Don't have an account? <a href="{{ route('register') }}" class="text-primary-600 hover:text-primary-700 font-medium">Register</a>
         </p>
     </div>
 </div>

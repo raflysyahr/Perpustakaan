@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '403 - Akses Ditolak')
+@section('title', '403 - Access Denied')
 
 @section('content')
 <div class="min-h-[70vh] flex items-center justify-center px-4">
@@ -10,10 +10,10 @@
             </svg>
         </div>
         <h1 class="text-4xl font-bold text-ink-900 mb-2">403</h1>
-        <p class="text-lg text-ink-600 mb-6">Anda tidak memiliki akses ke halaman ini</p>
+        <p class="text-lg text-ink-600 mb-6">You do not have access to this page</p>
         <div class="flex items-center justify-center gap-3">
             <a href="{{ route('home') }}" class="px-6 py-3 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors font-medium">
-                Kembali ke Beranda
+                Back to Home
             </a>
         </div>
     </div>

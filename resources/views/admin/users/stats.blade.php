@@ -1,6 +1,6 @@
 {{-- resources/views/admin/users/stats.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Statistik ' . $user->name)
+@section('title', 'Statistics ' . $user->name)
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -8,7 +8,7 @@
     {{-- Back --}}
     <a href="{{ route('admin.users.index') }}" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-primary-600 mb-6 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-        Kembali ke Daftar User
+        Back to User List
     </a>
 
     {{-- User Profile Card --}}
@@ -20,11 +20,11 @@
             <div>
                 <h1 class="font-display text-2xl font-bold text-white">{{ $user->name }}</h1>
                 <p class="text-ink-400 text-sm">{{  '@'.$user->username }} <br/> <small>{{ $user->email }}</small></p>
-                <p class="text-ink-500 text-xs mt-1">Bergabung {{ $user->created_at->format('d M Y') }}</p>
+                <p class="text-ink-500 text-xs mt-1">Joined {{ $user->created_at->format('d M Y') }}</p>
             </div>
             <div class="ml-auto">
                 <span class="px-2 absolute right-[-40px] py-1.5 flex w-[80px] gap-2 items-center rounded-full text-xs font-semibold {{ $user->is_active ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400' }}">
-                    {{ $user->is_active ? '● Aktif' : '● Nonaktif' }}
+                    {{ $user->is_active ? '● Active' : '● Inactive' }}
                 </span>
             </div>
         </div>
@@ -34,10 +34,10 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         @php
         $userStats = [
-            ['label' => 'Total Pinjaman', 'value' => $totalLoans, 'icon' => '📚', 'color' => 'text-blue-600', 'bg' => 'bg-blue-50'],
-            ['label' => 'Tepat Waktu', 'value' => $returnedOnTime, 'icon' => '✅', 'color' => 'text-emerald-600', 'bg' => 'bg-emerald-50'],
-            ['label' => 'Keterlambatan', 'value' => $lateReturns, 'icon' => '⚠️', 'color' => 'text-red-600', 'bg' => 'bg-red-50'],
-            ['label' => 'Denda Belum Lunas', 'value' => 'Rp '.number_format($totalFinesUnpaid, 0, ',', '.'), 'icon' => '💰', 'color' => 'text-amber-600', 'bg' => 'bg-amber-50'],
+            ['label' => 'Total Loans', 'value' => $totalLoans, 'icon' => '📚', 'color' => 'text-blue-600', 'bg' => 'bg-blue-50'],
+            ['label' => 'On Time', 'value' => $returnedOnTime, 'icon' => '✅', 'color' => 'text-emerald-600', 'bg' => 'bg-emerald-50'],
+            ['label' => 'Late Returns', 'value' => $lateReturns, 'icon' => '⚠️', 'color' => 'text-red-600', 'bg' => 'bg-red-50'],
+            ['label' => 'Unpaid Fines', 'value' => 'Rp '.number_format($totalFinesUnpaid, 0, ',', '.'), 'icon' => '💰', 'color' => 'text-amber-600', 'bg' => 'bg-amber-50'],
         ];
         @endphp
         @foreach($userStats as $i => $stat)
@@ -52,13 +52,13 @@
     {{-- Charts --}}
     <div class="grid lg:grid-cols-2 gap-6 mb-8">
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-ink-100">
-            <h2 class="font-semibold text-ink-900 mb-1">Aktivitas Peminjaman</h2>
-            <p class="text-ink-400 text-xs mb-4">6 bulan terakhir</p>
+            <h2 class="font-semibold text-ink-900 mb-1">Loan Activity</h2>
+            <p class="text-ink-400 text-xs mb-4">Last 6 months</p>
             <canvas id="userActivityChart" height="150" style="width: 100% !important; height:100% !important;"></canvas>
         </div>
 
         <div class="bg-white rounded-2xl p-6 shadow-sm border border-ink-100">
-            <h2 class="font-semibold text-ink-900 mb-4">Ringkasan Kepatuhan</h2>
+            <h2 class="font-semibold text-ink-900 mb-4">Compliance Summary</h2>
             @if($totalLoans > 0)
                 @php
 
@@ -72,7 +72,7 @@
                 <div class="space-y-4">
                     <div>
                         <div class="flex justify-between text-sm mb-1.5">
-                            <span class="text-ink-600">Ketepatan Waktu</span>
+                            <span class="text-ink-600">Punctuality</span>
                             <span class="font-semibold text-emerald-600">{{ $punctualityPct }}%</span>
                         </div>
                         <div class="h-3 bg-ink-100 rounded-full overflow-hidden">
@@ -81,7 +81,7 @@
                     </div>
                     <div>
                         <div class="flex justify-between text-sm mb-1.5">
-                            <span class="text-ink-600">Keterlambatan</span>
+                            <span class="text-ink-600">Late Returns</span>
                             <span class="font-semibold text-red-600">{{ $latePct }}%</span>
                         </div>
                         <div class="h-3 bg-ink-100 rounded-full overflow-hidden">
@@ -90,15 +90,15 @@
                     </div>
                     <div class="mt-4 p-3 rounded-xl {{ $punctualityPct >= 80 ? 'bg-emerald-50 border border-emerald-100' : ($punctualityPct >= 60 ? 'bg-amber-50 border border-amber-100' : 'bg-red-50 border border-red-100') }}">
                         <p class="text-sm font-medium {{ $punctualityPct >= 80 ? 'text-emerald-700' : ($punctualityPct >= 60 ? 'text-amber-700' : 'text-red-700') }}">
-                            {{ $punctualityPct >= 80 ? '⭐ Anggota Terpercaya' : ($punctualityPct >= 60 ? '⚡ Perlu Perhatian' : '🚨 Pelanggaran Tinggi') }}
+                            {{ $punctualityPct >= 80 ? '⭐ Trusted Member' : ($punctualityPct >= 60 ? '⚡ Needs Attention' : '🚨 High Violation') }}
                         </p>
                         <p class="text-xs {{ $punctualityPct >= 80 ? 'text-emerald-600' : ($punctualityPct >= 60 ? 'text-amber-600' : 'text-red-600') }} mt-0.5">
-                            {{ $lateReturns }} dari {{ $totalLoans }} peminjaman terlambat dikembalikan
+                            {{ $lateReturns }} of {{ $totalLoans }} late returns
                         </p>
                     </div>
                 </div>
             @else
-                <div class="text-center py-8 text-ink-400 text-sm">Belum ada data peminjaman</div>
+                <div class="text-center py-8 text-ink-400 text-sm">No loan data yet</div>
             @endif
         </div>
     </div>
@@ -106,17 +106,17 @@
     {{-- Loan History --}}
     <div class="bg-white rounded-2xl shadow-sm border border-ink-100 overflow-hidden">
         <div class="p-5 border-b border-ink-100">
-            <h2 class="font-semibold text-ink-900">Riwayat Lengkap</h2>
+            <h2 class="font-semibold text-ink-900">Full History</h2>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="bg-ink-50 text-left">
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Buku</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Dipinjam</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Batas</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Dikembalikan</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Denda</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Book</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Borrowed</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Due</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Returned</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Fine</th>
                         <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Status</th>
                     </tr>
                 </thead>
@@ -142,9 +142,9 @@
                         <td class="px-5 py-3.5">
                             @php
                             $statusMap = [
-                                'active' => ['bg-blue-100 text-blue-700', 'Aktif'],
-                                'overdue' => ['bg-red-100 text-red-700', 'Terlambat'],
-                                'returned' => ['bg-emerald-100 text-emerald-700', 'Kembali'],
+                                'active' => ['bg-blue-100 text-blue-700', 'Active'],
+                                'overdue' => ['bg-red-100 text-red-700', 'Overdue'],
+                                'returned' => ['bg-emerald-100 text-emerald-700', 'Returned'],
                             ];
                             $s = $statusMap[$loan->status] ?? ['bg-ink-100 text-ink-700', $loan->status];
                             @endphp
@@ -168,7 +168,7 @@ new Chart(document.getElementById('userActivityChart').getContext('2d'), {
     data: {
         labels: activityData.map(d => d.month),
         datasets: [{
-            label: 'Peminjaman',
+            label: 'Loans',
             data: activityData.map(d => d.count),
             backgroundColor: 'rgba(224, 119, 16, 0.7)',
             borderColor: '#e07710',

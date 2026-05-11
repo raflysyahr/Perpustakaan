@@ -10,13 +10,13 @@
             </svg>
         </div>
         <h1 class="text-4xl font-bold text-ink-900 mb-2">500</h1>
-        <p class="text-lg text-ink-600 mb-6">Terjadi kesalahan pada server</p>
+        <p class="text-lg text-ink-600 mb-6">An error occurred on the server</p>
         <div class="flex items-center justify-center gap-3">
             <a href="{{ route('home') }}" class="px-6 py-3 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors font-medium">
-                Kembali ke Beranda
+                Back to Home
             </a>
             <a href="mailto:admin@libraflow.com" class="px-6 py-3 border border-ink-300 text-ink-600 rounded-xl hover:bg-ink-50 transition-colors font-medium">
-                Laporkan Masalah
+                Report Issue
             </a>
         </div>
     </div>

@@ -1,10 +1,10 @@
 {{-- resources/views/user/notifications.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Notifikasi')
+@section('title', 'Notifications')
 
 @section('content')
 <div class="max-w-2xl mx-auto px-4 sm:px-6 py-8">
-    <h1 class="font-display text-2xl font-bold text-ink-900 mb-6">Notifikasi</h1>
+    <h1 class="font-display text-2xl font-bold text-ink-900 mb-6">Notifications</h1>
     
     <div class="bg-white rounded-2xl shadow-sm border border-ink-100 overflow-hidden">
         @forelse($notifications as $notif)
@@ -22,7 +22,7 @@
                 @endif
             </a>
         @empty
-            <div class="p-8 text-center text-ink-400">Tidak ada notifikasi</div>
+            <div class="p-8 text-center text-ink-400">No notifications</div>
         @endforelse
         
         @if($notifications->hasPages())
