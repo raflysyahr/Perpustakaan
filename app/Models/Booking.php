@@ -50,14 +50,14 @@ class Booking extends Model
                 ->get();
 
             $activated = [];
-            
+
             foreach ($waitingBookings as $booking) {
                 $booking->update([
                     'status' => 'active',
                     'activated_at' => now(),
                     'expires_at' => now()->addHours(1), // 1 hour to borrow
                 ]);
-                
+
                 // Send notification
                 Notification::create([
                     'user_id' => $booking->user_id,
@@ -67,7 +67,7 @@ class Booking extends Model
                     'icon' => 'clock',
                     'action_url' => route('user.bookings'),
                 ]);
-                
+
                 $activated[] = $booking->user_id;
             }
 
@@ -106,9 +106,14 @@ class Booking extends Model
             ->where('expires_at', '<=', now())
             ->get();
 
+
+
+
+
+
         foreach ($expired as $booking) {
             $booking->update(['status' => 'expired']);
-            
+
             // Notify user
             Notification::create([
                 'user_id' => $booking->user_id,
@@ -132,23 +137,33 @@ class Booking extends Model
     public static function canUserBorrow($userId, $bookId, $book)
     {
         $availableStock = $book->available_stock;
-        $activeBookings = self::getActiveBookingsCount($bookId);
-        
+
         // If user has active booking for this book, they can borrow
         if (self::hasActiveBooking($userId, $bookId)) {
             return true;
         }
 
-        // If there are active bookings, only those with active booking can borrow
+        // Bersihkan booking expired agar perhitungan akurat
+        self::expireOldActiveBookings();
+
+        $activeBookings = self::getActiveBookingsCount($bookId);
+
+        // Ada active booking oleh orang lain → tidak boleh bypass queue
         if ($activeBookings > 0) {
-            // If stock > active bookings, remaining stock can be borrowed by anyone
-            if ($availableStock > $activeBookings) {
-                return true;
-            }
             return false;
         }
 
-        // No active bookings, anyone with stock can borrow
+        // Ada antrian waiting → tidak boleh pinjam langsung
+        // (promosi queue dilakukan di requestLoan())
+        $hasWaiting = self::where('book_id', $bookId)
+            ->where('status', 'waiting')
+            ->exists();
+
+        if ($hasWaiting) {
+            return false;
+        }
+
+        // Tidak ada booking sama sekali → cek stok
         return $availableStock > 0;
     }
 }

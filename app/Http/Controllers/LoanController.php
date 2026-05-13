@@ -153,51 +153,131 @@ $totalFines = $returnedFines + $overdueFines;
     }
 
     public function requestLoan(Request $request, Book $book)
-    {
-        $user = Auth::user();
+{
+    $user = Auth::user();
 
-        // Phone verification required only for rare books (risk_level = high)
-        if ($book->risk_level === 'high' && !$user->phone_verified) {
-            return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu untuk meminjam buku langka.');
-        }
+    if ($book->risk_level === 'high' && !$user->phone_verified) {
+        return redirect()->route('user.phone-verify')->with('error', 'Anda harus verifikasi nomor telepon terlebih dahulu untuk meminjam buku langka.');
+    }
 
-        // Check if user can borrow based on booking rules
-        if (!Booking::canUserBorrow($user->id, $book->id, $book)) {
-            $activeBookings = Booking::getActiveBookingsCount($book->id);
-            if ($activeBookings > 0) {
-                return back()->with('error', 'Buku ini sedang diprioritaskan untuk pengguna booking. Silakan lakukan booking atau tunggu hingga booking selesai.');
+    try {
+        DB::transaction(function () use ($user, $book) {
+            $freshBook = Book::lockForUpdate()->find($book->id);
+
+            // ─── STEP 1: Expire booking lama ───
+            Booking::expireOldActiveBookings();
+
+            // ─── STEP 2: Cek apakah booking user ini sudah expired ───
+            $checkExpired = Booking::where('user_id', $user->id)
+                ->where('book_id', $freshBook->id)
+                ->where('status', 'expired')
+                ->first();
+
+            if ($checkExpired) {
+                throw new \Exception('Booking Anda telah kedaluwarsa, silakan booking ulang.');
             }
-            return back()->with('error', 'Buku tidak tersedia.');
-        }
 
-        $existingRequest = LoanRequest::where('user_id', $user->id)
-            ->where('book_id', $book->id)
-            ->where('status', 'pending')
-            ->first();
-
-        if ($existingRequest) {
-            return back()->with('error', 'Anda sudah mengajukan peminjaman buku ini.');
-        }
-
-        // Check if user has active booking - mark it as completed
-        if (Booking::hasActiveBooking($user->id, $book->id)) {
-            $activeBooking = Booking::where('user_id', $user->id)
-                ->where('book_id', $book->id)
+            // ─── STEP 3: Cek apakah user sendiri punya booking 'active' ───
+            $userActive = Booking::where('user_id', $user->id)
+                ->where('book_id', $freshBook->id)
                 ->where('status', 'active')
                 ->first();
-            if ($activeBooking) {
-                $activeBooking->update(['status' => 'completed']);
-            }
-        }
 
-        LoanRequest::create([
-            'user_id' => $user->id,
-            'book_id' => $book->id,
-            'status' => 'pending',
-        ]);
+            \Log::info('[LOAN DEBUG] user active booking:', [
+                'user_id' => $user->id,
+                'book_id' => $freshBook->id,
+                'userActive' => $userActive?->id,
+            ]);
+
+            if ($userActive) {
+                // User punya giliran aktif → complete booking, lanjut buat loan
+                $userActive->update(['status' => 'completed']);
+
+            } else {
+                // ─── STEP 4: Cek apakah ada booking 'active' dari user LAIN ───
+                $otherActive = Booking::where('book_id', $freshBook->id)
+                    ->where('status', 'active')
+                    ->exists();
+
+                if ($otherActive) {
+                    throw new \Exception('Buku ini sedang diprioritaskan untuk pengguna booking. Silakan lakukan booking atau tunggu hingga booking selesai.');
+                }
+
+                // ─── STEP 5: Tidak ada 'active' sama sekali → cek queue 'waiting' ───
+                $firstWaiting = Booking::where('book_id', $freshBook->id)
+                    ->where('status', 'waiting')
+                    ->orderBy('created_at')
+                    ->first();
+
+                if ($firstWaiting) {
+                    // Promosikan queue pertama → active
+                    $firstWaiting->update([
+                        'status'       => 'active',
+                        'activated_at' => now(),
+                        'expires_at'   => now()->addHour(),
+                    ]);
+
+                    Notification::create([
+                        'user_id'    => $firstWaiting->user_id,
+                        'title'      => 'Booking Aktif!',
+                        'message'    => "Buku \"{$freshBook->title}\" tersedia! Anda memiliki 1 jam untuk mengajukan peminjaman.",
+                        'type'       => 'warning',
+                        'icon'       => 'clock',
+                        'action_url' => route('user.bookings'),
+                    ]);
+
+                    // Bukan milik user ini → hapus booking 'waiting' user ini (orphan prevention) + tolak
+                    if ($firstWaiting->user_id !== $user->id) {
+                        Booking::where('user_id', $user->id)
+                            ->where('book_id', $freshBook->id)
+                            ->where('status', 'waiting')
+                            ->delete();
+
+                        throw new \Exception('Antrian booking telah dipromosikan ke pengguna sebelumnya. Silakan booking ulang atau tunggu giliran Anda.');
+                    }
+
+                    // Milik user ini → complete booking, lanjut buat loan
+                    $firstWaiting->update(['status' => 'completed']);
+                }
+
+                // ─── STEP 6: Cek stok ───
+                if (!$freshBook->isAvailable()) {
+                    throw new \Exception('Stok buku habis. Silakan lakukan booking.');
+                }
+            }
+
+            // ─── STEP 7: Cek duplicate LoanRequest pending ───
+            $existing = LoanRequest::where('user_id', $user->id)
+                ->where('book_id', $freshBook->id)
+                ->where('status', 'pending')
+                ->exists();
+
+            if ($existing) {
+                throw new \Exception('Anda sudah mengajukan peminjaman buku ini.');
+            }
+
+            // ─── STEP 8: Buat LoanRequest ───
+            LoanRequest::create([
+                'user_id' => $user->id,
+                'book_id' => $freshBook->id,
+                'status'  => 'pending',
+            ]);
+
+            // ─── STEP 9 (Bug #3): Hapus booking 'waiting' orphan milik user ini ───
+            Booking::where('user_id', $user->id)
+                ->where('book_id', $freshBook->id)
+                ->where('status', 'waiting')
+                ->delete();
+        });
 
         return back()->with('success', 'Permintaan peminjaman berhasil diajukan!');
+
+    } catch (\Exception $e) {
+        return back()->with('error', $e->getMessage());
     }
+}
+
+
 
 
 
@@ -274,8 +354,45 @@ public function bookLoan(Request $request, Book $book)
                 'available_stock'=> $freshBook->available_stock,
             ]);
 
+            // Bersihkan expired agar perhitungan akurat
+            Booking::expireOldActiveBookings();
+
+            $hasActive = Booking::where('book_id', $freshBook->id)
+                ->where('status', 'active')
+                ->exists();
+
+            $hasQueue = Booking::where('book_id', $freshBook->id)
+                ->where('status', 'waiting')
+                ->exists();
+
             if ($freshBook->isAvailable()) {
-                throw new \Exception('Buku tersedia. Silakan langsung mengajukan peminjaman.');
+                if ($hasActive || $hasQueue) {
+                    // Ada antrian/active → promosikan antrian pertama kalau belum ada active
+                    if (!$hasActive && $hasQueue) {
+                        $firstWaiting = Booking::where('book_id', $freshBook->id)
+                            ->where('status', 'waiting')
+                            ->orderBy('created_at')
+                            ->first();
+
+                        $firstWaiting->update([
+                            'status'       => 'active',
+                            'activated_at' => now(),
+                            'expires_at'   => now()->addHour(),
+                        ]);
+
+                        Notification::create([
+                            'user_id'    => $firstWaiting->user_id,
+                            'title'      => 'Booking Aktif!',
+                            'message'    => "Buku \"{$freshBook->title}\" tersedia! Anda memiliki 1 jam untuk mengajukan peminjaman.",
+                            'type'       => 'warning',
+                            'icon'       => 'clock',
+                            'action_url' => route('user.bookings'),
+                        ]);
+                    }
+                    // User tetap boleh masuk antrian
+                } else {
+                    throw new \Exception('Buku tersedia. Silakan langsung mengajukan peminjaman.');
+                }
             }
 
             // Cek ulang di dalam lock — cegah double booking concurrent
@@ -317,48 +434,62 @@ public function bookLoan(Request $request, Book $book)
     return back()->with('success', 'Anda masuk dalam antrian booking. Anda akan di-notify.');
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-    public function cancelBooking(Booking $booking)
-    {
-        if ($booking->user_id !== Auth::id()) {
-            return back()->with('error', 'Unauthorized.');
-        }
-
-        if (!in_array($booking->status, ['waiting', 'active'])) {
-            return back()->with('error', 'Booking tidak dapat dibatalkan.');
-        }
-
-        // Tambah: catat apakah booking ini sedang aktif
-    $wasActive = $booking->status === 'active';
-    $bookId    = $booking->book_id;
-
-    $booking->update(['status' => 'cancelled']);
-
-    // Tambah: kalau yang dicancel aktif, lepas slot ke antrian berikutnya
-    if ($wasActive) {
-        $activeCount = Booking::where('book_id', $bookId)
-            ->where('status', 'active')
-            ->count();
-        $stock = $booking->book->available_stock;
-
-        if ($stock > $activeCount) {
-            Booking::activateNextInQueue($bookId, 1);
-        }
+public function cancelBooking(Booking $booking)
+{
+    // Hanya booking berstatus 'active' yang bisa di-cancel admin
+    if ($booking->status !== 'active') {
+        return back()->with('error', 'Hanya booking aktif yang dapat dibatalkan.');
     }
 
-        return back()->with('success', 'Booking dibatalkan.');
-    }
+    DB::transaction(function () use ($booking) {
+        $bookId = $booking->book_id;
+
+        // ─── STEP 1: Cancel booking ini ───
+        $booking->update(['status' => 'cancelled']);
+
+        // ─── STEP 2: Auto-promote queue 'waiting' pertama → 'active' ───
+        $nextWaiting = Booking::where('book_id', $bookId)
+            ->where('status', 'waiting')
+            ->orderBy('created_at')
+            ->first();
+
+        if ($nextWaiting) {
+            $nextWaiting->update([
+                'status'       => 'active',
+                'activated_at' => now(),
+                'expires_at'   => now()->addHour(),
+            ]);
+
+            Notification::create([
+                'user_id'    => $nextWaiting->user_id,
+                'title'      => 'Booking Aktif!',
+                'message'    => "Buku tersedia! Anda memiliki 1 jam untuk mengajukan peminjaman.",
+                'type'       => 'warning',
+                'icon'       => 'clock',
+                'action_url' => route('user.bookings'),
+            ]);
+        }
+        // Jika tidak ada 'waiting' → buku otomatis bebas dipinjam langsung (tidak perlu action)
+    });
+
+    return back()->with('success', 'Booking berhasil dibatalkan.' .
+        (isset($nextWaiting) ? ' Antrian berikutnya telah dipromosikan.' : ' Tidak ada antrian tersisa.'));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     public function cancelLoanRequest(Book $book)
     {
@@ -418,14 +549,20 @@ public function bookLoan(Request $request, Book $book)
             return back()->with('error', 'Booking tidak dapat dibatalkan.');
         }
 
+        // Simpan status SEBELUM update — bug fix: $wasActive
+        $wasActive = $booking->status === 'active';
+        $bookId = $booking->book_id;
+
         $booking->update(['status' => 'cancelled']);
 
         // If was active, activate next waiting
-        if ($booking->status === 'active') {
-            $activeBookings = Booking::getActiveBookingsCount($booking->book_id);
+        if ($wasActive) {
+            $activeCount = Booking::where('book_id', $bookId)
+                ->where('status', 'active')
+                ->count();
             $stock = $booking->book->available_stock;
-            if ($stock > $activeBookings) {
-                Booking::activateNextInQueue($booking->book_id, 1);
+            if ($stock > $activeCount) {
+                Booking::activateNextInQueue($bookId, 1);
             }
         }
 
@@ -552,6 +689,9 @@ public function bookLoan(Request $request, Book $book)
             if ($book->requiresDeposit()) {
                 $loanRequest->update(['status' => 'approved']);
 
+                // Bersihkan booking waiting milik user (anti-orphan)
+                $this->cleanupUserBooking($loanRequest->user_id, $book->id);
+
                 Notification::create([
                     'user_id' => $loanRequest->user_id,
                     'title'   => 'Deposit Diperlukan',
@@ -567,6 +707,9 @@ public function bookLoan(Request $request, Book $book)
 
             $book->decrement('available_stock');
             $loanRequest->update(['status' => 'approved']);
+
+            // Bersihkan booking waiting milik user (anti-orphan)
+            $this->cleanupUserBooking($loanRequest->user_id, $book->id);
 
             Notification::create([
                 'user_id' => $loanRequest->user_id,
@@ -818,5 +961,17 @@ public function bookLoan(Request $request, Book $book)
         ]);
 
         return back()->with('success', 'Deposit berhasil dikonfirmasi! Peminjaman aktif.');
+    }
+
+    /**
+     * Bersihkan booking waiting milik user untuk buku tertentu.
+     * Mencegah orphan booking: user punya booking waiting + pinjaman aktif untuk buku yang sama.
+     */
+    private function cleanupUserBooking($userId, $bookId)
+    {
+        Booking::where('user_id', $userId)
+            ->where('book_id', $bookId)
+            ->where('status', 'waiting')
+            ->update(['status' => 'completed']);
     }
 }

@@ -86,11 +86,20 @@ class SetupController extends Controller
         }
 
         $request->validate([
-            'db_host'     => 'required',
-            'db_port'     => 'required',
-            'db_database' => 'required',
-            'db_username' => 'required',
+            'db_host'     => 'required|string|max:255',
+            'db_port'     => 'required|string|max:10',
+            'db_database' => 'required|string|max:64',
+            'db_username' => 'required|string|max:255',
         ]);
+
+        // Sanitasi nama database — hanya izinkan karakter aman untuk MySQL identifier
+        $dbName = $request->db_database;
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $dbName)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Nama database hanya boleh mengandung huruf, angka, dan underscore.',
+            ], 422);
+        }
 
         // Test koneksi + CREATE DATABASE
         try {
@@ -100,22 +109,24 @@ class SetupController extends Controller
                 $request->db_password,
                 [\PDO::ATTR_TIMEOUT => 5, \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]
             );
-            // Create database
-            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$request->db_database}`");
+            // Create database — pakai variable yang sudah disanitasi
+            $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}`");
         } catch (\Exception $e) {
             return response()->json(['success' => false, 'message' => 'Koneksi/CREATE database gagal: ' . $e->getMessage()], 422);
         }
 
         $configData = [
-            'DB_HOST'     => $request->db_host,
-            'DB_PORT'     => $request->db_port,
-            'DB_DATABASE' => $request->db_database,
-            'DB_USERNAME' => $request->db_username,
+            'DB_HOST'     => trim($request->db_host),
+            'DB_PORT'     => preg_replace('/[^0-9]/', '', $request->db_port),
+            'DB_DATABASE' => $dbName,
+            'DB_USERNAME' => trim($request->db_username),
             'DB_PASSWORD' => $request->db_password ?? '',
         ];
 
-        // Simpan config ke file sementara
-        file_put_contents(storage_path('install-config.json'), json_encode($configData));
+        // Simpan config ke file sementara — strict permission agar tidak terbaca publik
+        $configPath = storage_path('install-config.json');
+        file_put_contents($configPath, json_encode($configData));
+        chmod($configPath, 0600);
 
         // Write .env di step 1 - ini akan trigger restart
         $this->writeEnv($configData);
@@ -421,13 +432,26 @@ class SetupController extends Controller
         $env     = file_get_contents($envPath);
 
         foreach ($data as $key => $value) {
-            // Wrap value with quotes if it contains spaces
-            if (str_contains($value, ' ')) {
-                $value = '"' . $value . '"';
+            // Validasi key — hanya izinkan format Laravel env variable (UPPER_CASE)
+            if (!preg_match('/^[A-Z_]+$/', $key)) {
+                $this->logSetup("WARNING: Skipped invalid env key: {$key}");
+                continue;
             }
 
-            if (preg_match("/^{$key}=/m", $env)) {
-                $env = preg_replace("/^{$key}=.*/m", "{$key}={$value}", $env);
+            // Validasi value — tolak jika mengandung newline (cegah env injection)
+            if (is_string($value) && preg_match('/[\r\n]/', $value)) {
+                $this->logSetup("WARNING: Skipped env key {$key} — value contains newline");
+                continue;
+            }
+
+            // Quote value jika mengandung spasi atau karakter spesial shell
+            if (is_string($value) && (preg_match('/[\s#$\\\\\'"]/', $value) || $value === '')) {
+                $value = '"' . str_replace(['"', '\\'], ['\\"', '\\\\'], $value) . '"';
+            }
+
+            $escapedKey = preg_quote($key, '/');
+            if (preg_match("/^{$escapedKey}=/m", $env)) {
+                $env = preg_replace("/^{$escapedKey}=.*/m", "{$key}={$value}", $env);
             } else {
                 $env .= "\n{$key}={$value}";
             }

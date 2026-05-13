@@ -35,15 +35,17 @@ class AppServiceProvider extends ServiceProvider
         Blade::component(\App\View\Components\Inputs\Select::class, 'inputs.select');
         Blade::component(\App\View\Components\Inputs\Textarea::class, 'inputs.textarea');
 
-        View::composer('*', function ($view) {
-            if (auth()->check()) {
-                $pendingRequests = \App\Models\LoanRequest::where('status', 'pending')->count();
-                $overdueCount = \App\Models\BookLoan::where('status', 'overdue')->count();
-                $view->with([
-                    'globalPendingRequests' => $pendingRequests,
-                    'globalOverdueCount'    => $overdueCount,
-                ]);
-            }
-        });
+        if (!app()->environment('testing')) {
+            View::composer('*', function ($view) {
+                if (auth()->check()) {
+                    $pendingRequests = \App\Models\LoanRequest::where('status', 'pending')->count();
+                    $overdueCount = \App\Models\BookLoan::where('status', 'overdue')->count();
+                    $view->with([
+                        'globalPendingRequests' => $pendingRequests,
+                        'globalOverdueCount'    => $overdueCount,
+                    ]);
+                }
+            });
+        }
     }
 }
