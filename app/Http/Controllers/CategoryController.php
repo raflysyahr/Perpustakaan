@@ -27,7 +27,7 @@ class CategoryController extends Controller
             'color' => $request->color,
             'description' => $request->description,
         ]);
-        return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil ditambahkan!');
+        return redirect()->route('admin.categories.index')->with('success', msg('kategori_berhasil_ditambahkan'));
     }
 
     public function edit(Category $category)
@@ -39,15 +39,15 @@ class CategoryController extends Controller
     {
         $request->validate(['name' => 'required|string|max:100']);
         $category->update($request->only(['name', 'color', 'description']));
-        return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil diperbarui!');
+        return redirect()->route('admin.categories.index')->with('success', msg('kategori_berhasil_diperbarui'));
     }
 
     public function destroy(Category $category)
     {
         if ($category->books()->exists()) {
-            return back()->with('error', 'Kategori masih memiliki buku, tidak bisa dihapus!');
+            return back()->with('error', msg('kategori_masih_punya_buku'));
         }
         $category->delete();
-        return redirect()->route('admin.categories.index')->with('success', 'Kategori berhasil dihapus!');
+        return redirect()->route('admin.categories.index')->with('success', msg('kategori_berhasil_dihapus'));
     }
 }

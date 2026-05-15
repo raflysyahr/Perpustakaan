@@ -63,7 +63,7 @@ class HomeController extends Controller
 
         $user->update($data);
 
-        return back()->with('success', 'Profil berhasil diperbarui!');
+        return back()->with('success', msg('profil_berhasil_diperbarui'));
     }
 
     public function markNotificationRead($id)
@@ -85,18 +85,18 @@ class HomeController extends Controller
         $currentUser = Auth::user();
 
         if (!$username) {
-            return response()->json(['available' => false, 'message' => 'Username diperlukan']);
+            return response()->json(['available' => false, 'message' => msg('username_diperlukan')]);
         }
 
         if ($username === $currentUser->username) {
-            return response()->json(['available' => 'same', 'message' => 'Tidak berubah']);
+            return response()->json(['available' => 'same', 'message' => msg('username_tidak_berubah')]);
         }
 
         $exists = User::where('username', $username)->exists();
 
         return response()->json([
             'available' => !$exists,
-            'message' => $exists ? 'Username sudah digunakan' : 'Username tersedia'
+            'message' => $exists ? msg('username_sudah_digunakan') : msg('username_tersedia')
         ]);
     }
 }

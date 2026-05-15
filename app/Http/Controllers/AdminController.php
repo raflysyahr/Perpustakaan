@@ -193,7 +193,7 @@ class AdminController extends Controller
 
         $admin->update($data);
 
-        return back()->with('success', 'Profil berhasil diperbarui!');
+        return back()->with('success', msg('profil_berhasil_diperbarui'));
     }
 
     public function checkUsername(Request $request)
@@ -202,18 +202,18 @@ class AdminController extends Controller
         $currentAdmin = auth()->user();
 
         if (!$username) {
-            return response()->json(['available' => false, 'message' => 'Username diperlukan']);
+            return response()->json(['available' => false, 'message' => msg('username_diperlukan')]);
         }
 
         if ($username === $currentAdmin->username) {
-            return response()->json(['available' => 'same', 'message' => 'Tidak berubah']);
+            return response()->json(['available' => 'same', 'message' => msg('username_tidak_berubah')]);
         }
 
         $exists = User::where('username', $username)->exists();
 
         return response()->json([
             'available' => !$exists,
-            'message' => $exists ? 'Username sudah digunakan' : 'Username tersedia'
+            'message' => $exists ? msg('username_sudah_digunakan') : msg('username_tersedia')
         ]);
     }
 

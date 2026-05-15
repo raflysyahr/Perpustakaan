@@ -24,13 +24,13 @@ class PhoneVerificationController extends Controller
 
         // Check if phone is from temporary service
         if (User::isTemporaryPhone($request->phone)) {
-            return back()->with('error', 'Nomor HP tidak valid. Silakan gunakan nomor HP aktif.');
+            return back()->with('error', msg('nomor_hp_tidak_valid'));
         }
 
         $user->update(['phone' => $request->phone]);
         $user->sendPhoneVerificationCode();
 
-        return back()->with('success', 'Kode verifikasi telah dikirim ke nomor HP Anda.');
+        return back()->with('success', msg('kode_verifikasi_dikirim'));
     }
 
     public function verify(Request $request)
@@ -42,11 +42,11 @@ class PhoneVerificationController extends Controller
         $user = Auth::user();
 
         if (strtoupper($request->code) !== strtoupper($user->phone_verify_code)) {
-            return back()->with('error', 'Kode verifikasi salah.');
+            return back()->with('error', msg('kode_verifikasi_salah'));
         }
 
         if (!$user->phone_verify_expires_at || !$user->phone_verify_expires_at->isFuture()) {
-            return back()->with('error', 'Kode verifikasi sudah expired. Silakan minta kode baru.');
+            return back()->with('error', msg('kode_verifikasi_expired'));
         }
 
         $user->update([
@@ -55,7 +55,7 @@ class PhoneVerificationController extends Controller
             'phone_verify_expires_at' => null,
         ]);
 
-        return back()->with('success', 'Nomor HP berhasil diverifikasi!');
+        return back()->with('success', msg('nomor_hp_berhasil_diverifikasi'));
     }
 
     public function resend()
@@ -63,11 +63,11 @@ class PhoneVerificationController extends Controller
         $user = Auth::user();
 
         if (!$user->phone) {
-            return back()->with('error', 'Silakan masukkan nomor HP terlebih dahulu.');
+            return back()->with('error', msg('masukkan_nomor_hp'));
         }
 
         $user->sendPhoneVerificationCode();
 
-        return back()->with('success', 'Kode verifikasi baru telah dikirim.');
+        return back()->with('success', msg('kode_verifikasi_baru_dikirim'));
     }
 }

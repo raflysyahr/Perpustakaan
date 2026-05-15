@@ -23,19 +23,19 @@ class LoginController extends Controller
         ]);
 
         if ($request->filled('bot_check')) {
-            return back()->withErrors(['login' => 'Akses ditolak.']);
+            return back()->withErrors(['login' => msg('akses_ditolak')]);
         }
 
         $formTime = $request->input('form_time', 0);
         if (time() - $formTime < 3) {
-            return back()->withErrors(['login' => 'Terlalu cepat. Silakan coba lagi.']);
+            return back()->withErrors(['login' => msg('terlalu_cepat')]);
         }
 
         $ip = $request->ip();
         $ipKey = 'login_ip:' . $ip;
         $attemptsIp = cache()->get($ipKey, 0);
         if ($attemptsIp >= 20) {
-            return back()->withErrors(['login' => 'Terlalu banyak percobaan dari IP ini. Coba lagi nanti.']);
+            return back()->withErrors(['login' => msg('terlalu_banyak_percobaan')]);
         }
 
         $attempts = $request->session()->get('login_attempts', 0);
@@ -86,7 +86,7 @@ class LoginController extends Controller
 
         $remaining = 5 - $attempts;
         return back()
-            ->withErrors(['login' => 'Email/Username atau password salah.'])
+            ->withErrors(['login' => msg('email_username_salah')])
             ->with('sisa_percobaan', $remaining);
     }
 

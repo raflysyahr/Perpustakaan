@@ -238,7 +238,7 @@ $             : null;
         Log::info('Book STORE - ebook_pages: ', [$request->input('ebook_pages') ?? 'null']);
 
         Book::create($data);
-        return redirect()->route('admin.books.index')->with('success', 'Buku berhasil ditambahkan!');
+        return redirect()->route('admin.books.index')->with('success', msg('buku_berhasil_ditambahkan'));
     }
 
     public function edit(Book $book)
@@ -376,13 +376,13 @@ public function update(Request $request, Book $book)
         Log::info('Book UPDATE - ebook_pages via has(): ', [$request->has('ebook_pages')]);
 
         $book->update($data);
-        return redirect()->route('admin.books.index')->with('success', 'Buku berhasil diperbarui!');
+        return redirect()->route('admin.books.index')->with('success', msg('buku_berhasil_diperbarui'));
     }
 
     public function destroy(Book $book)
     {
         if ($book->loans()->whereIn('status', ['active', 'overdue'])->exists()) {
-            return back()->with('error', 'Buku sedang dipinjam, tidak bisa dihapus!');
+            return back()->with('error', msg('buku_sedang_dipinjam'));
         }
         if ($book->cover && !Str::startsWith($book->cover, ['http://', 'https://'])) {
         if (Storage::disk('public')->exists($book->cover)) {
@@ -397,7 +397,7 @@ public function update(Request $request, Book $book)
     }
 
         $book->delete();
-        return redirect()->route('admin.books.index')->with('success', 'Buku berhasil dihapus!');
+        return redirect()->route('admin.books.index')->with('success', msg('buku_berhasil_dihapus'));
     }
 
 public function viewEbook(Book $book)
@@ -412,13 +412,13 @@ public function viewEbook(Book $book)
     }
 
     if (!$book->hasEbook()) {
-        return back()->with('error', 'Buku ini tidak memiliki ebook.');
+        return back()->with('error', msg('buku_tidak_memiliki_ebook'));
     }
 
     $fullPath = storage_path('app/' . $book->ebook_file);
 
     if (!file_exists($fullPath)) {
-        return back()->with('error', 'File ebook tidak ditemukan.');
+        return back()->with('error', msg('file_ebook_tidak_ditemukan'));
     }
 
     // Generate signed URL untuk stream — expire 2 jam
@@ -437,14 +437,14 @@ public function viewEbook(Book $book)
 public function streamEbook(Request $request, Book $book)  // ✅ tambah Request $request
 {
     if (!$request->hasValidSignature()) {
-        abort(403, 'Link tidak valid atau sudah kadaluarsa.');
+        abort(403, msg('link_tidak_valid'));
     }
     if (!auth()->check()) {
-        return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        return redirect()->route('login')->with('error', msg('silakan_login'));
     }
 
     if (!$book->hasEbook()) {
-        return back()->with('error', 'Buku ini tidak memiliki ebook.');
+        return back()->with('error', msg('buku_tidak_memiliki_ebook'));
     }
 
     // ✅ FIX: path langsung tanpa prefix 'app/'
@@ -454,7 +454,7 @@ public function streamEbook(Request $request, Book $book)  // ✅ tambah Request
 
     // ✅ Cek file pakai Storage facade, bukan file_exists manual
     if (!Storage::exists($ebookPath)) {
-     return back()->with('error', 'File ebook tidak ditemukan.');
+     return back()->with('error', msg('file_ebook_tidak_ditemukan'));
     }
 
     // ✅ FIX: Storage::size() tanpa 'app/' prefix

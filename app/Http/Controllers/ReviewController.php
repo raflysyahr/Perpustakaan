@@ -26,7 +26,7 @@ class ReviewController extends Controller
             ->exists();
 
         if (!$hasReturned) {
-            return back()->with('error', 'Anda hanya bisa review buku yang pernah dipinjam dan dikembalikan.');
+            return back()->with('error', msg('review_hanya_peminjam'));
         }
 
         $exists = Review::where('user_id', $user->id)
@@ -34,7 +34,7 @@ class ReviewController extends Controller
             ->exists();
 
         if ($exists) {
-            return back()->with('error', 'Anda sudah memberi review untuk buku ini.');
+            return back()->with('error', msg('sudah_memberi_review'));
         }
 
 
@@ -49,13 +49,13 @@ class ReviewController extends Controller
             'is_flagged' => $isFlagged,
         ]);
 
-        return back()->with('success', 'Review berhasil disimpan!');
+        return back()->with('success', msg('review_berhasil_disimpan'));
     }
 
     public function update(Request $request, Review $review)
     {
         if ($review->user_id !== Auth::id()) {
-            return back()->with('error', 'Unauthorized.');
+            return back()->with('error', msg('unauthorized'));
         }
 
         $request->validate([
@@ -71,17 +71,17 @@ class ReviewController extends Controller
             'is_flagged' => $isFlagged,
         ]);
 
-        return back()->with('success', 'Review berhasil diperbarui!');
+        return back()->with('success', msg('review_berhasil_diperbarui'));
     }
 
     public function destroy(Review $review)
     {
         if (!Auth::user()->isAdmin()) {
-            return back()->with('error', 'Unauthorized.');
+            return back()->with('error', msg('unauthorized'));
         }
 
         $review->delete();
 
-        return back()->with('success', 'Review berhasil dihapus!');
+        return back()->with('success', msg('review_berhasil_dihapus'));
     }
 }

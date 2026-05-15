@@ -27,12 +27,12 @@ class RegisterController extends Controller
         ]);
 
         if ($request->filled('bot_check')) {
-            return back()->withErrors(['email' => 'Akses ditolak.']);
+            return back()->withErrors(['email' => msg('akses_ditolak')]);
         }
 
         $formTime = $request->input('form_time', 0);
         if (time() - $formTime < 3) {
-            return back()->withErrors(['email' => 'Terlalu cepat. Silakan coba lagi.']);
+            return back()->withErrors(['email' => msg('terlalu_cepat')]);
         }
 
         $user = User::create([
@@ -46,6 +46,6 @@ class RegisterController extends Controller
         $user->sendEmailVerificationNotification();
 
         Auth::login($user);
-        return redirect()->route('verification.notice')->with('success', 'Akun berhasil dibuat! Silakan verifikasi email Anda.');
+        return redirect()->route('verification.notice')->with('success', msg('akun_berhasil_dibuat'));
     }
 }

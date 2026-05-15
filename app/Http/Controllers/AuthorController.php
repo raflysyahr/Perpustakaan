@@ -34,7 +34,7 @@ class AuthorController extends Controller
         }
 
         Author::create($data);
-        return redirect()->route('admin.authors.index')->with('success', 'Penulis berhasil ditambahkan!');
+        return redirect()->route('admin.authors.index')->with('success', msg('penulis_berhasil_ditambahkan'));
     }
 
     public function edit(Author $author)
@@ -64,18 +64,18 @@ class AuthorController extends Controller
         }
 
         $author->update($data);
-        return redirect()->route('admin.authors.index')->with('success', 'Penulis berhasil diperbarui!');
+        return redirect()->route('admin.authors.index')->with('success', msg('penulis_berhasil_diperbarui'));
     }
 
     public function destroy(Author $author)
     {
         if ($author->books()->exists()) {
-            return back()->with('error', 'Penulis masih memiliki buku, tidak bisa dihapus!');
+            return back()->with('error', msg('penulis_masih_punya_buku'));
         }
         if ($author->photo) {
             Storage::disk('public')->delete($author->photo);
         }
         $author->delete();
-        return redirect()->route('admin.authors.index')->with('success', 'Penulis berhasil dihapus!');
+        return redirect()->route('admin.authors.index')->with('success', msg('penulis_berhasil_dihapus'));
     }
 }
