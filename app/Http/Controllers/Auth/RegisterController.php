@@ -23,16 +23,16 @@ class RegisterController extends Controller
             'password' => 'required|min:8|confirmed',
             'human' => 'accepted',
         ], [
-            'human.accepted' => 'Silakan centang "Saya bukan robot"',
+            'human.accepted' => __('auth_not_robot'),
         ]);
 
         if ($request->filled('bot_check')) {
-            return back()->withErrors(['email' => msg('akses_ditolak')]);
+            return back()->withErrors(['email' => __('access_denied')]);
         }
 
         $formTime = $request->input('form_time', 0);
         if (time() - $formTime < 3) {
-            return back()->withErrors(['email' => msg('terlalu_cepat')]);
+            return back()->withErrors(['email' => __('too_fast')]);
         }
 
         $user = User::create([
@@ -46,6 +46,6 @@ class RegisterController extends Controller
         $user->sendEmailVerificationNotification();
 
         Auth::login($user);
-        return redirect()->route('verification.notice')->with('success', msg('akun_berhasil_dibuat'));
+        return redirect()->route('verification.notice')->with('success', __('account_created_successfully'));
     }
 }

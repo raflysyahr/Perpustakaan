@@ -1,6 +1,6 @@
 {{-- resources/views/auth/verify.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Verify Email')
+@section('title', __('auth_verify_title'))
 
 @section('content')
 <div class="max-w-md mx-auto px-4 py-16">
@@ -11,9 +11,9 @@
             </svg>
         </div>
 
-        <h1 class="font-display text-xl font-bold text-ink-900 mb-2">Verify Your Email</h1>
+        <h1 class="font-display text-xl font-bold text-ink-900 mb-2">{{ __('auth_verify_title') }}</h1>
         <p class="text-ink-500 text-sm mb-6">
-            We've sent a verification link to your email:<br>
+            {{ __('auth_verify_description') }}<br>
             <span class="font-semibold text-ink-700">{{ auth()->user()->email }}</span>
         </p>
 
@@ -26,12 +26,12 @@
         <form method="POST" action="{{ route('verification.resend') }}" class="mb-4">
             @csrf
             <button type="submit" class="text-primary-600 hover:text-primary-700 text-sm font-medium">
-                Resend Verification Link
+                {{ __('auth_resend_link') }}
             </button>
         </form>
 
         <div class="text-xs text-ink-400">
-            Already verified? <a href="{{ route('home') }}" class="text-primary-600 hover:underline">Back to Home</a>
+            {{ __('auth_already_verified') }} <a href="{{ route('home') }}" class="text-primary-600 hover:underline">{{ __('auth_back_to_home') }}</a>
         </div>
     </div>
 </div>

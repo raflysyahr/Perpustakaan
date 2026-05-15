@@ -24,13 +24,13 @@ class PhoneVerificationController extends Controller
 
         // Check if phone is from temporary service
         if (User::isTemporaryPhone($request->phone)) {
-            return back()->with('error', msg('nomor_hp_tidak_valid'));
+            return back()->with('error', __('invalid_phone_number'));
         }
 
         $user->update(['phone' => $request->phone]);
         $user->sendPhoneVerificationCode();
 
-        return back()->with('success', msg('kode_verifikasi_dikirim'));
+        return back()->with('success', __('verification_code_sent'));
     }
 
     public function verify(Request $request)
@@ -42,11 +42,11 @@ class PhoneVerificationController extends Controller
         $user = Auth::user();
 
         if (strtoupper($request->code) !== strtoupper($user->phone_verify_code)) {
-            return back()->with('error', msg('kode_verifikasi_salah'));
+            return back()->with('error', __('verification_code_incorrect'));
         }
 
         if (!$user->phone_verify_expires_at || !$user->phone_verify_expires_at->isFuture()) {
-            return back()->with('error', msg('kode_verifikasi_expired'));
+            return back()->with('error', __('verification_code_expired'));
         }
 
         $user->update([
@@ -55,7 +55,7 @@ class PhoneVerificationController extends Controller
             'phone_verify_expires_at' => null,
         ]);
 
-        return back()->with('success', msg('nomor_hp_berhasil_diverifikasi'));
+        return back()->with('success', __('phone_verified'));
     }
 
     public function resend()
@@ -63,11 +63,11 @@ class PhoneVerificationController extends Controller
         $user = Auth::user();
 
         if (!$user->phone) {
-            return back()->with('error', msg('masukkan_nomor_hp'));
+            return back()->with('error', __('enter_phone_first'));
         }
 
         $user->sendPhoneVerificationCode();
 
-        return back()->with('success', msg('kode_verifikasi_baru_dikirim'));
+        return back()->with('success', __('new_code_sent'));
     }
 }

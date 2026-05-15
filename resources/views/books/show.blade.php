@@ -6,7 +6,7 @@
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <a href="{{ route('books.index') }}" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-primary-600 mb-6 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-        Back to Collection
+        {{ __('books_back_to_collection') }}
     </a>
 
     <div class="bg-white rounded-3xl shadow-sm border border-ink-100 overflow-hidden">
@@ -18,7 +18,7 @@
                     onerror="this.src='https://via.placeholder.com/250x380/e07710/fff?text=📚'">
                 <div class="absolute top-4 left-4">
                     <span class="px-2.5 py-1 rounded-lg text-xs font-bold {{ $book->isAvailable() ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white' }}">
-                        {{ $book->isAvailable() ? '✓ Available' : '✗ Not Available' }}
+                        {{ $book->isAvailable() ? __('books_available') : __('books_not_available') }}
                     </span>
                 </div>
             </div>
@@ -48,16 +48,16 @@
                             @endfor
                         </div>
                         <span class="text-sm font-semibold text-ink-700">{{ $averageRating }}</span>
-                        <span class="text-xs text-ink-400">({{ $reviews->count() }} review)</span>
+                        <span class="text-xs text-ink-400">({{ $reviews->count() }} {{ __("books_review_count") }})</span>
                     </div>
                     @endif
 
                     <div class="flex justify-between w-full">
                     @if($book->isbn)
-                        <span class="text-xs text-ink-400">ISBN: {{ $book->isbn }}</span>
+                        <span class="text-xs text-ink-400">{{ __('books_isbn_label') }}: {{ $book->isbn }}</span>
                     @endif
                     @if($book->shelf_location)
-                        <span class="text-xs text-ink-400">Shelf: {{ $book->shelf_location}}</span>
+                        <span class="text-xs text-ink-400">{{ __('books_shelf_label') }}: {{ $book->shelf_location}}</span>
                     @endif
                     </div>
                 </div>
@@ -71,7 +71,7 @@
                             {{ strtoupper(substr($book->author->name, 0, 1)) }}
                         </div>
                     @endif
-                    oleh <a href="{{ route('books.index', ['author' => $book->author_id]) }}" class="text-primary-600 font-semibold hover:underline">{{ $book->author->name }}</a>
+                    {{ __('books_by_author') }} <a href="{{ route('books.index', ['author' => $book->author_id]) }}" class="text-primary-600 font-semibold hover:underline">{{ $book->author->name }}</a>
                 </p>
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
@@ -82,17 +82,17 @@
                     } elseif ($totalBorrowers > 99) {
                         $displayBorrowers = '99+';
                     } else {
-                        $displayBorrowers = $totalBorrowers . ' times';
+                        $displayBorrowers = $totalBorrowers . " " . __("books_times_borrowed");
                     }
                     $details = [
-                        ['label' => 'Publisher', 'value' => $book->publisher->name, 'html' => false],
-                        ['label' => 'Year Published', 'value' => $book->publish_year, 'html' => false],
-                        ['label' => 'Language', 'value' => $book->language, 'html' => false],
-                        ['label' => 'Pages', 'value' => $book->total_pages ? $book->total_pages . ' pgs.' : '—', 'html' => false],
-                        ['label' => 'Stock', 'value' => $book->available_stock . '/' . $book->stock . ' available', 'html' => false],
-                        ['label' => 'Fine/day', 'value' => 'Rp ' . number_format($book->late_fee_per_day, 0, ',', '.'), 'html' => false],
-                        ['label' => 'Replacement Price', 'value' => 'Rp ' . number_format($book->replacement_price, 0, ',', '.'), 'html' => false],
-                        ['label' => 'Total Borrowed', 'value' => '<span class="cursor-pointer hover:text-primary-600 transition-colors" title="Click for details" onclick="showBorrowersModal(' . $totalBorrowers . ')">' . $displayBorrowers . '</span>', 'html' => true],
+                        ['label' => __('books_detail_publisher'), 'value' => $book->publisher->name, 'html' => false],
+                        ['label' => __('books_detail_year'), 'value' => $book->publish_year, 'html' => false],
+                        ['label' => __('books_detail_language'), 'value' => $book->language, 'html' => false],
+                        ['label' => __('books_detail_pages'), 'value' => $book->total_pages ? $book->total_pages . ' ' . __('books_stock_format') : '—', 'html' => false],
+                        ['label' => __('books_detail_stock'), 'value' => __('books_available_stock', ['available' => $book->available_stock, 'total' => $book->stock]), 'html' => false],
+                        ['label' => __('books_detail_fine_per_day'), 'value' => 'Rp ' . number_format($book->late_fee_per_day, 0, ',', '.'), 'html' => false],
+                        ['label' => __('books_detail_replacement'), 'value' => 'Rp ' . number_format($book->replacement_price, 0, ',', '.'), 'html' => false],
+                        ['label' => __('books_detail_borrowed'), 'value' => '<span class="cursor-pointer hover:text-primary-600 transition-colors" title="Click for details" onclick="showBorrowersModal(' . $totalBorrowers . ')">' . $displayBorrowers . '</span>', 'html' => true],
                     ];
                     @endphp
                     @foreach($details as $detail)
@@ -108,14 +108,14 @@
                 </div>
 
                 <div class="w-full mb-5">
-                    <h3>Dimensions</h3>
+                    <h3>{{ __('books_dimensions') }}</h3>
 
                     <div class="grid grid-cols-2 grid-rowd-2 gap-3  mt-3">
                     @php
                         $dimensions = [
-                            [ "label" => "weight","value"=> $book->weight ,"html" => false,"base_unit"=>"g"],
-                            [ "label" => "width","value"=> $book->width ,"html"=> false,"base_unit"=>"cm"],
-                            [ "label"=> "length", "value"=> $book->length ,"html"=> false,"base_unit"=>"cm"]
+                            [ "label" => __("books_dimension_weight"),"value"=> $book->weight ,"html" => false,"base_unit"=>"g"],
+                            [ "label" => __("books_dimension_width"),"value"=> $book->width ,"html"=> false,"base_unit"=>"cm"],
+                            [ "label"=> __("books_dimension_length"), "value"=> $book->length ,"html"=> false,"base_unit"=>"cm"]
                         ];
                     @endphp
                     @foreach($dimensions as $dimension)
@@ -137,7 +137,7 @@
 
                 @if($book->synopsis)
                 <div class="mb-6">
-                    <h3 class="font-semibold text-ink-800 text-sm mb-2">Synopsis</h3>
+                    <h3 class="font-semibold text-ink-800 text-sm mb-2">{{ __('books_synopsis') }}</h3>
                     <p class="text-sm text-ink-600 leading-relaxed">{{ $book->synopsis }}</p>
                 </div>
                 @endif
@@ -146,9 +146,9 @@
                 <div class="mb-4">
                     <a href="{{ route('books.ebook', $book) }}" target="_blank" class="flex items-center justify-center gap-2 w-full py-3 bg-blue-600 text-white font-semibold rounded-xl hover:bg-blue-700 text-sm transition-colors">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                        📖 Read Ebook
+                        {{ __('books_read_ebook') }}
                     </a>
-                    <p class="text-xs text-center text-ink-400 mt-1">{{ $book->ebook_pages ?? '-' }} pages</p>
+                    <p class="text-xs text-center text-ink-400 mt-1">{{ $book->ebook_pages ?? '-' }} {{ __('books_ebook_pages') }}</p>
                 </div>
                 @endif
 
@@ -157,9 +157,9 @@
                     @if(auth()->user()->isAdmin())
                         {{-- Admin: Edit & Delete --}}
                         <div class="flex gap-3">
-                            <a href="{{ route('admin.books.edit', $book) }}" class="flex-1 text-center py-3 border-2 border-primary-300 text-primary-700 font-semibold rounded-xl hover:bg-primary-50/10 text-sm transition-colors">Edit Book</a>
+                            <a href="{{ route('admin.books.edit', $book) }}" class="flex-1 text-center py-3 border-2 border-primary-300 text-primary-700 font-semibold rounded-xl hover:bg-primary-50/10 text-sm transition-colors">{{ __('books_edit_book') }}</a>
                             <button type="button" onclick="openDeleteModal('{{ route('admin.books.destroy', $book->slug) }}', '{{ addslashes($book->title) }}')" class="px-4 py-3 border-2 border-red-300 text-red-600 font-semibold rounded-xl hover:bg-red-50 text-sm transition-colors">
-                                Delete
+                                {{ __('books_delete') }}
                             </button>
                         </div>
                     @else
@@ -193,10 +193,10 @@
                             {{-- Case 1: User sedang meminjam buku ini --}}
                             <div class="space-y-3">
                                 <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
-                                    <p class="text-sm text-blue-800 font-medium">📚 Currently Borrowed</p>
-                                    <p class="text-xs text-blue-600 mt-1">Due date: {{ $activeLoan->due_date->format('d M Y') }}</p>
+                                    <p class="text-sm text-blue-800 font-medium">{{ __('books_currently_borrowed') }}</p>
+                                    <p class="text-xs text-blue-600 mt-1">{{ __('books_due_date') }}: {{ $activeLoan->due_date->format('d M Y') }}</p>
                                     @if($activeLoan->is_extended)
-                                        <p class="text-xs text-green-600 mt-1">✓ Extended {{ $activeLoan->extended_at->format('d M') }}</p>
+                                        <p class="text-xs text-green-600 mt-1">✓ {{ __('books_extended_label') }} {{ $activeLoan->extended_at->format('d M') }}</p>
                                     @endif
                                 </div>
 
@@ -206,16 +206,16 @@
                                     <form method="POST" action="{{ route('user.loan.extend', $activeLoan) }}">
                                         @csrf @method('PUT')
                                         <button type="submit" class="w-full flex items-center justify-center gap-2 py-2.5 bg-blue-500 text-white font-medium rounded-xl hover:bg-blue-600 text-sm">
-                                            ⏰ Extend 3 Days
+                                            {{ __('books_extend_3_days') }}
                                         </button>
                                     </form>
                                 @elseif($hasWaitingQueue)
                                     <div class="p-2 bg-amber-50 border border-amber-200 rounded-xl text-center">
-                                        <span class="text-xs text-amber-700">Cannot extend - books in queue</span>
+                                        <span class="text-xs text-amber-700">{{ __('books_cannot_extend_queue') }}</span>
                                     </div>
                                 @elseif($activeLoan->is_extended)
                                     <div class="p-2 bg-ink-50 border border-ink-200 rounded-xl text-center">
-                                        <span class="text-xs text-ink-500">Extension limit reached (5 days)</span>
+                                        <span class="text-xs text-ink-500">{{ __('books_extension_limit') }}</span>
                                     </div>
                                 @endif
                             </div>
@@ -228,24 +228,24 @@
                                     <form method="POST" action="{{ route('user.request-loan', $book) }}">
                                         @csrf
                                         <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-amber-200 transition-all hover:-translate-y-0.5 text-sm relative">
-                                            📅 Booking Active! Borrow Now
+                                            {{ __('books_booking_active') }}
                                         </button>
                                     </form>
                                     @if($userBooking->expires_at)
-                                        <p class="text-[9px] text-white dark:!text-white text-amber-600 text-center bottom-[-2px] left-[50%] truncate ">Expires at: {{ $userBooking->expires_at->format('H:i') }}</p>
+                                        <p class="text-[9px] text-white dark:!text-white text-amber-600 text-center bottom-[-2px] left-[50%] truncate ">{{ __('books_expires_at') }}: {{ $userBooking->expires_at->format('H:i') }}</p>
                                     @endif
 
                                 @else
                                     {{-- Waiting booking --}}
                                     <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
-                                        <p class="text-sm text-amber-800 font-medium">📅 You're in the booking queue</p>
-                                        <p class="text-xs text-amber-600">You'll be notified when it's your turn</p>
+                                        <p class="text-sm text-amber-800 font-medium">{{ __('books_in_queue') }}</p>
+                                        <p class="text-xs text-amber-600">{{ __('books_wait_turn') }}</p>
                                     </div>
                                 @endif
                                 <form method="POST" action="{{ route('user.booking.cancel', $userBooking) }}">
                                     @csrf
                                     <button type="submit" class="w-full py-2.5 border border-red-300 text-red-600 font-medium rounded-xl hover:bg-red-50 text-sm">
-                                        Cancel Booking
+                                        {{ __('books_cancel_booking') }}
                                     </button>
                                 </form>
                             </div>
@@ -258,17 +258,17 @@
                 <svg class="w-5 h-5 text-green-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                <p class="text-sm font-semibold text-green-800">Loan Request Submitted</p>
+                <p class="text-sm font-semibold text-green-800">{{ __('books_loan_submitted') }}</p>
             </div>
             <div class="space-y-1 pl-7">
                 <div class="flex items-center gap-1.5">
-                    <span class="text-xs text-green-600">Status:</span>
+                    <span class="text-xs text-green-600">{{ __('books_status_label') }}:</span>
                     <span class="text-xs truncate font-medium bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
-                        ⏳ Waiting for Approval
+                        {{ __('books_waiting_approval') }}
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <span class="text-xs text-green-600">Requested at:</span>
+                    <span class="text-xs text-green-600">{{ __('books_requested_at') }}:</span>
                     <span class="text-xs font-medium text-green-700">
                         {{ $pendingRequest->created_at->format('d M Y, H:i') }}
                     </span>
@@ -281,7 +281,7 @@
             <input type="hidden" name="_method" value="DELETE">
             <button type="submit"
                 class="w-full py-2.5 border border-red-300 text-red-600 font-medium rounded-xl hover:bg-red-50 transition-all text-sm">
-                ❌ Cancel Request
+                {{ __('books_cancel_request') }}
             </button>
         </form>
     </div>
@@ -293,8 +293,8 @@
                                     <div class="flex items-center gap-2">
                                         <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.403-2.599-1M12 8V7"/></svg>
                                         <div>
-                                            <p class="text-sm font-medium text-amber-800">Deposit Required</p>
-                                            <p class="text-xs text-amber-600">Rp {{ number_format($book->deposit_amount, 0, ',', '.') }} - refundable upon return</p>
+                                            <p class="text-sm font-medium text-amber-800">{{ __('books_deposit_required') }}</p>
+                                            <p class="text-xs text-amber-600">Rp {{ number_format($book->deposit_amount, 0, ',', '.') }} - {{ __('books_deposit_refundable') }}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -305,7 +305,7 @@
                                     <input type="hidden" name="_method" value="DELETE">
                                 @endif
                                 <button type="submit" class="w-full py-3.5 font-semibold rounded-xl hover:shadow-lg transition-all hover:-translate-y-0.5 text-sm {{ $pendingRequest ? 'bg-red-500 text-white hover:bg-red-600' : 'bg-gradient-to-r from-primary-500 to-primary-700 text-white hover:shadow-primary-200' }}">
-                                    {{ $pendingRequest ? '❌ Cancel Request' : '📚 Submit Loan Request' }}
+                                    {{ $pendingRequest ? __('books_cancel_request') : __('books_submit_loan_request') }}
                                 </button>
                             </form>
 
@@ -314,12 +314,12 @@
                             <form method="POST" action="{{ route('user.book-loan', $book) }}">
                                 @csrf
                                 <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-amber-200 transition-all hover:-translate-y-0.5 text-sm relative">
-                                    📅 Book This Book
+                                    {{ __('books_book_this_book') }}
                                     <p class="text-[7px] text-white/80 dark:!text-white/80 text-ink-400 text-center mt-2 absolute bottom-[-2px] left-[50%] truncate translate-x-[-50%]">
                                         @if($hasWaitingQueue)
-                                            There's a queue, join to get priority
+                                            {{ __('books_queue_priority') }}
                                         @else
-                                            Book not available, join the queue for priority
+                                            {{ __('books_unavailable_queue') }}
                                         @endif
                                     </p>
                                 </button>
@@ -331,19 +331,19 @@
                             <form method="POST" action="{{ route('user.wishlist.add', $book) }}" class="mt-2">
                                 @csrf
                                 <button type="submit" class="w-full py-2 border border-pink-300 text-pink-600 font-medium rounded-xl hover:bg-pink-50 text-sm">
-                                    💝 Add to Wishlist
+                                    {{ __('books_add_to_wishlist') }}
                                 </button>
                             </form>
                         @else
                             <div class="mt-2 p-2 bg-pink-50 border border-pink-200 rounded-xl text-center">
-                                <span class="text-xs text-pink-600">💝 Already in Wishlist</span>
+                                <span class="text-xs text-pink-600">💝 {{ __("books_already_in_wishlist") }}</span>
                             </div>
                         @endif
                     @endif
                 @else
                     {{-- Guest --}}
                     <a href="{{ route('login') }}" class="block w-full text-center py-3.5 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg transition-all text-sm">
-                        Login to Borrow
+                        {{ __('books_login_to_borrow') }}
                     </a>
                 @endauth
             </div>
@@ -358,7 +358,7 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
             <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-6">
                 <h2 class="font-semibold text-ink-900 mb-4">
-                    {{ $userReview ? 'Edit Your Review' : 'Write a Review' }}
+                    {{ $userReview ? __('books_edit_review') : __('books_write_review') }}
                 </h2>
 
                 <form method="POST" action="{{ $userReview ? route('user.reviews.update', $userReview) : route('user.reviews.store', $book) }}">
@@ -367,7 +367,7 @@
 
                     {{-- Star Rating --}}
                     <div class="mb-4">
-                        <label class="text-xs text-ink-500 mb-2 block">Rating</label>
+                        <label class="text-xs text-ink-500 mb-2 block">{{ __('books_rating_label') }}</label>
                         <div class="flex gap-1" x-data="{ rating: {{ $userReview->rating ?? 0 }} }">
                             @for($i = 1; $i <= 5; $i++)
                                 <button type="button" @click="rating = {{ $i }}" class="text-2xl focus:outline-none">
@@ -380,15 +380,15 @@
 
                     {{-- Review Text --}}
                     <div class="mb-4">
-                        <label class="text-xs text-ink-500 mb-2 block">Review (optional, max 500 characters)</label>
+                        <label class="text-xs text-ink-500 mb-2 block">{{ __('books_review_optional') }}</label>
                         <textarea name="review" rows="3" maxlength="500"
                             class="w-full px-3 py-2 text-sm border border-ink-200 rounded-lg focus:border-primary-500 focus:ring-0 resize-none"
-                            placeholder="What do you think about this book?">{{ $userReview->review ?? '' }}</textarea>
+                            placeholder="{{ __('books_review_placeholder') }}">{{ $userReview->review ?? '' }}</textarea>
                         <p class="text-xs text-ink-400 mt-1">{{ $userReview && $userReview->review ? strlen($userReview->review) : 0 }}/500</p>
                     </div>
 
                     <button type="submit" class="px-4 py-2 bg-primary-500 text-white text-sm font-medium rounded-lg hover:bg-primary-600">
-                        {{ $userReview ? 'Update Review' : 'Submit Review' }}
+                        {{ $userReview ? __('books_update_review') : __('books_submit_review') }}
                     </button>
                 </form>
             </div>
@@ -401,7 +401,7 @@
 @if($relatedBooks->isNotEmpty())
 <div class="max-w-5xl mx-auto px-4 sm:px-3 lg:px-8 py-8">
     <div class="bg-white rounded-3xl  shadow-sm border border-ink-100 overflow-hidden mt-0 p-6 mx-auto">
-        <h2 class="font-display text-xl font-bold text-ink-900 mb-4">More Books by {{ $book->author->name }}</h2>
+        <h2 class="font-display text-xl font-bold text-ink-900 mb-4">{{ __('books_more_by_author', ['name' => $book->author->name]) }}</h2>
         <div class="overflow-x-scroll no-scrollbar w-full">
         <div class="flex  gap-4 w-fit ">
             @foreach($relatedBooks as $related)
@@ -424,7 +424,7 @@
 @if($reviews->isNotEmpty())
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-6">
-        <h2 class="font-display text-xl font-bold text-ink-900 mb-6">Reader Reviews</h2>
+        <h2 class="font-display text-xl font-bold text-ink-900 mb-6">{{ __('books_reader_reviews') }}</h2>
 
         <div class="space-y-6">
             @foreach($reviews as $review)
@@ -443,7 +443,7 @@
                     </div>
                     @if($review->is_flagged)
                         <div class="mb-2 px-2 py-1 bg-amber-100 border border-amber-300 rounded-lg text-xs font-medium text-amber-700">
-                            ⚠️ Contains inappropriate language
+                            {{ __('books_inappropriate_language') }}
                         </div>
                     @endif
                     @if($review->review)
@@ -461,14 +461,14 @@
 <dialog id="borrowersModal" class="rounded-2xl shadow-xl max-w-sm w-90 mx-auto p-0 backdrop:bg-ink-900/30">
     <div class="bg-white rounded-2xl overflow-hidden">
         <div class="bg-gradient-to-r from-primary-500 to-primary-700 px-6 py-4 text-white flex items-center justify-between gap-3">
-            <h3 class="font-display text-lg font-bold">Total Borrowers</h3>
+            <h3 class="font-display text-lg font-bold">{{ __('books_total_borrowers') }}</h3>
             <button type="button" onclick="document.getElementById('borrowersModal').close()" class="text-white/80 hover:text-white transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
         <div class="p-6 text-center">
             <p id="borrowersCount" class="font-display text-5xl font-bold text-primary-600">—</p>
-            <p class="text-ink-500 text-sm mt-2">times borrowed</p>
+            <p class="text-ink-500 text-sm mt-2">{{ __('books_times_borrowed') }}</p>
         </div>
     </div>
 </dialog>
@@ -481,17 +481,17 @@
             <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
             </div>
-            <h3 class="font-display text-xl font-bold text-ink-900 mb-2">Delete Book</h3>
-            <p class="text-ink-600 mb-6">Are you sure you want to delete the book <span id="modalBookTitle" class="font-semibold text-ink-800"></span>?</p>
+            <h3 class="font-display text-xl font-bold text-ink-900 mb-2">{{ __('books_delete_title') }}</h3>
+            <p class="text-ink-600 mb-6">{!! __("books_delete_confirm", ["title" => "<span id=\"modalBookTitle\" class=\"font-semibold text-ink-800\"></span>"]) !!}</p>
             <div class="flex gap-3">
                 <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 border border-ink-300 text-ink-700 font-semibold rounded-xl hover:bg-ink-100 transition-colors">
-                    Cancel
+                    {{ __('books_modal_cancel') }}
                 </button>
                 <form id="deleteBookForm" method="POST" class="flex-1">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition-colors">
-                        Yes, Delete
+                        {{ __('books_modal_yes_delete') }}
                     </button>
                 </form>
             </div>
@@ -516,4 +516,3 @@
     }
 </script>
 @endsection
-

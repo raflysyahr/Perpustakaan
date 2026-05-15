@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class SetupController extends Controller
 {
@@ -82,7 +83,7 @@ class SetupController extends Controller
 
         $currentStep = $this->getCurrentStep();
         if ($currentStep !== 1) {
-            return response()->json(['success' => false, 'message' => msg('silakan_mulai_step1')], 422);
+            return response()->json(['success' => false, 'message' => __('start_from_step_one')], 422);
         }
 
         $request->validate([
@@ -97,7 +98,7 @@ class SetupController extends Controller
         if (!preg_match('/^[a-zA-Z0-9_]+$/', $dbName)) {
             return response()->json([
                 'success' => false,
-                'message' => msg('nama_database_tidak_valid'),
+                'message' => __('invalid_database_name'),
             ], 422);
         }
 
@@ -112,7 +113,7 @@ class SetupController extends Controller
             // Create database — pakai variable yang sudah disanitasi
             $pdo->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}`");
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => msg('koneksi_gagal', ['error' => $e->getMessage()])], 422);
+            return response()->json(['success' => false, 'message' => __('connection_failed', ['error' => $e->getMessage()])], 422);
         }
 
         $configData = [
@@ -152,9 +153,10 @@ class SetupController extends Controller
                 $request->db_password,
                 [\PDO::ATTR_TIMEOUT => 5, \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]
             );
-            return response()->json(['success' => true, 'message' => msg('koneksi_berhasil')]);
+            return response()->json(['success' => true, 'message' => __('connection_success')]);
         } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => $e->getMessage()]);
+            Log::error('DB connection failed: ' . $e->getMessage());
+            return response()->json(['success' => false, 'message' => __('connection_failed', ['error' => $e->getMessage()])]);
         }
     }
 
@@ -228,7 +230,7 @@ class SetupController extends Controller
     {
         $currentStep = $this->getCurrentStep();
         if ($currentStep !== 3) {
-            return response()->json(['success' => false, 'message' => msg('silakan_mulai_step1')], 422);
+            return response()->json(['success' => false, 'message' => __('start_from_step_one')], 422);
         }
 
         $this->logSetup('START saveAppSettings');
@@ -296,7 +298,7 @@ class SetupController extends Controller
         $currentStep = $this->getCurrentStep();
         if ($currentStep !== 2) {
             $this->logSetup('ERROR: Step not valid. Current step: ' . $currentStep);
-            return response()->json(['success' => false, 'message' => msg('silakan_mulai_step1')], 422);
+            return response()->json(['success' => false, 'message' => __('start_from_step_one')], 422);
         }
 
         $this->logSetup('Validation starting...');
@@ -312,7 +314,7 @@ class SetupController extends Controller
         $configPath = storage_path('install-config.json');
         if (!file_exists($configPath)) {
             $this->logSetup('ERROR: Config file not found: ' . $configPath);
-            return response()->json(['success' => false, 'message' => msg('konfigurasi_tidak_ditemukan')], 422);
+            return response()->json(['success' => false, 'message' => __('config_not_found')], 422);
         }
         $config = json_decode(file_get_contents($configPath), true);
         $this->logSetup('Config loaded');
@@ -333,7 +335,7 @@ class SetupController extends Controller
             Artisan::call('migrate', ['--force' => true]);
         } catch (\Exception $e) {
             $this->logSetup('ERROR: Migrasi gagal: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => msg('migrasi_gagal', ['error' => $e->getMessage()])], 422);
+            return response()->json(['success' => false, 'message' => __('migration_failed', ['error' => $e->getMessage()])], 422);
         }
         $this->logSetup('Migrate completed');
 
@@ -343,7 +345,7 @@ class SetupController extends Controller
             Artisan::call('db:seed', ['--force' => true]);
         } catch (\Exception $e) {
             $this->logSetup('ERROR: Seeder gagal: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => msg('seeder_gagal', ['error' => $e->getMessage()])], 422);
+            return response()->json(['success' => false, 'message' => __('seeder_failed', ['error' => $e->getMessage()])], 422);
         }
         $this->logSetup('Seed completed');
 
@@ -356,11 +358,11 @@ class SetupController extends Controller
         if ($existingUser) {
             if ($existingUser->username === $request->username) {
                 $this->logSetup('ERROR: Username already exists: ' . $request->username);
-                return response()->json(['success' => false, 'message' => msg('username_sudah_digunakan')], 422);
+                return response()->json(['success' => false, 'message' => __('username_taken')], 422);
             }
             if ($existingUser->email === $request->email) {
                 $this->logSetup('ERROR: Email already exists: ' . $request->email);
-                return response()->json(['success' => false, 'message' => msg('email_sudah_digunakan')], 422);
+                return response()->json(['success' => false, 'message' => __('email_already_taken')], 422);
             }
         }
         $this->logSetup('Unique check passed');
@@ -383,7 +385,7 @@ class SetupController extends Controller
             ]);
         } catch (\Exception $e) {
             $this->logSetup('ERROR: Gagal membuat akun: ' . $e->getMessage());
-            return response()->json(['success' => false, 'message' => msg('gagal_membuat_akun', ['error' => $e->getMessage()])], 422);
+            return response()->json(['success' => false, 'message' => __('failed_create_account', ['error' => $e->getMessage()])], 422);
         }
         $this->logSetup('Create user completed');
 

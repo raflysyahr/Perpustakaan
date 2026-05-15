@@ -19,23 +19,23 @@ class LoginController extends Controller
             'password' => 'required',
             'human' => 'accepted',
         ], [
-            'human.accepted' => 'Silakan centang "Saya bukan robot"',
+            'human.accepted' => __('auth_not_robot'),
         ]);
 
         if ($request->filled('bot_check')) {
-            return back()->withErrors(['login' => msg('akses_ditolak')]);
+            return back()->withErrors(['login' => __('access_denied')]);
         }
 
         $formTime = $request->input('form_time', 0);
         if (time() - $formTime < 3) {
-            return back()->withErrors(['login' => msg('terlalu_cepat')]);
+            return back()->withErrors(['login' => __('too_fast')]);
         }
 
         $ip = $request->ip();
         $ipKey = 'login_ip:' . $ip;
         $attemptsIp = cache()->get($ipKey, 0);
         if ($attemptsIp >= 20) {
-            return back()->withErrors(['login' => msg('terlalu_banyak_percobaan')]);
+            return back()->withErrors(['login' => __('too_many_attempts')]);
         }
 
         $attempts = $request->session()->get('login_attempts', 0);
@@ -45,7 +45,7 @@ class LoginController extends Controller
             $seconds = now()->diffInSeconds($lockedAt);
             $minutes = ceil($seconds / 60);
             return back()->withErrors([
-                'login' => "Terlalu banyak percobaan login. Coba lagi dalam {$minutes} menit."
+                'login' => __('auth_too_many_attempts', ['minutes' => $minutes])
             ]);
         } elseif ($lockedAt) {
             $request->session()->forget('login_locked_at');
@@ -80,13 +80,13 @@ class LoginController extends Controller
             $lockedAt = now()->addMinutes(1);
             $request->session()->put('login_locked_at', $lockedAt);
             return back()->withErrors([
-                'login' => 'Terlalu banyak percobaan login. Coba lagi dalam 1 menit.'
+                'login' => __('auth_too_many_attempts', ['minutes' => 1])
             ]);
         }
 
         $remaining = 5 - $attempts;
         return back()
-            ->withErrors(['login' => msg('email_username_salah')])
+            ->withErrors(['login' => __('email_or_password_incorrect')])
             ->with('sisa_percobaan', $remaining);
     }
 

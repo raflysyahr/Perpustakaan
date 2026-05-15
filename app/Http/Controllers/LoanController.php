@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class LoanController extends Controller
 {
@@ -69,7 +70,7 @@ class LoanController extends Controller
             ->exists();
 
         if ($exists) {
-            return back()->with('error', msg('buku_sudah_di_wishlist'));
+            return back()->with('error', __('book_already_in_wishlist'));
         }
 
         Wishlist::create([
@@ -77,18 +78,18 @@ class LoanController extends Controller
             'book_id' => $book->id,
         ]);
 
-        return back()->with('success', msg('buku_ditambahkan_ke_wishlist'));
+        return back()->with('success', __('book_added_to_wishlist'));
     }
 
     public function removeFromWishlist(Wishlist $wishlist)
     {
         if ($wishlist->user_id !== Auth::id()) {
-            return back()->with('error', msg('unauthorized'));
+            return back()->with('error', __('unauthorized'));
         }
 
         $wishlist->delete();
 
-        return back()->with('success', msg('buku_dihapus_dari_wishlist'));
+        return back()->with('success', __('book_removed_from_wishlist'));
     }
 
     public function myLoans()
@@ -157,7 +158,7 @@ $totalFines = $returnedFines + $overdueFines;
     $user = Auth::user();
 
     if ($book->risk_level === 'high' && !$user->phone_verified) {
-        return redirect()->route('user.phone-verify')->with('error', msg('harus_verifikasi_telepon'));
+        return redirect()->route('user.phone-verify')->with('error', __('must_verify_phone_for_rare'));
     }
 
     try {
@@ -174,7 +175,7 @@ $totalFines = $returnedFines + $overdueFines;
                 ->first();
 
             if ($checkExpired) {
-                throw new \Exception(msg('booking_kedaluwarsa'));
+                throw new \Exception(__('booking_expired'));
             }
 
             // ─── STEP 3: Cek apakah user sendiri punya booking 'active' ───
@@ -200,7 +201,7 @@ $totalFines = $returnedFines + $overdueFines;
                     ->exists();
 
                 if ($otherActive) {
-                    throw new \Exception(msg('buku_diprioritaskan_booking'));
+                    throw new \Exception(__('this_book_is_prioritized_for_booking_users_please_make_a_booking_or_wait_until_the_booking_is_complete'));
                 }
 
                 // ─── STEP 5: Tidak ada 'active' sama sekali → cek queue 'waiting' ───
@@ -219,8 +220,8 @@ $totalFines = $returnedFines + $overdueFines;
 
                     Notification::create([
                         'user_id'    => $firstWaiting->user_id,
-                        'title'      => msg('booking_aktif_title'),
-                        'message'    => msg('booking_aktif_message', ['title' => $freshBook->title]),
+                        'title'      => __('booking_active_title'),
+                        'message'    => __('booking_active_message', ['title' => $freshBook->title]),
                         'type'       => 'warning',
                         'icon'       => 'clock',
                         'action_url' => route('user.bookings'),
@@ -233,7 +234,7 @@ $totalFines = $returnedFines + $overdueFines;
                             ->where('status', 'waiting')
                             ->delete();
 
-                        throw new \Exception(msg('antrian_dipromosikan_ke_pengguna_lain'));
+                        throw new \Exception(__('queue_promoted_to_another'));
                     }
 
                     // Milik user ini → complete booking, lanjut buat loan
@@ -242,7 +243,7 @@ $totalFines = $returnedFines + $overdueFines;
 
                 // ─── STEP 6: Cek stok ───
                 if (!$freshBook->isAvailable()) {
-                    throw new \Exception(msg('stok_buku_habis_silakan_booking'));
+                    throw new \Exception(__('stock_empty_please_booking'));
                 }
             }
 
@@ -253,7 +254,7 @@ $totalFines = $returnedFines + $overdueFines;
                 ->exists();
 
             if ($existing) {
-                throw new \Exception(msg('sudah_mengajukan_peminjaman'));
+                throw new \Exception(__('already_submitted_loan_request'));
             }
 
             // ─── STEP 8: Buat LoanRequest ───
@@ -270,10 +271,11 @@ $totalFines = $returnedFines + $overdueFines;
                 ->delete();
         });
 
-        return back()->with('success', msg('peminjaman_berhasil_diajukan'));
+        return back()->with('success', __('loan_request_submitted'));
 
     } catch (\Exception $e) {
-        return back()->with('error', $e->getMessage());
+        Log::error('Loan request failed: ' . $e->getMessage());
+        return back()->with('error', __('operation_failed'));
     }
 }
 
@@ -308,7 +310,7 @@ public function bookLoan(Request $request, Book $book)
     if ($book->risk_level === 'high' && !$user->phone_verified) {
         \Log::warning('[BOOKING DEBUG] Redirect to phone-verify - high risk book');
         return redirect()->route('user.phone-verify')
-            ->with('error', msg('harus_verifikasi_telepon_buku_langka'));
+            ->with('error', __('must_verify_phone_for_rare_books'));
     }
 
     // Cek existing booking SEBELUM masuk transaction (tidak perlu lock di sini)
@@ -324,14 +326,14 @@ public function bookLoan(Request $request, Book $book)
     $activeOrWaiting = $existingBookings->whereIn('status', ['waiting', 'active'])->first();
     if ($activeOrWaiting) {
         if ($activeOrWaiting->status === 'active') {
-            return back()->with('error', msg('sudah_punya_booking_aktif'));
+            return back()->with('error', __('already_have_active_booking'));
         }
-        return back()->with('error', msg('sudah_memesan_buku_ini'));
+        return back()->with('error', __('already_booked_this_book_v2'));
     }
 
     $nonCompletedCancelled = $existingBookings->whereNotIn('status', ['completed', 'cancelled']);
     if ($nonCompletedCancelled->count() > 0) {
-        return back()->with('error', msg('booking_belum_selesai'));
+        return back()->with('error', __('unfinished_booking_contact_admin'));
     }
 
     // Hapus booking lama di luar transaction — tidak perlu lock
@@ -382,8 +384,8 @@ public function bookLoan(Request $request, Book $book)
 
                         Notification::create([
                             'user_id'    => $firstWaiting->user_id,
-                            'title'      => msg('booking_aktif_title'),
-                            'message'    => msg('booking_aktif_message', ['title' => $freshBook->title]),
+                            'title'      => __('booking_active_title'),
+                            'message'    => __('booking_active_message', ['title' => $freshBook->title]),
                             'type'       => 'warning',
                             'icon'       => 'clock',
                             'action_url' => route('user.bookings'),
@@ -391,7 +393,7 @@ public function bookLoan(Request $request, Book $book)
                     }
                     // User tetap boleh masuk antrian
                 } else {
-                    throw new \Exception(msg('buku_tersedia_silakan_ajukan'));
+                    throw new \Exception(__('book_available_submit_request'));
                 }
             }
 
@@ -402,7 +404,7 @@ public function bookLoan(Request $request, Book $book)
                 ->exists();
 
             if ($duplicateCheck) {
-                throw new \Exception(msg('sudah_memesan_buku'));
+                throw new \Exception(__('already_booked_this_book'));
             }
 
             \Log::info('[BOOKING DEBUG] Creating booking...');
@@ -419,8 +421,8 @@ public function bookLoan(Request $request, Book $book)
 
             Notification::create([
                 'user_id'    => $user->id,
-                'title'      => msg('berhasil_masuk_antrian_title'),
-                'message'    => msg('berhasil_masuk_antrian_message', ['title' => $freshBook->title]),
+                'title'      => __('entered_queue_title'),
+                'message'    => __('entered_queue_message', ['title' => $freshBook->title]),
                 'type'       => 'success',
                 'icon'       => 'clock',
                 'action_url' => route('user.bookings'),
@@ -428,17 +430,18 @@ public function bookLoan(Request $request, Book $book)
         });
 
     } catch (\Exception $e) {
-        return back()->with('error', $e->getMessage());
+        Log::error('Booking/queue failed: ' . $e->getMessage());
+        return back()->with('error', __('operation_failed'));
     }
 
-    return back()->with('success', msg('masuk_antrian_booking'));
+    return back()->with('success', __('entered_booking_queue'));
 }
 
 public function cancelBooking(Booking $booking)
 {
     // Hanya booking berstatus 'active' yang bisa di-cancel admin
     if ($booking->status !== 'active') {
-        return back()->with('error', msg('hanya_booking_aktif_dibatalkan'));
+        return back()->with('error', __('only_active_can_be_cancelled'));
     }
 
     DB::transaction(function () use ($booking) {
@@ -462,8 +465,8 @@ public function cancelBooking(Booking $booking)
 
             Notification::create([
                 'user_id'    => $nextWaiting->user_id,
-                'title'      => msg('booking_aktif_title'),
-                'message'    => msg('booking_tersedia_message'),
+                'title'      => __('booking_active_title'),
+                'message'    => __('booking_available_message'),
                 'type'       => 'warning',
                 'icon'       => 'clock',
                 'action_url' => route('user.bookings'),
@@ -472,8 +475,8 @@ public function cancelBooking(Booking $booking)
         // Jika tidak ada 'waiting' → buku otomatis bebas dipinjam langsung (tidak perlu action)
     });
 
-    return back()->with('success', msg('booking_berhasil_dibatalkan') .
-        (isset($nextWaiting) ? ' ' . msg('antrian_dipromosikan') : ' ' . msg('tidak_ada_antrian')));
+    return back()->with('success', __('booking_cancelled') .
+        (isset($nextWaiting) ? ' ' . __('queue_promoted') : ' ' . __('no_queue_remaining')));
 }
 
 
@@ -501,12 +504,12 @@ public function cancelBooking(Booking $booking)
             ->first();
 
         if (!$loanRequest) {
-            return back()->with('error', msg('pengajuan_tidak_ditemukan'));
+            return back()->with('error', __('request_not_found'));
         }
 
         $loanRequest->update(['status' => 'cancelled']);
 
-        return back()->with('success', msg('pengajuan_peminjaman_dibatalkan'));
+        return back()->with('success', __('loan_request_cancelled'));
     }
 
     // Admin methods
@@ -546,7 +549,7 @@ public function cancelBooking(Booking $booking)
     public function adminCancelBooking(Booking $booking)
     {
         if (!in_array($booking->status, ['waiting', 'active'])) {
-            return back()->with('error', msg('booking_tidak_dapat_dibatalkan'));
+            return back()->with('error', __('booking_cannot_be_cancelled'));
         }
 
         // Simpan status SEBELUM update — bug fix: $wasActive
@@ -566,7 +569,7 @@ public function cancelBooking(Booking $booking)
             }
         }
 
-        return back()->with('success', msg('booking_dibatalkan'));
+        return back()->with('success', __('booking_cancelled_notif'));
     }
 
     public function fines(Request $request)
@@ -642,7 +645,7 @@ public function cancelBooking(Booking $booking)
             $user = $loanRequest->user;
 
             if (!$book->isAvailable()) {
-                throw new \Exception(msg('stok_buku_habis'));
+                throw new \Exception(__('book_stock_empty'));
             }
 
             $activeLoans = BookLoan::where('user_id', $user->id)
@@ -655,16 +658,16 @@ public function cancelBooking(Booking $booking)
             $otherLoans      = $activeLoans->filter(fn($loan) => $loan->book->risk_level === 'low')->count();
 
             if ($book->risk_level === 'high' && $highRiskLoans >= 1) {
-                throw new \Exception(msg('batas_buku_risiko_tinggi'));
+                throw new \Exception(__('high_risk_book_limit_reached'));
             }
 
             if ($book->risk_level === 'medium' && $mediumRiskLoans >= 2) {
-                throw new \Exception(msg('batas_buku_risiko_sedang'));
+                throw new \Exception(__('medium_risk_book_limit_reached'));
             }
 
             $totalActive = $highRiskLoans + $mediumRiskLoans + $otherLoans;
             if ($book->risk_level === 'low' && $totalActive >= 10) {
-                throw new \Exception(msg('batas_total_peminjaman'));
+                throw new \Exception(__('total_loan_limit_reached'));
             }
 
             $loanData = [
@@ -694,8 +697,8 @@ public function cancelBooking(Booking $booking)
 
                 Notification::create([
                     'user_id' => $loanRequest->user_id,
-                    'title'   => msg('deposit_diperlukan_title'),
-                    'message' => msg('deposit_diperlukan_message', ['title' => $book->title, 'amount' => number_format($book->deposit_amount, 0, ',', '.'), 'code' => $loanData['deposit_code']]),
+                    'title'   => __('deposit_required_title'),
+                    'message' => __('deposit_required_message', ['title' => $book->title, 'amount' => number_format($book->deposit_amount, 0, ',', '.'), 'code' => $loanData['deposit_code']]),
                     'type'    => 'warning',
                     'icon'    => 'currency-dollar',
                     'action_url' => route('user.loans'),
@@ -713,8 +716,8 @@ public function cancelBooking(Booking $booking)
 
             Notification::create([
                 'user_id' => $loanRequest->user_id,
-                'title'   => msg('peminjaman_disetujui_title'),
-                'message' => msg('peminjaman_disetujui_message', ['title' => $book->title, 'date' => $loan->due_date->format('d M Y')]),
+                'title'   => __('loan_approved_title'),
+                'message' => __('loan_approved_message', ['title' => $book->title, 'date' => $loan->due_date->format('d M Y')]),
                 'type'    => 'success',
                 'icon'    => 'check-circle',
                 'action_url' => route('user.loans'),
@@ -722,7 +725,8 @@ public function cancelBooking(Booking $booking)
         });
 
     } catch (\Exception $e) {
-        return back()->with('error', $e->getMessage());
+        Log::error('Loan approval failed: ' . $e->getMessage());
+        return back()->with('error', __('operation_failed'));
     }
 
     // Flash message di luar transaction
@@ -730,16 +734,16 @@ public function cancelBooking(Booking $booking)
         $depositCode = BookLoan::where('user_id', $loanRequest->user_id)
             ->where('book_id', $loanRequest->book_id)
             ->latest()->value('deposit_code');
-        return back()->with('warning', msg('peminjaman_disetujui_deposit', ['code' => $depositCode]));
+        return back()->with('warning', __('loan_approved_pay_deposit', ['code' => $depositCode]));
     }
 
-    return back()->with('success', msg('peminjaman_berhasil_disetujui'));
+    return back()->with('success', __('loan_approved'));
 }
 
     public function returnLoan(Request $request, BookLoan $loan)
     {
         if ($loan->status === 'returned') {
-            return back()->with('error', msg('buku_sudah_dikembalikan'));
+            return back()->with('error', __('book_already_returned'));
         }
 
         $returnDate = today();
@@ -794,34 +798,34 @@ public function cancelBooking(Booking $booking)
         if ($depositForfeited) {
             Notification::create([
                 'user_id' => $loan->user_id,
-                'title' => msg('deposit_tidak_dikembalikan_title'),
-                'message' => msg('deposit_tidak_dikembalikan_message', ['title' => $loan->book->title, 'amount' => number_format($loan->deposit_amount, 0, ',', '.')]),
+                'title' => __('deposit_not_refunded_title'),
+                'message' => __('deposit_not_refunded_message', ['title' => $loan->book->title, 'amount' => number_format($loan->deposit_amount, 0, ',', '.')]),
                 'type' => 'error',
                 'icon' => 'exclamation-triangle',
             ]);
         } elseif ($depositRefunded) {
             Notification::create([
                 'user_id' => $loan->user_id,
-                'title' => msg('deposit_dikembalikan_title'),
-                'message' => msg('deposit_dikembalikan_message', ['title' => $loan->book->title, 'amount' => number_format($loan->deposit_amount, 0, ',', '.')]),
+                'title' => __('deposit_refunded_title'),
+                'message' => __('deposit_refunded_message', ['title' => $loan->book->title, 'amount' => number_format($loan->deposit_amount, 0, ',', '.')]),
                 'type' => 'success',
                 'icon' => 'check-circle',
             ]);
         } elseif ($fineAmount > 0) {
             Notification::create([
                 'user_id' => $loan->user_id,
-                'title' => msg('denda_keterlambatan_title'),
-                'message' => msg('denda_keterlambatan_message', ['title' => $loan->book->title, 'amount' => number_format($fineAmount, 0, ',', '.')]),
+                'title' => __('late_fine_title'),
+                'message' => __('late_fine_message', ['title' => $loan->book->title, 'amount' => number_format($fineAmount, 0, ',', '.')]),
                 'type' => 'warning',
                 'icon' => 'exclamation-circle',
             ]);
         }
 
-        $msg = msg('buku_berhasil_dikembalikan');
+        $msg = __('book_returned');
         if ($depositRefunded) {
-            $msg .= ' ' . msg('deposit_telah_dikembalikan');
+            $msg .= ' ' . __('deposit_refunded');
         } elseif ($depositForfeited) {
-            $msg .= ' ' . msg('deposit_tidak_dikembalikan_rusak');
+            $msg .= ' ' . __('deposit_not_refunded');
         }
 
         return back()->with('success', $msg);
@@ -841,37 +845,37 @@ public function cancelBooking(Booking $booking)
     public function rejectLoan(LoanRequest $loanRequest)
     {
         if ($loanRequest->status !== 'pending') {
-            return back()->with('error', msg('permintaan_sudah_diproses'));
+            return back()->with('error', __('request_already_processed'));
         }
         $book = $loanRequest->book;
         $loanRequest->update(['status' => 'rejected']);
         Notification::create([
             'user_id' => $loanRequest->user_id,
-            'title' => msg('peminjaman_ditolak_title'),
-            'message' => msg('peminjaman_ditolak_message', ['title' => $book->title]),
+            'title' => __('loan_rejected_title'),
+            'message' => __('loan_rejected_message', ['title' => $book->title]),
             'type' => 'error',
             'icon' => 'x-circle',
         ]);
-        return back()->with('success', msg('permintaan_peminjaman_ditolak'));
+        return back()->with('success', __('loan_request_rejected'));
     }
 
     public function payFine(BookLoan $loan)
     {
         if ($loan->fine_amount > 0 && !$loan->fine_paid) {
             $loan->update(['fine_paid' => true]);
-            return back()->with('success', msg('denda_berhasil_ditandai_lunas'));
+            return back()->with('success', __('fine_marked_paid'));
         }
-        return back()->with('error', msg('tidak_ada_denda'));
+        return back()->with('error', __('no_fines'));
     }
 
     public function updateBookmark(Request $request, BookLoan $loan)
     {
         if ($loan->user_id !== Auth::id()) {
-            return response()->json(['success' => false, 'message' => msg('unauthorized')], 403);
+            return response()->json(['success' => false, 'message' => __('unauthorized')], 403);
         }
 
         if ($loan->status === 'returned') {
-            return response()->json(['success' => false, 'message' => msg('peminjaman_sudah_dikembalikan')], 400);
+            return response()->json(['success' => false, 'message' => __('loan_already_returned')], 400);
         }
 
         // Ambil nilai total pages dari loan, fallback ke book
@@ -881,7 +885,7 @@ public function cancelBooking(Booking $booking)
         if (is_null($maxPage) || $maxPage < 1) {
             return response()->json([
                 'success' => false,
-                'message' => msg('total_halaman_tidak_ditemukan')
+                'message' => __('total_pages_not_found')
             ], 422);
         }
 
@@ -897,7 +901,7 @@ public function cancelBooking(Booking $booking)
 
         return response()->json([
             'success' => true,
-            'message' => msg('bookmark_diperbarui'),
+            'message' => __('bookmark_updated'),
             'current_page' => $loan->current_page,
             'progress_percent' => $loan->progress_percent,
         ]);
@@ -906,38 +910,38 @@ public function cancelBooking(Booking $booking)
     public function extendLoan(BookLoan $loan)
     {
         if ($loan->user_id !== Auth::id()) {
-            return back()->with('error', msg('unauthorized'));
+            return back()->with('error', __('unauthorized'));
         }
 
         if ($loan->status === 'returned') {
-            return back()->with('error', msg('peminjaman_sudah_dikembalikan'));
+            return back()->with('error', __('loan_already_returned'));
         }
 
         if (!$loan->canExtend()) {
-            return back()->with('error', msg('tidak_dapat_perpanjang'));
+            return back()->with('error', __('cannot_extend'));
         }
 
         $loan->extend();
 
-        return back()->with('success', msg('peminjaman_diperpanjang'));
+        return back()->with('success', __('loan_extended'));
     }
 
     public function payDeposit(Request $request, BookLoan $loan)
     {
         if ($loan->user_id !== Auth::id()) {
-            return back()->with('error', msg('unauthorized'));
+            return back()->with('error', __('unauthorized'));
         }
 
         if (!$loan->hasDeposit()) {
-            return back()->with('error', msg('tidak_perlu_deposit'));
+            return back()->with('error', __('no_deposit_required'));
         }
 
         if ($loan->isDepositPaid()) {
-            return back()->with('error', msg('deposit_sudah_dibayarkan'));
+            return back()->with('error', __('deposit_already_paid'));
         }
 
         if ($loan->status === 'returned') {
-            return back()->with('error', msg('peminjaman_sudah_dikembalikan'));
+            return back()->with('error', __('loan_already_returned'));
         }
 
         $request->validate([
@@ -945,7 +949,7 @@ public function cancelBooking(Booking $booking)
         ]);
 
         if (strtoupper($request->deposit_code) !== $loan->deposit_code) {
-            return back()->with('error', msg('kode_deposit_salah'));
+            return back()->with('error', __('deposit_code_incorrect'));
         }
 
         $loan->payDeposit();
@@ -954,13 +958,13 @@ public function cancelBooking(Booking $booking)
 
         Notification::create([
             'user_id' => $loan->user_id,
-            'title' => msg('deposit_dikonfirmasi_title'),
-            'message' => msg('deposit_dikonfirmasi_message', ['amount' => number_format($loan->deposit_amount, 0, ',', '.'), 'title' => $loan->book->title]),
+            'title' => __('deposit_confirmed_title'),
+            'message' => __('deposit_confirmed_message', ['amount' => number_format($loan->deposit_amount, 0, ',', '.'), 'title' => $loan->book->title]),
             'type' => 'success',
             'icon' => 'check-circle',
         ]);
 
-        return back()->with('success', msg('deposit_berhasil_dikonfirmasi'));
+        return back()->with('success', __('deposit_confirmed'));
     }
 
     /**

@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
 
         $middleware->prepend(\App\Http\Middleware\CheckInstalled::class);
+        $middleware->appendToGroup('web', \App\Http\Middleware\Localization::class);
 
         // Exclude /setup dari web middleware group
 //        $middleware->excludeFromUrlPaths([
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'user.role' => \App\Http\Middleware\UserRoleMiddleware::class,
+            'localize' => \App\Http\Middleware\Localization::class,
         ]);
     })->withSchedule(function (Schedule $schedule) {
         $schedule->command('bookings:expire')->everyMinute();

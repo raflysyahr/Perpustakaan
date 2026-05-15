@@ -22,14 +22,14 @@ class VerificationController extends Controller
     public function verify(EmailVerificationRequest $request): RedirectResponse
     {
         if ($request->user()->hasVerifiedEmail()) {
-            return redirect()->route('home')->with('success', msg('email_sudah_terverifikasi'));
+            return redirect()->route('home')->with('success', __('email_is_already_verified'));
         }
 
         if ($request->user()->markEmailAsVerified()) {
             event(new Verified($request->user()));
         }
 
-        return redirect()->route('home')->with('success', msg('email_berhasil_diverifikasi'));
+        return redirect()->route('home')->with('success', __('email_verified_successfully'));
     }
 
     public function resend()
@@ -40,6 +40,6 @@ class VerificationController extends Controller
 
         Auth::user()->sendEmailVerificationNotification();
 
-        return back()->with('success', msg('link_verifikasi_dikirim_ulang'));
+        return back()->with('success', __('verification_link_resent'));
     }
 }

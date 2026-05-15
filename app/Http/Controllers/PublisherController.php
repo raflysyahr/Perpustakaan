@@ -25,7 +25,7 @@ class PublisherController extends Controller
             'website' => 'nullable|url|max:255',
         ]);
         Publisher::create($request->only(['name', 'city', 'website']));
-        return redirect()->route('admin.publishers.index')->with('success', msg('penerbit_berhasil_ditambahkan'));
+        return redirect()->route('admin.publishers.index')->with('success', __('publisher_added'));
     }
 
     public function edit(Publisher $publisher)
@@ -41,15 +41,15 @@ class PublisherController extends Controller
             'website' => 'nullable|url|max:255',
         ]);
         $publisher->update($request->only(['name', 'city', 'website']));
-        return redirect()->route('admin.publishers.index')->with('success', msg('penerbit_berhasil_diperbarui'));
+        return redirect()->route('admin.publishers.index')->with('success', __('publisher_updated'));
     }
 
     public function destroy(Publisher $publisher)
     {
         if ($publisher->books()->exists()) {
-            return back()->with('error', msg('penerbit_masih_punya_buku'));
+            return back()->with('error', __('publisher_still_has_books'));
         }
         $publisher->delete();
-        return redirect()->route('admin.publishers.index')->with('success', msg('penerbit_berhasil_dihapus'));
+        return redirect()->route('admin.publishers.index')->with('success', __('publisher_deleted'));
     }
 }
