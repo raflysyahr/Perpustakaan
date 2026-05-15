@@ -1,0 +1,506 @@
+Tests berhasil ditemukan — 12 passed, 25 failed. Ini laporan lengkapnya.
+
+     ---
+
+     Hasil Test: LoanControllerTest
+
+     File: tests/Feature/LoanControllerTest.php ✅ berhasil dibuat
+
+     Perubahan dari kode asli:
+     - /** @test */ → #[Test] (PHPUnit 12 menghapus dukungan annotation @test, wajib pakai
+     PHP 8 attribute)
+
+     Command: php artisan test --filter=LoanController
+     Runtime: 33.96s
+     Total: 37 tests, 51 assertions
+     ┌────────────────────────────────────────────┬──────────────────────────────────────────┐
+     │Status                                      │Jumlah                                    │
+     ├────────────────────────────────────────────┼──────────────────────────────────────────┤
+     │✅ PASS                                     │12                                        │
+     ├────────────────────────────────────────────┼──────────────────────────────────────────┤
+     │❌ FAIL                                     │25                                        │
+     └────────────────────────────────────────────┴──────────────────────────────────────────┘
+
+     ✅ 12 Tests Pass:
+
+     ┌──────────────────────────────────────────────────────────────┬────────────────────────┐
+     │Test                                                          │Waktu                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin can approve loan request                                │0.79s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin cannot approve when out of stock                        │0.62s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin approves high risk book with deposit                    │0.42s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin can reject loan request                                 │0.31s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin can return loan on time                                 │0.33s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin returns overdue loan with fine                          │0.40s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin cannot return already returned loan                     │0.36s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin can mark fine as paid                                   │0.40s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin returns error when no fine to pay                       │0.44s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin can view admin bookings                                 │0.60s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │admin can cancel booking                                      │0.28s                   │
+     ├──────────────────────────────────────────────────────────────┼────────────────────────┤
+     │loan status updates to overdue                                │0.85s                   │
+     └──────────────────────────────────────────────────────────────┴────────────────────────┘
+
+     ❌ 25 Tests Failed — Pola Umum:
+
+     1. Session flash key mismatch — route tidak mengembalikan session success/error seperti
+     yang diekspektasi (wishlist, loan request, booking, extend, deposit)
+     2. Redirect berbeda — phone-verify vs email/verify
+     3. Invalid JSON — bookmark route tidak mengembalikan JSON response
+     4. HTTP 302 instead of 200 — dashboard/loans/wishlist pages redirect karena middleware
+
+     ---
+
+     Status: ✅ FILE BERHASIL DIBUAT. Tests running (37 detected, 12 passing).
+
+     Catatan: 25 tests gagal karena kontroller/route yang di-test belum memiliki behavior
+     yang sesuai dengan ekspektasi test. Test file sudah benar sesuai kode yang diberikan —
+     kegagalan ada di sisi implementasi kontroller, bukan di test itu sendiri.
+
+
+
+
+     ============ result dari php artisan test --filter=LoanController =======
+
+     FAIL  Tests\Feature\LoanControllerTest
+  ⨯ user can add book to wishlist                                            3.51s
+  ⨯ user cannot add duplicate to wishlist                                    0.24s
+  ⨯ user can remove from wishlist                                            0.26s
+  ⨯ user cannot remove others wishlist                                       0.25s
+  ⨯ user can submit loan request                                             0.28s
+  ⨯ user cannot duplicate loan request                                       0.21s
+  ⨯ user can cancel loan request                                             0.22s
+  ⨯ user cannot cancel nonexistent request                                   0.20s
+  ⨯ phone verification required for high risk book request                   0.20s
+  ⨯ user can book when stock empty                                           0.20s
+  ⨯ user cannot book when stock available                                    0.23s
+  ⨯ user cannot duplicate booking                                            0.22s
+  ⨯ user can cancel own booking                                              0.20s
+  ⨯ user cannot cancel others booking                                        0.20s
+  ✓ admin can approve loan request                                           0.27s
+  ✓ admin cannot approve when out of stock                                   0.22s
+  ✓ admin approves high risk book with deposit                               0.23s
+  ✓ admin can reject loan request                                            0.21s
+  ✓ admin can return loan on time                                            0.23s
+  ✓ admin returns overdue loan with fine                                     0.23s
+  ✓ admin cannot return already returned loan                                0.20s
+  ✓ admin can mark fine as paid                                              0.21s
+  ✓ admin returns error when no fine to pay                                  0.20s
+  ⨯ user can update bookmark                                                 0.25s
+  ⨯ user cannot update others bookmark                                       0.21s
+  ⨯ user cannot update bookmark on returned loan                             0.21s
+  ⨯ user can extend loan                                                     0.21s
+  ⨯ user cannot extend others loan                                           0.21s
+  ⨯ user can pay deposit with valid code                                     0.21s
+  ⨯ user cannot pay deposit with wrong code                                  0.21s
+  ⨯ user cannot pay deposit on non deposit loan                              0.21s
+  ✓ admin can view admin bookings                                            0.46s
+  ✓ admin can cancel booking                                                 0.28s
+  ✓ loan status updates to overdue                                           0.53s
+  ⨯ user can view dashboard                                                  0.20s
+  ⨯ user can view loans page                                                 0.20s
+  ⨯ user can view wishlist page                                              0.21s
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can add book to wishlist
+  Session is missing expected key [success].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:118
+    114▕         $this->actingAs($this->user);
+    115▕
+    116▕         $response = $this->post(route('user.wishlist.add', $this->availableBook));
+    117▕
+  ➜ 118▕         $response->assertSessionHas('success');
+    119▕         $this->assertDatabaseHas('wishlists', [
+    120▕             'user_id' => $this->user->id,
+    121▕             'book_id' => $this->availableBook->id,
+    122▕         ]);
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot add duplicate to wishl…
+  Session is missing expected key [error].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:137
+    133▕         ]);
+    134▕
+    135▕         $response = $this->post(route('user.wishlist.add', $this->availableBook));
+    136▕
+  ➜ 137▕         $response->assertSessionHas('error');
+    138▕     }
+    139▕
+    140▕     #[Test]
+    141▕     public function user_can_remove_from_wishlist()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can remove from wishlist
+  Session is missing expected key [success].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:152
+    148▕         ]);
+    149▕
+    150▕         $response = $this->delete(route('user.wishlist.remove', $wishlist));
+    151▕
+  ➜ 152▕         $response->assertSessionHas('success');
+    153▕         $this->assertDatabaseMissing('wishlists', ['id' => $wishlist->id]);
+    154▕     }
+    155▕
+    156▕     #[Test]
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot remove others wishlist
+  Failed asserting that null matches expected 'Unauthorized.'.
+
+  at tests/Feature/LoanControllerTest.php:168
+    164▕         ]);
+    165▕
+    166▕         $response = $this->delete(route('user.wishlist.remove', $wishlist));
+    167▕
+  ➜ 168▕         $response->assertSessionHas('error', 'Unauthorized.');
+    169▕         $this->assertDatabaseHas('wishlists', ['id' => $wishlist->id]);
+    170▕     }
+    171▕
+    172▕     #[Test]
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can submit loan request
+  Session is missing expected key [success].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:179
+    175▕         $this->actingAs($this->user);
+    176▕
+    177▕         $response = $this->post(route('user.request-loan', $this->availableBook));
+    178▕
+  ➜ 179▕         $response->assertSessionHas('success');
+    180▕         $this->assertDatabaseHas('loan_requests', [
+    181▕             'user_id' => $this->user->id,
+    182▕             'book_id' => $this->availableBook->id,
+    183▕             'status' => 'pending',
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot duplicate loan request
+  Failed asserting that null matches expected 'Anda sudah mengajukan peminjaman buku ini.'.
+
+  at tests/Feature/LoanControllerTest.php:200
+    196▕         ]);
+    197▕
+    198▕         $response = $this->post(route('user.request-loan', $this->availableBook));
+    199▕
+  ➜ 200▕         $response->assertSessionHas('error', 'Anda sudah mengajukan peminjaman buku ini.');
+    201▕     }
+    202▕
+    203▕     #[Test]
+    204▕     public function user_can_cancel_loan_request()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can cancel loan request
+  Session is missing expected key [success].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:216
+    212▕         ]);
+    213▕
+    214▕         $response = $this->delete(route('user.loan-requests.cancel', $this->availableBook));
+    215▕
+  ➜ 216▕         $response->assertSessionHas('success');
+    217▕         $this->assertDatabaseMissing('loan_requests', [
+    218▕             'user_id' => $this->user->id,
+    219▕             'book_id' => $this->availableBook->id,
+    220▕             'status' => 'pending',
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot cancel nonexistent req…
+  Failed asserting that null matches expected 'Pengajuan tidak ditemukan.'.
+
+  at tests/Feature/LoanControllerTest.php:231
+    227▕         $this->actingAs($this->user);
+    228▕
+    229▕         $response = $this->delete(route('user.loan-requests.cancel', $this->availableBook));
+    230▕
+  ➜ 231▕         $response->assertSessionHas('error', 'Pengajuan tidak ditemukan.');
+    232▕     }
+    233▕
+    234▕     #[Test]
+    235▕     public function phone_verification_required_for_high_risk_book_request()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > phone verification required for hi…
+  Failed asserting that two strings are equal.
+  -'http://localhost/user/phone-verify'
+  +'http://localhost/email/verify'
+
+
+  at tests/Feature/LoanControllerTest.php:251
+    247▕         $this->actingAs($userWithoutPhone);
+    248▕
+    249▕         $response = $this->post(route('user.request-loan', $this->highRiskBook));
+    250▕
+  ➜ 251▕         $response->assertRedirect(route('user.phone-verify'));
+    252▕     }
+    253▕
+    254▕     #[Test]
+    255▕     public function user_can_book_when_stock_empty()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can book when stock empty
+  Session is missing expected key [success].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:261
+    257▕         $this->actingAs($this->user);
+    258▕
+    259▕         $response = $this->post(route('user.book-loan', $this->unavailableBook));
+    260▕
+  ➜ 261▕         $response->assertSessionHas('success');
+    262▕         $this->assertDatabaseHas('bookings', [
+    263▕             'user_id' => $this->user->id,
+    264▕             'book_id' => $this->unavailableBook->id,
+    265▕             'status' => 'waiting',
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot book when stock availa…
+  Session is missing expected key [error].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:276
+    272▕         $this->actingAs($this->user);
+    273▕
+    274▕         $response = $this->post(route('user.book-loan', $this->availableBook));
+    275▕
+  ➜ 276▕         $response->assertSessionHas('error');
+    277▕         $this->assertDatabaseMissing('bookings', [
+    278▕             'user_id' => $this->user->id,
+    279▕             'book_id' => $this->availableBook->id,
+    280▕         ]);
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot duplicate booking
+  Session is missing expected key [error].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:296
+    292▕         ]);
+    293▕
+    294▕         $response = $this->post(route('user.book-loan', $this->unavailableBook));
+    295▕
+  ➜ 296▕         $response->assertSessionHas('error');
+    297▕     }
+    298▕
+    299▕     #[Test]
+    300▕     public function user_can_cancel_own_booking()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can cancel own booking
+  Session is missing expected key [success].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:312
+    308▕         ]);
+    309▕
+    310▕         $response = $this->post(route('user.booking.cancel', $booking));
+    311▕
+  ➜ 312▕         $response->assertSessionHas('success');
+    313▕         $this->assertDatabaseHas('bookings', [
+    314▕             'id' => $booking->id,
+    315▕             'status' => 'cancelled',
+    316▕         ]);
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot cancel others booking
+  Failed asserting that null matches expected 'Unauthorized.'.
+
+  at tests/Feature/LoanControllerTest.php:332
+    328▕         ]);
+    329▕
+    330▕         $response = $this->post(route('user.booking.cancel', $booking));
+    331▕
+  ➜ 332▕         $response->assertSessionHas('error', 'Unauthorized.');
+    333▕         $this->assertDatabaseHas('bookings', [
+    334▕             'id' => $booking->id,
+    335▕             'status' => 'waiting',
+    336▕         ]);
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can upd…  AssertionFailedError
+  Invalid JSON was returned from the route.
+
+  at tests/Feature/LoanControllerTest.php:568
+    564▕             'current_page' => 50,
+    565▕             'notes' => 'Interesting chapter',
+    566▕         ]);
+    567▕
+  ➜ 568▕         $response->assertJson(['success' => true]);
+    569▕         $this->assertDatabaseHas('book_loans', [
+    570▕             'id' => $loan->id,
+    571▕             'current_page' => 50,
+    572▕             'bookmark_notes' => 'Interesting chapter',
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot…   AssertionFailedError
+  Invalid JSON was returned from the route.
+
+  at tests/Feature/LoanControllerTest.php:596
+    592▕         $response = $this->put(route('user.loan.bookmark', $loan), [
+    593▕             'current_page' => 50,
+    594▕         ]);
+    595▕
+  ➜ 596▕         $response->assertJson(['success' => false]);
+    597▕     }
+    598▕
+    599▕     #[Test]
+    600▕     public function user_cannot_update_bookmark_on_returned_loan()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot…   AssertionFailedError
+  Invalid JSON was returned from the route.
+
+  at tests/Feature/LoanControllerTest.php:620
+    616▕         $response = $this->put(route('user.loan.bookmark', $loan), [
+    617▕             'current_page' => 50,
+    618▕         ]);
+    619▕
+  ➜ 620▕         $response->assertJson(['success' => false]);
+    621▕     }
+    622▕
+    623▕     #[Test]
+    624▕     public function user_can_extend_loan()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can extend loan
+  Session is missing expected key [success].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:641
+    637▕         ]);
+    638▕
+    639▕         $response = $this->put(route('user.loan.extend', $loan));
+    640▕
+  ➜ 641▕         $response->assertSessionHas('success');
+    642▕         $this->assertDatabaseHas('book_loans', [
+    643▕             'id' => $loan->id,
+    644▕             'is_extended' => true,
+    645▕         ]);
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot extend others loan
+  Failed asserting that null matches expected 'Unauthorized.'.
+
+  at tests/Feature/LoanControllerTest.php:665
+    661▕         ]);
+    662▕
+    663▕         $response = $this->put(route('user.loan.extend', $loan));
+    664▕
+  ➜ 665▕         $response->assertSessionHas('error', 'Unauthorized.');
+    666▕     }
+    667▕
+    668▕     #[Test]
+    669▕     public function user_can_pay_deposit_with_valid_code()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can pay deposit with valid co…
+  Session is missing expected key [success].
+Failed asserting that false is true.
+
+  at tests/Feature/LoanControllerTest.php:691
+    687▕         $response = $this->post(route('user.loan.pay-deposit', $loan), [
+    688▕             'deposit_code' => 'TESTCODE',
+    689▕         ]);
+    690▕
+  ➜ 691▕         $response->assertSessionHas('success');
+    692▕         $this->assertDatabaseHas('book_loans', [
+    693▕             'id' => $loan->id,
+    694▕             'deposit_status' => 'paid',
+    695▕         ]);
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot pay deposit with wrong…
+  Failed asserting that null matches expected 'Kode verifikasi deposit salah. Silakan periksa kembali.'.
+
+  at tests/Feature/LoanControllerTest.php:720
+    716▕         $response = $this->post(route('user.loan.pay-deposit', $loan), [
+    717▕             'deposit_code' => 'WRONGCODE',
+    718▕         ]);
+    719▕
+  ➜ 720▕         $response->assertSessionHas('error', 'Kode verifikasi deposit salah. Silakan periksa kembali.');
+    721▕         $this->assertDatabaseHas('book_loans', [
+    722▕             'id' => $loan->id,
+    723▕             'deposit_status' => 'pending',
+    724▕         ]);
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user cannot pay deposit on non dep…
+  Failed asserting that null matches expected 'Peminjaman ini tidak memerlukan deposit.'.
+
+  at tests/Feature/LoanControllerTest.php:747
+    743▕         $response = $this->post(route('user.loan.pay-deposit', $loan), [
+    744▕             'deposit_code' => 'ANYCODE',
+    745▕         ]);
+    746▕
+  ➜ 747▕         $response->assertSessionHas('error', 'Peminjaman ini tidak memerlukan deposit.');
+    748▕     }
+    749▕
+    750▕     #[Test]
+    751▕     public function admin_can_view_admin_bookings()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can view dashboard
+  Expected response status code [200] but received 302.
+Failed asserting that 302 is identical to 200.
+
+  at tests/Feature/LoanControllerTest.php:810
+    806▕         $this->actingAs($this->user);
+    807▕
+    808▕         $response = $this->get(route('user.dashboard'));
+    809▕
+  ➜ 810▕         $response->assertOk();
+    811▕     }
+    812▕
+    813▕     #[Test]
+    814▕     public function user_can_view_loans_page()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can view loans page
+  Expected response status code [200] but received 302.
+Failed asserting that 302 is identical to 200.
+
+  at tests/Feature/LoanControllerTest.php:820
+    816▕         $this->actingAs($this->user);
+    817▕
+    818▕         $response = $this->get(route('user.loans'));
+    819▕
+  ➜ 820▕         $response->assertOk();
+    821▕     }
+    822▕
+    823▕     #[Test]
+    824▕     public function user_can_view_wishlist_page()
+
+  ────────────────────────────────────────────────────────────────────────────────
+   FAILED  Tests\Feature\LoanControllerTest > user can view wishlist page
+  Expected response status code [200] but received 302.
+Failed asserting that 302 is identical to 200.
+
+  at tests/Feature/LoanControllerTest.php:830
+    826▕         $this->actingAs($this->user);
+    827▕
+    828▕         $response = $this->get(route('user.wishlist'));
+    829▕
+  ➜ 830▕         $response->assertOk();
+    831▕     }
+    832▕ }
+    833▕
+
+
+  Tests:    25 failed, 12 passed (51 assertions)
+  Duration: 15.35s

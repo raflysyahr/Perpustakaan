@@ -4,9 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Booking extends Model
 {
+    use HasFactory;
     protected $fillable = ['user_id', 'book_id', 'status', 'expires_at', 'activated_at'];
 
     protected $casts = [

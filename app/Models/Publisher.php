@@ -3,8 +3,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use App\Helpers\AssetHelper;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Publisher extends Model
 {
+    use HasFactory;
     protected $fillable = ['name', 'city', 'website'];
 
     public function books()

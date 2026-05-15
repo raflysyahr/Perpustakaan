@@ -3,9 +3,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Helpers\AssetHelper;
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Book extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'isbn', 'title', 'slug', 'author_id', 'publisher_id', 'category_id',
         'publish_year', 'total_pages', 'language', 'cover', 'ebook_file', 'ebook_pages',

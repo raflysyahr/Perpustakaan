@@ -4,9 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 class BookLoan extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'loan_code', 'user_id', 'book_id', 'loan_date', 'due_date',
         'return_date', 'status', 'fine_amount', 'fine_paid', 'notes', 'loan_duration_days',
