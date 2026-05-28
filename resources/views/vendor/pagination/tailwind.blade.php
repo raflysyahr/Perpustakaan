@@ -4,21 +4,21 @@
         <div class="flex justify-between flex-1 sm:hidden">
             @if ($paginator->onFirstPage())
                 <span class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-ink-400 bg-white border border-ink-200 cursor-default rounded-xl">
-                    Previous
+                    {{ __('pagination_previous') }}
                 </span>
             @else
                 <a href="{{ $paginator->previousPageUrl() }}" class="relative inline-flex items-center px-4 py-2 text-sm font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-ink-50 transition-colors">
-                    Previous
+                    {{ __('pagination_previous') }}
                 </a>
             @endif
 
             @if ($paginator->hasMorePages())
                 <a href="{{ $paginator->nextPageUrl() }}" class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-ink-700 bg-white border border-ink-200 rounded-xl hover:bg-ink-50 transition-colors">
-                    Next
+                    {{ __('pagination_next') }}
                 </a>
             @else
                 <span class="relative inline-flex items-center px-4 py-2 ml-3 text-sm font-medium text-ink-400 bg-white border border-ink-200 cursor-default rounded-xl">
-                    Next
+                    {{ __('pagination_next') }}
                 </span>
             @endif
         </div>
@@ -26,13 +26,13 @@
         <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div>
                 <p class="text-xs text-ink-500">
-                    Showing
+                    {{ __('pagination_showing') }}
                     <span class="font-medium text-ink-700">{{ $paginator->firstItem() }}</span>
                     –
                     <span class="font-medium text-ink-700">{{ $paginator->lastItem() }}</span>
-                    of
+                    {{ __('pagination_of') }}
                     <span class="font-medium text-ink-700">{{ $paginator->total() }}</span>
-                    entries
+                    {{ __('pagination_entries') }}
                 </p>
             </div>
 

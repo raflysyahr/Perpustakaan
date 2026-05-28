@@ -36,17 +36,17 @@
                 </div>
                 <div class="flex items-center gap-6 stagger-5 pt-2">
                     <div class="text-center">
-                        <div class="font-display text-2xl font-bold text-ink-900">{{ \App\Models\Book::count() }}+</div>
+                        <div class="font-display text-2xl font-bold text-ink-900">{{Number::abbreviate($bookCount) }}+</div>
                         <div class="text-xs text-ink-500">{{ __('home_book_collection_stat') }}</div>
                     </div>
                     <div class="w-px h-10 bg-ink-200"></div>
                     <div class="text-center">
-                        <div class="font-display text-2xl font-bold text-ink-900">{{ \App\Models\User::where('role','user')->count() }}+</div>
+                        <div class="font-display text-2xl font-bold text-ink-900">{{ Number::abbreviate( $userCount ) }}+</div>
                         <div class="text-xs text-ink-500">{{ __('home_members_stat') }}</div>
                     </div>
                     <div class="w-px h-10 bg-ink-200"></div>
                     <div class="text-center">
-                        <div class="font-display text-2xl font-bold text-ink-900">{{ \App\Models\BookLoan::count() }}+</div>
+                        <div class="font-display text-2xl font-bold text-ink-900">{{ Number::abbreviate($loanCount) }}+</div>
                         <div class="text-xs text-ink-500">{{ __('home_loans_stat') }}</div>
                     </div>
                 </div>
@@ -55,7 +55,7 @@
             {{-- Hero illustration --}}
             <div class="relative stagger-3">
                 <div class="relative z-10 grid grid-cols-3 gap-3">
-                    @foreach(\App\Models\Book::with('author')->take(6)->get() as $i => $book)
+                    @foreach($listBookOverview as $i => $book)
                         <div class="hover-lift rounded-xl overflow-hidden shadow-lg {{ $i === 1 ? 'col-start-2 -mt-4' : ($i === 3 ? 'mt-6' : ($i === 5 ? '-mt-4' : '')) }}">
                             <img src="{{ $book->cover_url }}" alt="{{ $book->title }}" class="w-full h-full object-cover" onerror="this.src='https://placehold.jp/e07710/fff/150x250?text=📚'">
                         </div>
@@ -73,8 +73,8 @@
         <form action="{{ route('books.index') }}" method="GET" class="relative">
             <div class="flex items-center bg-white/10 backdrop-blur rounded-2xl border border-white/20 overflow-hidden">
                 <svg class="w-5 h-5 text-white/50 ml-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" name="search" placeholder="{{ __('home_search_placeholder') }}" class="flex-1 px-4 py-4 bg-transparent text-white placeholder-white/40 focus:outline-none text-sm">
-                <button type="submit" class="m-2 px-2 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors text-sm">
+                <input type="text" name="search" placeholder="{{ __('home_search_placeholder') }}" class="flex-1 px-2.5 py-4 bg-transparent text-white placeholder-white/40 focus:outline-none text-sm">
+                <button type="submit" class="my-2 mx-2 px-2 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-xl transition-colors text-xs">
                     {{ __('home_search_button') }}
                 </button>
             </div>
@@ -82,7 +82,7 @@
 
         {{-- Quick filters --}}
         <div class="flex flex-wrap gap-2 mt-4 justify-center">
-            @foreach(\App\Models\Category::take(6)->get() as $cat)
+            @foreach($listCategory as $cat)
                 <a href="{{ route('books.index', ['category' => $cat->id]) }}" class="px-3 py-1.5 rounded-full text-xs font-medium text-white/70 border border-white/20 hover:bg-white/10 transition-colors">
                     {{ $cat->name }}
                 </a>
@@ -106,7 +106,7 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            @foreach(\App\Models\Book::with(['author', 'category'])->where('is_active', true)->latest()->take(12)->get() as $book)
+            @foreach($listBook as $book)
                 <a href="{{ route('books.show', $book->slug) }}" class="group block">
                     <div class="relative overflow-hidden rounded-xl shadow-md hover-lift">
                         <img src="{{ $book->cover_url }}" alt="{{ $book->title }}"
@@ -139,7 +139,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 class="font-display text-3xl font-bold text-ink-900 mb-8 text-center">{{ __('home_explore_categories') }}</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-            @foreach(\App\Models\Category::withCount('books')->get() as $cat)
+            @foreach($listCategory as $cat)
                 <a href="{{ route('books.index', ['category' => $cat->id]) }}" class="group text-center p-4 bg-white rounded-2xl shadow-sm hover:shadow-md hover-lift transition-all border border-ink-100">
                     <div class="w-10 h-10 rounded-xl mx-auto mb-2 flex items-center justify-center text-white font-bold text-lg" style="background-color: {{ $cat->color }}">
                         📚
@@ -148,6 +148,11 @@
                     <p class="text-xs text-ink-400 mt-0.5">{{ $cat->books_count }} {{ __('home_books_stat') }}</p>
                 </a>
             @endforeach
+        </div>
+        <div class="w-full flex justify-center mt-5">
+        <a href="{{ route('categories.index') }}" class="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1 ">
+        {{ __('home_show_more') }}
+        </a>
         </div>
     </div>
 </section>
@@ -162,7 +167,7 @@
             </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
-            @foreach(\App\Models\Author::withCount('books')->orderByDesc('books_count')->take(6)->get() as $author)
+            @foreach($listAuthor as $author)
 
                 <a href="{{ route('books.index', ['author' => $author->id]) }}" class="group text-center p-4 bg-white rounded-2xl shadow-sm hover:shadow-lg hover-lift border border-ink-100">
                     @if($author->photo)
@@ -176,6 +181,11 @@
                     <p class="text-xs text-ink-400 mt-1">{{ $author->books_count }} {{ __('home_works_stat') }}</p>
                 </a>
             @endforeach
+        </div>
+        <div class="w-full flex justify-center mt-5">
+            <a href="{{ route('authors.index') }}" class="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1 ">
+                {{ __('home_show_more') }}
+            </a>
         </div>
     </div>
 </section>

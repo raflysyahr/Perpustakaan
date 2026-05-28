@@ -1,14 +1,14 @@
 {{-- resources/views/admin/categories/index.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Categories')
+@section('title', __('categories_page_title'))
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="flex items-center justify-between mb-6">
-        <h1 class="font-display text-2xl font-bold text-ink-900">Categories</h1>
+        <h1 class="font-display text-2xl font-bold text-ink-900">{{ __('categories_page_title') }}</h1>
         <a href="{{ route('admin.categories.create') }}" class="flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-primary-500 to-primary-700 text-white text-sm font-semibold rounded-xl hover:shadow-lg hover:shadow-primary-200 transition-all">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-            Add Category
+            {{ __('add_category') }}
         </a>
     </div>
 
@@ -29,14 +29,14 @@
                 </div>
             </div>
             <p class="font-semibold text-ink-800 text-sm">{{ $cat->name }}</p>
-            <p class="text-xs text-ink-400 mt-0.5">{{ $cat->books_count }} books</p>
+            <p class="text-xs text-ink-400 mt-0.5">{{ __('categories_books_count', ['count' => $cat->books_count]) }}</p>
             @if($cat->description)
                 <p class="text-xs text-ink-400 mt-1 line-clamp-2">{{ $cat->description }}</p>
             @endif
         </div>
         @empty
         <div class="col-span-full text-center py-12">
-            <p class="text-ink-400 text-sm">No categories yet</p>
+            <p class="text-ink-400 text-sm">{{ __('no_categories_yet') }}</p>
         </div>
         @endforelse
     </div>
@@ -51,17 +51,17 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                     </svg>
                 </div>
-                <h3 class="font-display text-xl font-bold text-ink-900 mb-2">Delete Category</h3>
-                <p class="text-ink-600 mb-6">Are you sure you want to delete category <span id="modalCategoryName" class="font-semibold text-ink-800"></span>?</p>
+                <h3 class="font-display text-xl font-bold text-ink-900 mb-2">{{ __('delete_category') }}</h3>
+                <p class="text-ink-600 mb-6">{!! __('confirm_delete_category', ['name' => '<span id="modalCategoryName" class="font-semibold text-ink-800"></span>']) !!}</p>
                 <div class="flex gap-3">
                     <button type="button" onclick="closeDeleteModal()" class="flex-1 px-4 py-2.5 border border-ink-300 text-ink-700 font-semibold rounded-xl hover:bg-ink-100 transition-colors">
-                        Cancel
+                        {{ __('cancel') }}
                     </button>
                     <form id="deleteCategoryForm" method="POST" class="flex-1">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="w-full px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl transition-colors">
-                            Yes, Delete
+                            {{ __('yes_delete') }}
                         </button>
                     </form>
                 </div>

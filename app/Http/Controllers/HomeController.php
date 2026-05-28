@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\Book;
 use App\Models\Category;
 use App\Models\Author;
+use App\Models\BookLoan;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,7 +25,15 @@ class HomeController extends Controller
             return redirect('/setup');
         }
 
-        return view('home');
+        $userCount = User::where('role','user')->count();
+        $bookCount = Book::count();
+        $loanCount = BookLoan::count();
+        $listBookOverview = Book::with('author')->take(6)->get();
+        $listBook = Book::with(['author', 'category'])->where('is_active', true)->latest()->take(12)->get();
+        $listCategory = Category::take(6)->get();
+        $listAuthor = Author::withCount('books')->orderByDesc('books_count')->take(6)->get();
+
+        return view('home',compact("userCount","bookCount","loanCount","listBook","listCategory","listAuthor","listBookOverview"));
     }
 
     public function profile()

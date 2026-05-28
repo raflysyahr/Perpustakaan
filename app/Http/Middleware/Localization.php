@@ -24,7 +24,8 @@ class Localization
      */
     public function handle(Request $request, Closure $next)
     {
-        $supportedLocales = ['en', 'id'];
+        $supportedLocales = array_keys(config('app.supported_locales', ['en' => [],'id' => []]));
+            //['en', 'id'];
 
         // 1. Cek query parameter ?lang=
         if ($request->has('lang') && in_array($request->lang, $supportedLocales)) {

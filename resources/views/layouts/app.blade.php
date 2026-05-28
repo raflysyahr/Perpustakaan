@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name', 'Digital Library'))</title>
-
+    @yield("scripts")
     @php
         $favicon = config('app.favicon', '/assets/favicon.ico');
     @endphp
@@ -91,7 +91,7 @@
                         $logoPath = config('app.logo');
                     @endphp
                     @if($logoPath && file_exists(public_path($logoPath)))
-                        <img src="{{ asset($logoPath) }}" alt="{{ config('app.name') }}" class="w-9 h-9 rounded-lg object-contain bg-white p-1">
+                        {{-- <img src="{{ asset($logoPath) }}" alt="{{ config('app.name') }}" class="w-9 h-9 rounded-lg object-contain bg-white p-1"> --}}
                     @else
                         <div class="w-9 h-9 bg-gradient-to-br from-primary-400 to-primary-700 rounded-lg flex items-center justify-center shadow-md group-hover:shadow-primary-300/50 transition-shadow">
                             <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,24 +137,10 @@
                     @endauth
                 </div>
 
-                {{-- Right side --}}
-                <div class="flex items-center gap-3">
-                    {{-- Language Switcher --}}
-                    {{--<a href="{{ route('lang.switch', app()->getLocale() === 'id' ? 'en' : 'id') }}"
-                       class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider
-                              {{ app()->getLocale() === 'id'
-                                  ? 'bg-primary-500 text-white'
-                                  : 'bg-ink-100 text-ink-700 hover:bg-primary-100' }}
-                              transition-all hover:shadow-sm"
-                       title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia' }}">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                        <span>{{ app()->getLocale() === 'id' ? 'EN' : 'ID' }}</span>
-                    </a>--}}
+
 
                     {{-- Dark Mode Toggle --}}
-                    <button @click="darkMode = !darkMode; document.documentElement.classList.toggle('dark', darkMode)" class="p-2 rounded-lg hover:bg-primary-50/10 dark:hover:bg-dark-700 transition-colors" title="Toggle dark mode">
+                    <button @click="darkMode = !darkMode; document.documentElement.classList.toggle('dark', darkMode)" class="p-2 rounded-lg hover:bg-primary-50/10 dark:hover:bg-dark-700 transition-colors" title="{{ __('toggle_dark_mode') }}">
                         <svg x-show="!darkMode" class="w-5 h-5 text-ink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                         </svg>
@@ -318,14 +304,46 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
                 <div class="md:col-span-2">
                 {{-- Language Switcher --}}
-                <a href="{{ route('lang.switch', app()->getLocale() === 'id' ? 'en' : 'id') }}" class="flex w-fit mb-5 items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider {{ app()->getLocale() === 'id'? 'bg-primary-500 text-white': 'bg-ink-100 text-ink-700 hover:bg-primary-100' }} transition-all hover:shadow-sm" title="{{ app()->getLocale() === 'id' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia' }}">
-
+                <div x-data="{ langOpen: false }" class="relative w-fit mb-5">
+                    <button @click="langOpen = !langOpen"
+                            class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all hover:shadow-sm
+                                   bg-ink-700 text-ink-200 hover:bg-primary-600 hover:text-white"
+                            title="{{ app()->getLocale() === 'id' ? 'Ganti Bahasa' : 'Switch Language' }}">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
-                        <span>{{ app()->getLocale() === 'id' ? 'EN' : 'ID' }}</span>
+                        <span>{{ config('app.supported_locales.' . app()->getLocale() . '.native', strtoupper(app()->getLocale())) }}</span>
+                        <svg class="w-3 h-3 transition-transform" :class="langOpen ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </button>
 
-                        </a>
+                    <div x-show="langOpen" @click.outside="langOpen = false" x-cloak
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="opacity-0 scale-95"
+                         x-transition:enter-end="opacity-100 scale-100"
+                         class="absolute left-0 top-full mt-2 w-44 rounded-xl shadow-xl border border-ink-700 overflow-hidden z-50"
+                         style="background: rgba(35,35,35,0.98);">
+                        <div class="py-1">
+                            @foreach(config('app.supported_locales') as $locale => $lang)
+                                <a href="{{ route('lang.switch', $locale) }}"
+                                   class="flex items-center gap-3 px-4 py-2.5 text-sm transition-colors
+                                          {{ app()->getLocale() === $locale
+                                              ? 'bg-primary-600/20 text-primary-400 font-semibold'
+                                              : 'text-ink-300 hover:bg-ink-700 hover:text-white' }}">
+                                    <span class="w-5 flex-shrink-0">
+                                        @if(app()->getLocale() === $locale)
+                                            <svg class="w-4 h-4 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                        @endif
+                                    </span>
+                                    <span>{{ $lang['native'] ?? $lang['name'] ?? strtoupper($locale) }}</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
                     <div class="flex items-center gap-3 mb-4">
                         @php
                             $logoPath = config('app.logo');
@@ -536,11 +554,11 @@ function showNotificationModal(success, message) {
 
     if (success) {
         header.className = 'px-4 sm:px-6 py-4 text-white flex items-center justify-between bg-emerald-500';
-        title.textContent = 'Success';
+        title.textContent = '{{ __("modal_success") }}';
         iconDiv.innerHTML = '<svg class="w-12 h-12 mx-auto text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
     } else {
         header.className = 'px-4 sm:px-6 py-4 text-white flex items-center justify-between bg-red-500';
-        title.textContent = 'Failed';
+        title.textContent = '{{ __("modal_failed") }}';
         iconDiv.innerHTML = '<svg class="w-12 h-12 mx-auto text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
     }
 
@@ -579,14 +597,14 @@ function updateBookmark(loanId, form) {
     .then(res => res.json())
     .then(data => {
         if (data.success) {
-            showNotificationModal(true, 'Bookmark saved successfully!');
+            showNotificationModal(true, '{{ __("bookmark_saved") }}');
             setTimeout(() => location.reload(), 1000);
         } else {
-            showNotificationModal(false, data.message || 'Failed to save bookmark');
+            showNotificationModal(false, data.message || '{{ __("bookmark_failed") }}');
         }
     })
     .catch(err => {
-        showNotificationModal(false, 'Error: ' + err.message);
+        showNotificationModal(false, '{{ __("error") }}: ' + err.message);
     });
 }
 
@@ -625,6 +643,8 @@ function markAsRead(id, actionUrl) {
 }
 </script>
 @endauth
+
+@stack('scripts')
 
 </body>
 </html>

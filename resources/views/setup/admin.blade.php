@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Admin Account</title>
+    <title>{{ __('setup_title_admin') }}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -74,9 +74,9 @@
 <body>
 <div class="card">
     <div class="card-header">
-        <div class="step-badge">Step 2 of 3</div>
-        <h1>Create Admin Account</h1>
-        <p>This account will be used for the first login.</p>
+        <div class="step-badge">{{ __('setup_step_2_of_3') }}</div>
+        <h1>{{ __('setup_create_admin') }}</h1>
+        <p>{{ __('setup_admin_desc') }}</p>
     </div>
     <div class="card-body">
         <div class="steps">
@@ -97,31 +97,31 @@
             @csrf
 
             <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" name="name" value="{{ old('name') }}" placeholder="Admin" required>
+                <label>{{ __('setup_full_name') }}</label>
+                <input type="text" name="name" value="{{ old('name') }}" placeholder="{{ __('setup_admin_name_placeholder') }}" required>
             </div>
 
             <div class="form-group">
-                <label>Username</label>
-                <input type="text" name="username" value="{{ old('username') }}" placeholder="admin" required>
+                <label>{{ __('setup_username_admin') }}</label>
+                <input type="text" name="username" value="{{ old('username') }}" placeholder="{{ __('setup_admin_username_placeholder') }}" required>
             </div>
 
             <div class="form-group">
-                <label>Email</label>
+                <label>{{ __('auth_email') }}</label>
                 <input type="email" name="email" value="{{ old('email') }}" placeholder="admin@example.com" required>
             </div>
 
             <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password" placeholder="Min. 8 characters" required minlength="8">
+                <label>{{ __('setup_password_label') }}</label>
+                <input type="password" name="password" placeholder="{{ __('setup_password_min') }}" required minlength="8">
             </div>
 
             <div class="form-group">
-                <label>Confirm Password</label>
-                <input type="password" name="password_confirmation" placeholder="Repeat password" required>
+                <label>{{ __('confirm_password') }}</label>
+                <input type="password" name="password_confirmation" placeholder="{{ __('setup_repeat_password') }}" required>
             </div>
 
-            <button type="submit" id="submit-btn">Create Account & Finish →</button>
+            <button type="submit" id="submit-btn">{{ __('setup_create_finish') }}</button>
         </form>
     </div>
 </div>
@@ -135,7 +135,7 @@ form.addEventListener('submit', async function(e) {
     e.preventDefault();
     
     btn.disabled = true;
-    btn.textContent = 'Processing...';
+    btn.textContent = '{{ __("setup_processing") }}';
     alertMsg.innerHTML = '';
 
     const formData = new FormData(form);
@@ -154,13 +154,13 @@ form.addEventListener('submit', async function(e) {
             }
         } else {
             const errorData = await res.json();
-            showError(errorData.message || errorData.errors?.email?.[0] || 'An error occurred');
+            showError(errorData.message || errorData.errors?.email?.[0] || '{{ __("setup_error_occurred") }}');
             btn.disabled = false;
-            btn.textContent = 'Create Account & Finish →';
+            btn.textContent = '{{ __("setup_create_finish") }}';
         }
     } catch (err) {
         // Connection error - server may restart
-        btn.textContent = 'Waiting for server...';
+        btn.textContent = '{{ __("setup_waiting_server") }}';
         
         // Wait 3 seconds, then check server
         await new Promise(r => setTimeout(r, 3000));
@@ -171,9 +171,9 @@ form.addEventListener('submit', async function(e) {
                 window.location.href = '{{ route("setup.complete") }}';
             }
         } catch {
-            showError('Cannot connect to server. Please try again.');
+            showError('{{ __("setup_cannot_connect") }}');
             btn.disabled = false;
-            btn.textContent = 'Create Account & Finish →';
+            btn.textContent = '{{ __("setup_create_finish") }}';
         }
     }
 });

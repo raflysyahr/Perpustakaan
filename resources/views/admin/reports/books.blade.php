@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Book Report</title>
+    <title>{{ __('book_report') }}</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
         h1 { font-size: 18px; text-align: center; margin-bottom: 5px; }
@@ -26,33 +26,33 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">📚 LIBRARY<br>Book Report</div>
+        <div class="logo">{{ __('book_report') }}</div>
         <div class="date">
-            Printed: {{ now()->format('d/m/Y H:i') }}
+            {{ __('report_printed', ['date' => now()->format('d/m/Y H:i')]) }}
         </div>
     </div>
 
     @if(isset($filters['risk']) || isset($filters['category']))
         <div class="filters">
-            <strong>Filter:</strong>
-            @if(isset($filters['risk'])) Risk = {{ ucfirst($filters['risk']) }} @endif
-            @if(isset($filters['category'])) Category = {{ $filters['category'] }} @endif
+            <strong>{{ __('report_filter') }}</strong>
+            @if(isset($filters['risk'])) {{ __('report_filters_risk', ['value' => ucfirst($filters['risk'])]) }} @endif
+            @if(isset($filters['category'])) {{ __('report_filters_category', ['value' => $filters['category']]) }} @endif
         </div>
     @endif
 
     <table>
         <thead>
             <tr>
-                <th>No</th>
-                <th>Title</th>
-                <th>ISBN</th>
-                <th>Author</th>
-                <th>Publisher</th>
-                <th>Category</th>
-                <th>Stock</th>
-                <th>Available</th>
-                <th>Risk</th>
-                <th>Fine/Day</th>
+                <th>{{ __('th_no') }}</th>
+                <th>{{ __('th_title') }}</th>
+                <th>{{ __('th_isbn') }}</th>
+                <th>{{ __('author') }}</th>
+                <th>{{ __('publisher') }}</th>
+                <th>{{ __('category') }}</th>
+                <th>{{ __('th_stock') }}</th>
+                <th>{{ __('th_available') }}</th>
+                <th>{{ __('th_risk') }}</th>
+                <th>{{ __('th_fine_per_day') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -77,18 +77,18 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="10" style="text-align: center;">No book data</td>
+                    <td colspan="10" style="text-align: center;">{{ __('report_no_data', ['type' => 'book']) }}</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     <p style="text-align: right; font-weight: bold;">
-        Total: {{ $books->count() }} books
+        {{ __('report_total_books', ['count' => $books->count()]) }}
     </p>
 
     <div class="footer">
-        This report was printed automatically from the Library system
+        {{ __('report_auto_footer') }}
     </div>
 </body>
 </html>

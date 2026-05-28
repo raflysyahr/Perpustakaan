@@ -1,7 +1,8 @@
 {{-- resources/views/auth/register.blade.php --}}
 @extends('layouts.app')
 @section('title', __('nav_register'))
-
+@section("scripts")
+    {!! RecaptchaV3::initJs() !!}
 @section('content')
 <div class="min-h-screen flex items-center justify-center py-16 px-4">
     <div class="w-full max-w-lg">
@@ -34,6 +35,11 @@
         <div class="glass-card rounded-2xl shadow-xl p-8 stagger-2">
             <form method="POST" action="{{ route('register') }}" class="space-y-5">
                 @csrf
+                {!! RecaptchaV3::field('login') !!}
+
+                @error('g-recaptcha-response')
+                    <div class="px-4 py-3 bg-orange-50 border border-orange-200 rounded-xl text-sm text-orange-700">{{ $message }}</div>
+                @enderror
                 <div class="grid grid-cols-2 gap-4">
                     <div class="col-span-2 sm:col-span-1">
                         <label class="block text-sm font-medium text-ink-700 mb-1.5">{{ __('auth_full_name') }}</label>
@@ -86,14 +92,14 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 p-3 bg-ink-100 rounded-lg">
-                    <input type="checkbox" name="human" id="human" value="1" required
-                        class="w-5 h-5 rounded border-ink-300 text-primary-600 focus:ring-primary-500">
-                    <label for="human" class="text-sm text-ink-700 cursor-pointer select-none">
-                        {{ __('auth_not_robot') }}
-                    </label>
-                </div>
-                <input type="checkbox" name="bot_check" class="hidden" style="display:none" tabindex="-1" autocomplete="off">
+
+
+
+
+
+
+
+
                 <input type="hidden" name="form_time" value="{{ time() }}">
 
                 <button type="submit" class="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary-200 transition-all hover:-translate-y-0.5 text-sm">

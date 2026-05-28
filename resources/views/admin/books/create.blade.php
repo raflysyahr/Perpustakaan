@@ -1,17 +1,17 @@
 {{-- resources/views/admin/books/create.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Add Book')
+@section('title', __('add_book'))
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <a href="{{ route('admin.books.index') }}" class="inline-flex items-center gap-1.5 text-sm text-ink-500 hover:text-primary-600 mb-6 transition-colors">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-        Back to Book List
+        {{ __('back_to_book_list') }}
     </a>
 
     <div class="mb-6">
-        <h1 class="font-display text-2xl font-bold text-ink-900">Add New Book</h1>
-        <p class="text-ink-500 text-sm mt-0.5">Complete the book information correctly</p>
+        <h1 class="font-display text-2xl font-bold text-ink-900">{{ __('add_book') }}</h1>
+        <p class="text-ink-500 text-sm mt-0.5">{{ __('add_book_desc') }}</p>
     </div>
 
     <form method="POST" action="{{ route('admin.books.store') }}" enctype="multipart/form-data" x-data="bookForm()">
@@ -21,7 +21,7 @@
             {{-- Left: Cover Upload --}}
             <div class="lg:col-span-1">
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-ink-100 sticky top-24">
-                    <h3 class="font-semibold text-ink-800 text-sm mb-4">Book Cover</h3>
+                    <h3 class="font-semibold text-ink-800 text-sm mb-4">{{ __('book_cover') }}</h3>
                     <div class="relative" x-data="{ dragging: false }">
                         <div x-show="!previewUrl"
                             class="aspect-[2/3] bg-ink-50 rounded-xl border-2 border-dashed transition-all cursor-pointer"
@@ -35,9 +35,9 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                                 </svg>
                                 <p class="text-xs text-ink-400 text-center px-4">
-                                    Drag image here<br>or click to upload
+                                    {{ __('drag_image_here') }}
                                 </p>
-                                <p class="text-xs text-ink-300 mt-2">JPG, PNG, WEBP (max 2MB)</p>
+                                <p class="text-xs text-ink-300 mt-2">{{ __('cover_format_hint') }}</p>
                             </div>
                         </div>
 
@@ -58,7 +58,7 @@
                                 </div>
                             </div>
                             <div class="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-ink-900/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
-                                <p class="text-white text-xs text-center">Click to change</p>
+                                <p class="text-white text-xs text-center">{{ __('click_to_change') }}</p>
                             </div>
                         </div>
 
@@ -67,12 +67,12 @@
 
                     {{-- Tambahan: Input URL Cover --}}
                     <div class="mt-4 pt-4 border-t border-ink-100">
-                        <label class="text-xs font-medium text-ink-600 mb-2 block">Or Use Cover URL</label>
+                        <label class="text-xs font-medium text-ink-600 mb-2 block">{{ __('or_use_cover_url') }}</label>
                         <input type="url" name="cover_url" id="coverUrlInput"
                             class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
-                            placeholder="https://example.com/cover.jpg"
+                            placeholder="{{ __('cover_url_placeholder') }}"
                             oninput="updatePreviewFromUrl(this.value)">
-                        <p class="text-xs text-ink-400 mt-1">Enter URL if cover is available online</p>
+                        <p class="text-xs text-ink-400 mt-1">{{ __('cover_url_hint') }}</p>
                     </div>
 
                     @if($errors->has('cover'))
@@ -84,17 +84,17 @@
 
                     {{-- Ebook Upload --}}
                     <div class="mt-4 pt-4 border-t border-ink-100">
-                        <label class="text-xs font-medium text-ink-600 mb-2 block">Ebook File (PDF)</label>
+                        <label class="text-xs font-medium text-ink-600 mb-2 block">{{ __('ebook_file') }}</label>
                         <div class="flex items-center gap-3">
                             <label for="ebookInput" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 border-2 border-dashed border-ink-200 rounded-xl cursor-pointer hover:border-primary-400 hover:bg-primary-50/10 transition-colors">
                                 <svg class="w-5 h-5 text-ink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                                <span class="text-sm text-ink-500" id="ebookName">Click to upload PDF</span>
+                                <span class="text-sm text-ink-500" id="ebookName">{{ __('click_upload_pdf') }}</span>
                             </label>
                             <input type="file" name="ebook" accept="application/pdf" id="ebookInput" class="hidden"
                                 onchange="handleEbookUpload(this)">
                         </div>
                         <p id="ebookPages" class="text-xs text-primary-600 mt-2 hidden">
-                            <span id="pageCount">0</span> pages detected
+                            <span id="pageCount">0</span> {{ __('pages_detected', ['count' => '']) }}
                         </p>
                         @if($errors->has('ebook'))
                             <p class="text-red-500 text-xs mt-2 flex items-center gap-1">
@@ -152,9 +152,9 @@ const reader = new FileReader();
                     <div class="mt-4 p-3 bg-primary-50 rounded-xl">
                         <p class="text-xs text-primary-700 font-medium mb-1 flex items-center gap-1.5">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            Cover Tips
+                            {{ __('cover_tips') }}
                         </p>
-                        <p class="text-xs text-primary-600">Use a high resolution image with a 2:3 ratio for best appearance</p>
+                        <p class="text-xs text-primary-600">{{ __('cover_tips_desc') }}</p>
                     </div>
                 </div>
             </div>
@@ -165,24 +165,24 @@ const reader = new FileReader();
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-ink-100">
                     <h3 class="font-semibold text-ink-800 text-sm mb-4 flex items-center gap-2">
                         <span class="w-5 h-5 bg-primary-100 rounded-md flex items-center justify-center text-xs font-bold">1</span>
-                        Basic Information
+                        {{ __('basic_information') }}
                     </h3>
                     <div class="space-y-4">
-                        <x-inputs.text name="title" label="Book Title" :required="true" placeholder="Enter book title" />
+                        <x-inputs.text name="title" :label="__('book_title')" :required="true" :placeholder="__('book_title_placeholder')" />
 
                         <div class="grid sm:grid-cols-2 gap-4">
-                            <x-inputs.text name="isbn" label="ISBN" placeholder="978-xxx-xxx-xxx" />
-                            <x-inputs.select name="language" label="Language">
-                                <option value="Indonesia" {{ old('language','Indonesia') == 'Indonesia' ? 'selected' : '' }}>Indonesian</option>
-                                <option value="Inggris" {{ old('language') == 'Inggris' ? 'selected' : '' }}>English</option>
-                                <option value="Mandarin" {{ old('language') == 'Mandarin' ? 'selected' : '' }}>Mandarin</option>
-                                <option value="Jepang" {{ old('language') == 'Jepang' ? 'selected' : '' }}>Japanese</option>
-                                <option value="Arab" {{ old('language') == 'Arab' ? 'selected' : '' }}>Arabic</option>
-                                <option value="Lainnya" {{ old('language') == 'Lainnya' ? 'selected' : '' }}>Other</option>
+                            <x-inputs.text name="isbn" :label="__('isbn')" :placeholder="__('isbn_placeholder')" />
+                            <x-inputs.select name="language" :label="__('language')">
+                                <option value="Indonesia" {{ old('language','Indonesia') == 'Indonesia' ? 'selected' : '' }}>{{ __('lang_indonesian') }}</option>
+                                <option value="Inggris" {{ old('language') == 'Inggris' ? 'selected' : '' }}>{{ __('lang_english') }}</option>
+                                <option value="Mandarin" {{ old('language') == 'Mandarin' ? 'selected' : '' }}>{{ __('lang_mandarin') }}</option>
+                                <option value="Jepang" {{ old('language') == 'Jepang' ? 'selected' : '' }}>{{ __('lang_japanese') }}</option>
+                                <option value="Arab" {{ old('language') == 'Arab' ? 'selected' : '' }}>{{ __('lang_arabic') }}</option>
+                                <option value="Lainnya" {{ old('language') == 'Lainnya' ? 'selected' : '' }}>{{ __('lang_other') }}</option>
                             </x-inputs.select>
                         </div>
 
-                        <x-inputs.textarea name="synopsis" label="Synopsis" placeholder="Summary of the story or book content..." />
+                        <x-inputs.textarea name="synopsis" :label="__('synopsis')" :placeholder="__('synopsis_placeholder')" />
                     </div>
                 </div>
 
@@ -190,32 +190,32 @@ const reader = new FileReader();
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-ink-100">
                     <h3 class="font-semibold text-ink-800 text-sm mb-4 flex items-center gap-2">
                         <span class="w-5 h-5 bg-primary-100 rounded-md flex items-center justify-center text-xs font-bold">2</span>
-                        Author & Publisher
+                        {{ __('author_and_publisher') }}
                     </h3>
                     <div class="grid sm:grid-cols-3 gap-4">
-                        <x-inputs.select name="author_id" label="Author" :required="true">
-                            <option value="">Select author</option>
+                        <x-inputs.select name="author_id" :label="__('author')" :required="true">
+                            <option value="">{{ __('select_author') }}</option>
                             @foreach($authors as $author)
                                 <option value="{{ $author->id }}" {{ old('author_id') == $author->id ? 'selected' : '' }}>{{ $author->name }}</option>
                             @endforeach
                         </x-inputs.select>
-                        <x-inputs.select name="publisher_id" label="Publisher" :required="true">
-                            <option value="">Select publisher</option>
+                        <x-inputs.select name="publisher_id" :label="__('publisher')" :required="true">
+                            <option value="">{{ __('select_publisher') }}</option>
                             @foreach($publishers as $pub)
                                 <option value="{{ $pub->id }}" {{ old('publisher_id') == $pub->id ? 'selected' : '' }}>{{ $pub->name }}</option>
                             @endforeach
                         </x-inputs.select>
-                        <x-inputs.select name="category_id" label="Category" :required="true">
-                            <option value="">Select category</option>
+                        <x-inputs.select name="category_id" :label="__('category')" :required="true">
+                            <option value="">{{ __('select_category') }}</option>
                             @foreach($categories as $cat)
                                 <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                             @endforeach
                         </x-inputs.select>
                     </div>
                     <div class="flex gap-4 mt-2">
-                        <a href="{{ route('admin.authors.create') }}" class="text-xs text-primary-600 hover:text-primary-700">+ Add author</a>
-                        <a href="{{ route('admin.publishers.create') }}" class="text-xs text-primary-600 hover:text-primary-700">+ Add publisher</a>
-                        <a href="{{ route('admin.categories.create') }}" class="text-xs text-primary-600 hover:text-primary-700">+ Add category</a>
+                        <a href="{{ route('admin.authors.create') }}" class="text-xs text-primary-600 hover:text-primary-700">+ {{ __('add_author') }}</a>
+                        <a href="{{ route('admin.publishers.create') }}" class="text-xs text-primary-600 hover:text-primary-700">+ {{ __('add_publisher') }}</a>
+                        <a href="{{ route('admin.categories.create') }}" class="text-xs text-primary-600 hover:text-primary-700">+ {{ __('add_category') }}</a>
                     </div>
                 </div>
 
@@ -223,35 +223,35 @@ const reader = new FileReader();
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-ink-100">
                     <h3 class="font-semibold text-ink-800 text-sm mb-4 flex items-center gap-2">
                         <span class="w-5 h-5 bg-primary-100 rounded-md flex items-center justify-center text-xs font-bold">3</span>
-                        Publication Details & Stock
+                        {{ __('publication_details') }}
                     </h3>
                     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Publication Year <span class="text-red-500">*</span></label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('publication_year') }} <span class="text-red-500">*</span></label>
                             <input type="number" name="publish_year" value="{{ old('publish_year', date('Y')) }}" min="1000" max="{{ date('Y')+1 }}" required
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm @error('publish_year') border-red-400 @enderror">
                             @error('publish_year')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Number of Pages</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('number_of_pages') }}</label>
                             <input type="number" name="total_pages" value="{{ old('total_pages') }}" min="1"
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
                                 placeholder="0">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Ebook Pages</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('ebook_pages') }}</label>
                             <input type="number" name="ebook_pages" value="{{ old('ebook_pages') }}" min="1"
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
-                                placeholder="PDF page count">
+                                placeholder="{{ __('ebook_pages_placeholder') }}">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Edition</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('edition') }}</label>
                             <input type="text" name="edition" value="{{ old('edition') }}"
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
-                                placeholder="1st, 2nd, etc.">
+                                placeholder="{{ __('edition_placeholder') }}">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Stock <span class="text-red-500">*</span></label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('stock') }} <span class="text-red-500">*</span></label>
                             <input type="number" name="stock" value="{{ old('stock', 1) }}" min="1" required
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm @error('stock') border-red-400 @enderror">
                             @error('stock')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
@@ -260,19 +260,19 @@ const reader = new FileReader();
 
                     <div class="grid sm:grid-cols-3 gap-4 mt-4">
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Weight (gram)</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('weight_gram') }}</label>
                             <input type="number" name="weight" value="{{ old('weight') }}" min="0" step="0.01"
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
                                 placeholder="0.00">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Width (cm)</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('width_cm') }}</label>
                             <input type="number" name="width" value="{{ old('width') }}" min="0" step="0.1"
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
                                 placeholder="0.0">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Length (cm)</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('length_cm') }}</label>
                             <input type="number" name="length" value="{{ old('length') }}" min="0" step="0.1"
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
                                 placeholder="0.0">
@@ -281,7 +281,7 @@ const reader = new FileReader();
 
                     <div class="grid sm:grid-cols-2 gap-4 mt-4">
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Fine per Day (Rp)</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('fine_per_day') }}</label>
                             <div class="relative">
                                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">Rp</span>
                                 <input type="number" name="late_fee_per_day" value="{{ old('late_fee_per_day', 1000) }}" min="0" step="500"
@@ -289,28 +289,28 @@ const reader = new FileReader();
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Shelf Location</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('shelf_location') }}</label>
                             <input type="text" name="shelf_location" value="{{ old('shelf_location') }}"
                                 class="w-full px-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
-                                placeholder="A-1, B-3, etc.">
+                                placeholder="{{ __('shelf_location_placeholder') }}">
                         </div>
                     </div>
 
                     <div class="grid sm:grid-cols-2 gap-4 mt-4">
-                        <x-inputs.select name="risk_level" label="Risk Level">
-                            <option value="low" {{ old('risk_level', 'low') == 'low' ? 'selected' : '' }}>Low</option>
-                            <option value="medium" {{ old('risk_level') == 'medium' ? 'selected' : '' }}>Medium</option>
-                            <option value="high" {{ old('risk_level') == 'high' ? 'selected' : '' }}>High</option>
+                        <x-inputs.select name="risk_level" :label="__('risk_level')">
+                            <option value="low" {{ old('risk_level', 'low') == 'low' ? 'selected' : '' }}>{{ __('risk_low') }}</option>
+                            <option value="medium" {{ old('risk_level') == 'medium' ? 'selected' : '' }}>{{ __('risk_medium') }}</option>
+                            <option value="high" {{ old('risk_level') == 'high' ? 'selected' : '' }}>{{ __('risk_high') }}</option>
                         </x-inputs.select>
                         <div>
-                            <label class="block text-xs font-medium text-ink-700 mb-1.5">Replacement Price (if lost)</label>
+                            <label class="block text-xs font-medium text-ink-700 mb-1.5">{{ __('replacement_price') }}</label>
                             <div class="relative">
                                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-ink-400 text-sm">Rp</span>
                                 <input type="number" name="replacement_price" value="{{ old('replacement_price') }}" min="0"
                                     class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-ink-200 focus:border-primary-400 outline-none text-sm"
-                                    placeholder="Optional">
+                                    placeholder="{{ __('replacement_optional') }}">
                             </div>
-                            <p class="text-xs text-ink-400 mt-1">Leave empty = auto calculate</p>
+                            <p class="text-xs text-ink-400 mt-1">{{ __('replacement_auto_hint') }}</p>
                         </div>
                     </div>
                 </div>
@@ -319,23 +319,23 @@ const reader = new FileReader();
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-ink-100">
                     <h3 class="font-semibold text-ink-800 text-sm mb-4 flex items-center gap-2">
                         <span class="w-5 h-5 bg-primary-100 rounded-md flex items-center justify-center text-xs font-bold">4</span>
-                        Additional Options
+                        {{ __('additional_options') }}
                     </h3>
                     <div class="space-y-3">
                         <label class="flex items-center gap-3 cursor-pointer group">
                             <input type="checkbox" name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }}
                                 class="w-4 h-4 rounded text-primary-600 focus:ring-primary-400">
                             <div>
-                                <span class="text-sm font-medium text-ink-700 group-hover:text-ink-900">Featured Book</span>
-                                <p class="text-xs text-ink-400">Show on homepage</p>
+                                <span class="text-sm font-medium text-ink-700 group-hover:text-ink-900">{{ __('featured_book') }}</span>
+                                <p class="text-xs text-ink-400">{{ __('featured_book_desc') }}</p>
                             </div>
                         </label>
                         <label class="flex items-center gap-3 cursor-pointer group">
                             <input type="checkbox" name="is_active" value="1" {{ old('is_active', '1') ? 'checked' : '' }}
                                 class="w-4 h-4 rounded text-primary-600 focus:ring-primary-400">
                             <div>
-                                <span class="text-sm font-medium text-ink-700 group-hover:text-ink-900">Active Book</span>
-                                <p class="text-xs text-ink-400">Book can be borrowed by members</p>
+                                <span class="text-sm font-medium text-ink-700 group-hover:text-ink-900">{{ __('active_book') }}</span>
+                                <p class="text-xs text-ink-400">{{ __('active_book_desc') }}</p>
                             </div>
                         </label>
                     </div>
@@ -345,10 +345,10 @@ const reader = new FileReader();
                 <div class="flex items-center gap-3 pt-2">
                     <button type="submit" class="flex-1 sm:flex-none sm:px-8 py-3 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary-200 transition-all hover:-translate-y-0.5 text-sm flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        Save Book
+                        {{ __('save_book') }}
                     </button>
                     <a href="{{ route('admin.books.index') }}" class="flex-1 sm:flex-none sm:px-8 py-3 border border-ink-300 text-ink-600 font-semibold rounded-xl hover:bg-ink-50 transition-colors text-sm text-center">
-                        Cancel
+                        {{ __('cancel') }}
                     </a>
                 </div>
             </div>
@@ -366,11 +366,11 @@ function bookForm() {
             const file = event.target.files[0];
             if (file) {
                 if (file.size > 2 * 1024 * 1024) {
-                    alert('File size too large. Maximum 2MB.');
+                    alert('{{ __('file_size_too_large') }}');
                     return;
                 }
                 if (!file.type.startsWith('image/')) {
-                    alert('File must be an image.');
+                    alert('{{ __('file_must_be_image') }}');
                     return;
                 }
                 const reader = new FileReader();

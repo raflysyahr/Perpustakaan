@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', '404 - Page Not Found')
+@section('title', __('error_404_title'))
 
 @section('content')
 <div class="min-h-[70vh] flex items-center justify-center px-4">
@@ -10,13 +10,13 @@
             </svg>
         </div>
         <h1 class="text-4xl font-bold text-ink-900 mb-2">404</h1>
-        <p class="text-lg text-ink-600 mb-6">The page you are looking for could not be found</p>
+        <p class="text-lg text-ink-600 mb-6">{{ __('error_404_message') }}</p>
         <div class="flex items-center justify-center gap-3">
             <a href="{{ route('home') }}" class="px-6 py-3 bg-primary-500 text-white rounded-xl hover:bg-primary-600 transition-colors font-medium">
-                Back to Home
+                {{ __('error_back_home') }}
             </a>
             <a href="javascript:history.back()" class="px-6 py-3 border border-ink-300 text-ink-600 rounded-xl hover:bg-ink-50 transition-colors font-medium">
-                Previous Page
+                {{ __('error_previous_page') }}
             </a>
         </div>
     </div>

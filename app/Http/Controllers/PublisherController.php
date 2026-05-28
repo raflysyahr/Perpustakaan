@@ -44,6 +44,12 @@ class PublisherController extends Controller
         return redirect()->route('admin.publishers.index')->with('success', __('publisher_updated'));
     }
 
+    public function publicIndex()
+    {
+        $publishers = Publisher::withCount('books')->paginate(20);
+        return view('publishers.index', compact('publishers'));
+    }
+
     public function destroy(Publisher $publisher)
     {
         if ($publisher->books()->exists()) {

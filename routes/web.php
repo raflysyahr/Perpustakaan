@@ -31,7 +31,8 @@ use App\Http\Controllers\ReviewController;
 
 // Language Switcher
 Route::get('/lang/{locale}', function (string $locale) {
-    if (in_array($locale, ['en', 'id'])) {
+    $supported = array_keys(config('app.supported_locales', ['en' => [], 'id' => []]));
+    if (in_array($locale, $supported)) {
         session(['locale' => $locale]);
         app()->setLocale($locale);
     }
@@ -58,6 +59,7 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->midd
 // Public Routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/books', [BookController::class, 'index'])->name('books.index');
+Route::get('/books/fetch', [BookController::class, 'publicFetch'])->name('books.fetch');
 Route::get('/books/{book:slug}', [BookController::class, 'show'])->name('books.show');
 Route::get('/books/{book:slug}/ebook', [BookController::class, 'viewEbook'])->name('books.ebook')->middleware('auth');
 
@@ -168,6 +170,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 // Public Authors & Publishers
 Route::get('/authors', [AuthorController::class, 'publicIndex'])->name('authors.index');
+Route::get('/authors/fetch', [AuthorController::class, 'publicFetch'])->name('authors.fetch');
 Route::get('/publishers', [PublisherController::class, 'publicIndex'])->name('publishers.index');
 Route::get('/categories', [CategoryController::class, 'publicIndex'])->name('categories.index');
+Route::get('/categories/fetch', [CategoryController::class, 'publicFetch'])->name('categories.fetch');
 Route::get('/categories/{category:slug}', [CategoryController::class, 'publicShow'])->name('categories.show');

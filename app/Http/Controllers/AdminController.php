@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;;
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 use DB;
+use Illuminate\Support\Facades\Log;
 
 class AdminController extends Controller
 {
@@ -128,28 +129,32 @@ class AdminController extends Controller
         return view('admin.users.index', compact('users'));
     }
 
-    public function adminReviews(Request $request)
-    {
-        $query = \App\Models\Review::with(['user', 'book']);
+public function adminReviews(Request $request)
+{
+    $query = \App\Models\Review::with(['user', 'book.author'])
+        ->latest();
 
-        if ($request->search) {
-            $query->whereHas('book', function($q) use ($request) {
-                $q->where('title', 'like', "%{$request->search}%");
-            })->orWhereHas('user', function($q) use ($request) {
-                $q->where('name', 'like', "%{$request->search}%");
-            });
-        }
-
-        if ($request->filter === 'flagged') {
-            $query->where('is_flagged', true);
-        } elseif ($request->filter === 'normal') {
-            $query->where('is_flagged', false);
-        }
-
-        $reviews = $query->latest()->paginate(20);
-
-        return view('admin.reviews.index', compact('reviews'));
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->whereHas('book', fn($b) => $b->where('title', 'like', "%{$search}%"))
+              ->orWhereHas('user', fn($u) => $u->where('name', 'like', "%{$search}%")
+                                               ->orWhere('username', 'like', "%{$search}%"));
+        });
     }
+
+    if ($request->filter === 'flagged') {
+        $query->where('is_flagged', true);
+    } elseif ($request->filter === 'normal') {
+        $query->where('is_flagged', false);
+    }
+
+    $reviews      = $query->paginate(20)->withQueryString();
+    $totalReviews = \App\Models\Review::count();
+
+    return view('admin.reviews.index', compact('reviews', 'totalReviews'));
+}
+
 
     public function profile()
     {
@@ -171,7 +176,8 @@ class AdminController extends Controller
             'phone' => 'nullable|string|max:20',
             'address' => 'nullable|string|max:500',
             'avatar' => 'nullable|image|max:1024',
-            'password' => 'nullable|min:8|confirmed',
+            'old_password' => 'required_with:new_password|string',
+            'new_password' => 'nullable|min:8|different:old_password',
         ]);
 
         $data = $request->only(['name', 'phone', 'address']);
@@ -187,10 +193,18 @@ class AdminController extends Controller
             $data['avatar'] = $request->file('avatar')->store('avatars', 'public');
         }
 
-        if ($request->filled('password')) {
-            $data['password'] = Hash::make($request->password);
+        if ($request->filled('new_password')) {
+            if (!Hash::check($request->old_password, $admin->password)) {
+                Log::error("Old password incorrect");
+                return back()->with("error",__('current_password_incorrect'));
+                //withErrors(['old_password' => __('current_password_incorrect')]);
+            }
+
+            $data['password'] = Hash::make($request->new_password);
+            Log::info("Password correct");
         }
 
+        Log::info("Update profile");
         $admin->update($data);
 
         return back()->with('success', __('profile_updated'));

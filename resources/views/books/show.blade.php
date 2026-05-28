@@ -75,26 +75,8 @@
                 </p>
 
                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
-                    @php
-                    $totalBorrowers = \App\Models\BookLoan::where('book_id', $book->id)->whereIn('status', ['active', 'overdue', 'returned'])->count();
-                    if ($totalBorrowers > 1000) {
-                        $displayBorrowers = round($totalBorrowers / 1000, 1) . 'k+';
-                    } elseif ($totalBorrowers > 99) {
-                        $displayBorrowers = '99+';
-                    } else {
-                        $displayBorrowers = $totalBorrowers . " " . __("books_times_borrowed");
-                    }
-                    $details = [
-                        ['label' => __('books_detail_publisher'), 'value' => $book->publisher->name, 'html' => false],
-                        ['label' => __('books_detail_year'), 'value' => $book->publish_year, 'html' => false],
-                        ['label' => __('books_detail_language'), 'value' => $book->language, 'html' => false],
-                        ['label' => __('books_detail_pages'), 'value' => $book->total_pages ? $book->total_pages . ' ' . __('books_stock_format') : '—', 'html' => false],
-                        ['label' => __('books_detail_stock'), 'value' => __('books_available_stock', ['available' => $book->available_stock, 'total' => $book->stock]), 'html' => false],
-                        ['label' => __('books_detail_fine_per_day'), 'value' => 'Rp ' . number_format($book->late_fee_per_day, 0, ',', '.'), 'html' => false],
-                        ['label' => __('books_detail_replacement'), 'value' => 'Rp ' . number_format($book->replacement_price, 0, ',', '.'), 'html' => false],
-                        ['label' => __('books_detail_borrowed'), 'value' => '<span class="cursor-pointer hover:text-primary-600 transition-colors" title="Click for details" onclick="showBorrowersModal(' . $totalBorrowers . ')">' . $displayBorrowers . '</span>', 'html' => true],
-                    ];
-                    @endphp
+
+
                     @foreach($details as $detail)
                     <div class="bg-ink-50 rounded-xl p-3">
                         <p class="text-xs text-ink-400 mb-0.5">{{ $detail['label'] }}</p>
@@ -164,43 +146,20 @@
                         </div>
                     @else
                         {{-- User: Loan / Booking actions --}}
-                        @php
-                            $activeLoan = \App\Models\BookLoan::where('user_id', auth()->id())
-                                ->where('book_id', $book->id)
-                                ->whereIn('status', ['active', 'overdue'])
-                                ->first();
-
-                            $pendingRequest = \App\Models\LoanRequest::where('user_id', auth()->id())
-                                ->where('book_id', $book->id)
-                                ->where('status', 'pending')
-                                ->first();
-
-                            $userBooking = \App\Models\Booking::where('user_id', auth()->id())
-                                ->where('book_id', $book->id)
-                                ->whereIn('status', ['waiting', 'active'])
-                                ->first();
-
-                            $hasWaitingQueue = \App\Models\Booking::where('book_id', $book->id)
-                                ->where('status', 'waiting')
-                                ->exists();
-
-                            $inWishlist = \App\Models\Wishlist::where('user_id', auth()->id())
-                                ->where('book_id', $book->id)
-                                ->exists();
-                        @endphp
 
                         @if($activeLoan)
                             {{-- Case 1: User sedang meminjam buku ini --}}
                             <div class="space-y-3">
                                 <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl">
                                     <p class="text-sm text-blue-800 font-medium">{{ __('books_currently_borrowed') }}</p>
-                                    <p class="text-xs text-blue-600 mt-1">{{ __('books_due_date') }}: {{ $activeLoan->due_date->format('d M Y') }}</p>
+                                    <p class="text-xs text-blue-600 mt-1">{{ __('books_due_date') }}: {{ $activeLoan->due_date->format('d M Y') }} {{$activeLoan->canExtend() ? __('books_can_extend') : __('books_cannot_extend')}}</p>
                                     @if($activeLoan->is_extended)
                                         <p class="text-xs text-green-600 mt-1">✓ {{ __('books_extended_label') }} {{ $activeLoan->extended_at->format('d M') }}</p>
                                     @endif
                                 </div>
 
                                 @php $canExtend = $activeLoan->canExtend(); @endphp
+
 
                                 @if($canExtend)
                                     <form method="POST" action="{{ route('user.loan.extend', $activeLoan) }}">
@@ -215,9 +174,14 @@
                                     </div>
                                 @elseif($activeLoan->is_extended)
                                     <div class="p-2 bg-ink-50 border border-ink-200 rounded-xl text-center">
-                                        <span class="text-xs text-ink-500">{{ __('books_extension_limit') }}</span>
+                                        <span class="text-xs text-ink-500">{{ __('books_extension_limit') }} </span>
+                                    </div>
+                                @elseif($activeLoan->cooldownEndsAt())
+                                    <div class="p-2 bg-ink-50 border border-ink-200 rounded-xl text-center">
+                                        <span class="text-xs text-ink-500">{{ __('books_extension_cooldown')}}<br/> {{$activeLoan->cooldownEndsAt()->format('d M') }} </span>
                                     </div>
                                 @endif
+
                             </div>
 
                         @elseif($userBooking)

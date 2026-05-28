@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Publisher;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AdminTest extends TestCase
@@ -114,6 +115,40 @@ class AdminTest extends TestCase
             'id'   => $this->admin->id,
             'name' => 'Admin Baru',
         ]);
+    }
+
+    public function test_admin_can_update_password_with_correct_old_password()
+    {
+        $response = $this->actingAs($this->admin)
+            ->put(route('admin.profile.update'), [
+                'name'         => $this->admin->name,
+                'old_password' => 'password',
+                'new_password' => 'new-secure-pass-123',
+            ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->assertTrue(
+            Hash::check('new-secure-pass-123', $this->admin->fresh()->password)
+        );
+    }
+
+    public function test_admin_cannot_update_password_with_wrong_old_password()
+    {
+        $response = $this->actingAs($this->admin)
+            ->put(route('admin.profile.update'), [
+                'name'         => $this->admin->name,
+                'old_password' => 'wrong-password',
+                'new_password' => 'new-secure-pass-123',
+            ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasErrors(['old_password']);
+
+        $this->assertTrue(
+            Hash::check('password', $this->admin->fresh()->password)
+        );
     }
 
     // ─── ADMIN NOTIFICATIONS ─────────────────────────────────

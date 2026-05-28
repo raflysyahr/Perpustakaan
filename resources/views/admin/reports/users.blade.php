@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>User Report</title>
+    <title>{{ __('report_user') }}</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
         h1 { font-size: 18px; text-align: center; margin-bottom: 5px; }
@@ -30,9 +30,9 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">📚 LIBRARY<br>User Report</div>
+        <div class="logo">{{ __('report_user') }}</div>
         <div class="date">
-            Printed: {{ now()->format('d/m/Y H:i') }}
+            {{ __('report_printed', ['date' => now()->format('d/m/Y H:i')]) }}
         </div>
     </div>
 
@@ -40,37 +40,37 @@
         <div class="summary-grid">
             <div class="summary-item">
                 <div class="summary-value">{{ $totalUsers }}</div>
-                <div class="summary-label">TOTAL USERS</div>
+                <div class="summary-label">{{ __('report_total_users_summary') }}</div>
             </div>
             <div class="summary-item">
                 <div class="summary-value" style="color: #27ae60;">{{ $verifiedUsers }}</div>
-                <div class="summary-label">VERIFIED</div>
+                <div class="summary-label">{{ __('report_verified_summary') }}</div>
             </div>
             <div class="summary-item">
                 <div class="summary-value" style="color: #9b59b6;">{{ $adminUsers }}</div>
-                <div class="summary-label">ADMIN</div>
+                <div class="summary-label">{{ __('report_admin_summary') }}</div>
             </div>
         </div>
     </div>
 
     @if(isset($filters['role']) || isset($filters['verified']))
         <div class="filters">
-            <strong>Filter:</strong>
-            @if(isset($filters['role'])) Role = {{ ucfirst($filters['role']) }} @endif
-            @if(isset($filters['verified'])) Verified = {{ $filters['verified'] }} @endif
+            <strong>{{ __('report_filter') }}</strong>
+            @if(isset($filters['role'])) {{ __('report_filters_role', ['value' => ucfirst($filters['role'])]) }} @endif
+            @if(isset($filters['verified'])) {{ __('report_filters_verified', ['value' => $filters['verified']]) }} @endif
         </div>
     @endif
 
     <table>
         <thead>
             <tr>
-                <th>No</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Verified</th>
-                <th>Registration Date</th>
-                <th>Last Login</th>
+                <th>{{ __('th_no') }}</th>
+                <th>{{ __('th_name') }}</th>
+                <th>{{ __('auth_email') }}</th>
+                <th>{{ __('th_role') }}</th>
+                <th>{{ __('report_verified') }}</th>
+                <th>{{ __('th_registration_date') }}</th>
+                <th>{{ __('th_last_login') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -85,25 +85,25 @@
                         </span>
                     </td>
                     <td class="{{ $user->email_verified_at ? 'verified' : 'unverified' }}">
-                        {{ $user->email_verified_at ? '✓ Verified' : '✗ Unverified' }}
+                        {{ $user->email_verified_at ? __('report_verified') : __('report_unverified') }}
                     </td>
                     <td>{{ $user->created_at->format('d/m/Y') }}</td>
                     <td>{{ $user->last_login_at ? $user->last_login_at->format('d/m/Y H:i') : '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" style="text-align: center;">No user data</td>
+                    <td colspan="7" style="text-align: center;">{{ __('report_no_data', ['type' => 'user']) }}</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     <p style="text-align: right; font-weight: bold;">
-        Total: {{ $users->count() }} users
+        {{ __('report_total_users', ['count' => $users->count()]) }}
     </p>
 
     <div class="footer">
-        This report was printed automatically from the Library system
+        {{ __('report_auto_footer') }}
     </div>
 </body>
 </html>

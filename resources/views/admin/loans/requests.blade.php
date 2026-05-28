@@ -1,14 +1,14 @@
 {{-- resources/views/admin/loans/requests.blade.php --}}
 @extends('layouts.app')
-@section('title', 'Loan Requests')
+@section('title', __('loan_requests'))
 @php use Illuminate\Support\Str; @endphp
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <div class="mb-6">
-        <h1 class="font-display text-2xl font-bold text-ink-900">Loan Requests</h1>
-        <p class="text-ink-500 text-sm mt-0.5">Approve or reject member requests</p>
+        <h1 class="font-display text-2xl font-bold text-ink-900">{{ __('loan_requests') }}</h1>
+        <p class="text-ink-500 text-sm mt-0.5">{{ __('loan_requests_desc') }}</p>
     </div>
 
     {{-- Pending Requests --}}
@@ -18,7 +18,7 @@
     <div class="mb-8">
         <h2 class="font-semibold text-ink-800 text-sm mb-3 flex items-center gap-2">
             <span class="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
-            Pending Approval ({{ $pendingRequests->count() }})
+            {{ __('pending_approval_count', ['count' => $pendingRequests->count()]) }}
         </h2>
         <div class="space-y-3">
             @foreach($pendingRequests as $req)
@@ -35,7 +35,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <div class="min-w-0 flex-1">
                                 <p class="font-semibold text-ink-900 text-sm">{{ Str::limit($req->book->title, 9, '..') }}</p>
-                                <p class="text-xs text-ink-500">by {{ $req->book->author->name }}</p>
+                                <p class="text-xs text-ink-500">{{ __('by_author', ['name' => '']) }} {{ $req->book->author->name }}</p>
                             </div>
                             <div class="flex gap-1 flex-shrink-0 items-center">
                                 @if($req->book->isAvailable())
@@ -56,11 +56,11 @@
                             <span class="text-ink-400"><a>@</a>{{ $req->user->username }}</span>
                             <span>{{ $req->created_at->diffForHumans() }}</span>
                             <span class="{{ $req->book->isAvailable() ? 'text-emerald-600' : 'text-red-600' }}">
-                                {{ $req->book->isAvailable() ? 'Stock: '.$req->book->available_stock : 'Out of Stock' }}
+                                {{ $req->book->isAvailable() ? __('stock') . ': ' . $req->book->available_stock : __('out_of_stock') }}
                             </span>
-                            <span class="px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-medium">Pending</span>
+                            <span class="px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded font-medium">{{ __('status_pending') }}</span>
                             @if($req->book->requiresDeposit())
-                                <span class="text-amber-600 text-[10px]">⚠️ Deposit required</span>
+                                <span class="text-amber-600 text-[10px]">⚠️ {{ __('deposit_required') }}</span>
                             @endif
                         </div>
                     </div>
@@ -72,7 +72,7 @@
     @else
     <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-8 text-center mb-8">
         <div class="text-3xl mb-2">✅</div>
-        <p class="text-sm font-medium text-emerald-700">All requests have been processed!</p>
+        <p class="text-sm font-medium text-emerald-700">{{ __('all_requests_processed') }}</p>
     </div>
     @endif
 
@@ -80,15 +80,15 @@
     @php $processedRequests = \App\Models\LoanRequest::with(['user','book'])->whereIn('status',['approved','rejected'])->latest()->take(10)->get(); @endphp
     @if($processedRequests->isNotEmpty())
     <div>
-        <h2 class="font-semibold text-ink-800 text-sm mb-3">Request History</h2>
+        <h2 class="font-semibold text-ink-800 text-sm mb-3">{{ __('request_history') }}</h2>
         <div class="bg-white rounded-2xl shadow-sm border border-ink-100 overflow-x-scroll">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="bg-ink-50 text-left">
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Member</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Book</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Date</th>
-                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">Status</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">{{ __('th_member') }}</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">{{ __('th_book') }}</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">{{ __('th_date') }}</th>
+                        <th class="px-5 py-3 text-xs font-semibold text-ink-500 uppercase">{{ __('th_status') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-ink-100/20">
@@ -99,7 +99,7 @@
                         <td class="px-5 py-3 text-xs text-ink-500">{{ $req->updated_at->format('d M Y') }}</td>
                         <td class="px-4 py-3">
                             <span class="px-1 truncate  py-1 rounded-full text-xs font-semibold {{ $req->status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
-                                <a>{{ $req->status === 'approved' ? '✓ Approved' : '✕ Rejected' }}</a
+                                <a>{{ $req->status === 'approved' ? '✓ ' . __('approved') : '✕ ' . __('rejected') }}</a>>
                             </span>
                         </td>
                     </tr>

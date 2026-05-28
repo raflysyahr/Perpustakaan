@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Fine Report</title>
+    <title>{{ __('fine_report') }}</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
         h1 { font-size: 18px; text-align: center; margin-bottom: 5px; }
@@ -30,9 +30,9 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">📚 LIBRARY<br>Fine Report</div>
+        <div class="logo">{{ __('fine_report') }}</div>
         <div class="date">
-            Printed: {{ now()->format('d/m/Y H:i') }}
+            {{ __('report_printed', ['date' => now()->format('d/m/Y H:i')]) }}
         </div>
     </div>
 
@@ -40,25 +40,25 @@
         <div class="summary-grid">
             <div class="summary-item">
                 <div class="summary-value total">Rp {{ number_format($totalFines, 0, ',', '.') }}</div>
-                <div class="summary-label">TOTAL FINES</div>
+                <div class="summary-label">{{ __('report_total_fines_summary') }}</div>
             </div>
             <div class="summary-item">
                 <div class="summary-value paid-color">Rp {{ number_format($paidFines, 0, ',', '.') }}</div>
-                <div class="summary-label">PAID</div>
+                <div class="summary-label">{{ __('report_paid_summary') }}</div>
             </div>
             <div class="summary-item">
                 <div class="summary-value unpaid-color">Rp {{ number_format($unpaidFines, 0, ',', '.') }}</div>
-                <div class="summary-label">UNPAID</div>
+                <div class="summary-label">{{ __('report_unpaid_summary') }}</div>
             </div>
         </div>
     </div>
 
     @if(isset($filters['paid']) || isset($filters['date_from']))
         <div class="filters">
-            <strong>Filter:</strong>
-            @if(isset($filters['paid'])) Status = {{ $filters['paid'] === 'paid' ? 'Paid' : 'Unpaid' }} @endif
+            <strong>{{ __('report_filter') }}</strong>
+            @if(isset($filters['paid'])) {{ __('report_filters_status', ['value' => $filters['paid'] === 'paid' ? __('report_status_paid') : __('report_status_unpaid')]) }} @endif
             @if(isset($filters['date_from']) && isset($filters['date_to']))
-                Period: {{ $filters['date_from'] }} - {{ $filters['date_to'] }}
+                {{ __('report_period', ['from' => $filters['date_from'], 'to' => $filters['date_to']]) }}
             @endif
         </div>
     @endif
@@ -66,14 +66,14 @@
     <table>
         <thead>
             <tr>
-                <th>No</th>
-                <th>User</th>
-                <th>Email</th>
-                <th>Book</th>
-                <th>Loan Date</th>
-                <th>Return Date</th>
-                <th>Fine Amount</th>
-                <th>Status</th>
+                <th>{{ __('th_no') }}</th>
+                <th>{{ __('report_user') }}</th>
+                <th>{{ __('auth_email') }}</th>
+                <th>{{ __('th_book') }}</th>
+                <th>{{ __('th_loan_date') }}</th>
+                <th>{{ __('th_return_date') }}</th>
+                <th>{{ __('th_fine_amount') }}</th>
+                <th>{{ __('th_status') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -88,26 +88,26 @@
                     <td>Rp {{ number_format($fine->fine_amount, 0, ',', '.') }}</td>
                     <td>
                         @if($fine->fine_paid)
-                            <span class="paid">Paid</span>
+                            <span class="paid">{{ __('report_status_paid') }}</span>
                         @else
-                            <span class="unpaid">Unpaid</span>
+                            <span class="unpaid">{{ __('report_status_unpaid') }}</span>
                         @endif
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" style="text-align: center;">No fine data</td>
+                    <td colspan="8" style="text-align: center;">{{ __('report_no_data', ['type' => 'fine']) }}</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     <p style="text-align: right; font-weight: bold;">
-        Total: {{ $fines->count() }} fine transactions
+        {{ __('report_total_fines', ['count' => $fines->count()]) }}
     </p>
 
     <div class="footer">
-        This report was printed automatically from the Library system
+        {{ __('report_auto_footer') }}
     </div>
 </body>
 </html>

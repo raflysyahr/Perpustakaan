@@ -8,6 +8,7 @@ use App\Models\BookLoan;
 use App\Services\BadWordService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ReviewController extends Controller
 {
@@ -20,36 +21,44 @@ class ReviewController extends Controller
 
         $user = Auth::user();
 
-        $hasReturned = BookLoan::where('user_id', $user->id)
-            ->where('book_id', $book->id)
-            ->where('status', 'returned')
-            ->exists();
+        try {
+            DB::transaction(function () use ($request, $book, $user) {
+                // Lock row buku agar tidak ada dua review masuk bersamaan untuk buku yang sama
+                Book::lockForUpdate()->findOrFail($book->id);
 
-        if (!$hasReturned) {
-            return back()->with('error', __('review_only_for_borrowers'));
+                $hasReturned = BookLoan::where('user_id', $user->id)
+                    ->where('book_id', $book->id)
+                    ->where('status', 'returned')
+                    ->exists();
+
+                if (!$hasReturned) {
+                    throw new \Exception(__('review_only_for_borrowers'));
+                }
+
+                $exists = Review::where('user_id', $user->id)
+                    ->where('book_id', $book->id)
+                    ->exists();
+
+                if ($exists) {
+                    throw new \Exception(__('already_reviewed_book'));
+                }
+
+                $isFlagged = (new BadWordService())->containsBadWord($request->review ?? '');
+
+                Review::create([
+                    'user_id'    => $user->id,
+                    'book_id'    => $book->id,
+                    'rating'     => $request->rating,
+                    'review'     => $request->review,
+                    'is_flagged' => $isFlagged,
+                ]);
+            });
+
+            return back()->with('success', __('review_saved'));
+
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
         }
-
-        $exists = Review::where('user_id', $user->id)
-            ->where('book_id', $book->id)
-            ->exists();
-
-        if ($exists) {
-            return back()->with('error', __('already_reviewed_book'));
-        }
-
-
-        $isFlagged = (new BadWordService())->containsBadWord($request->review ?? '');
-
-
-        Review::create([
-            'user_id' => $user->id,
-            'book_id' => $book->id,
-            'rating' => $request->rating,
-            'review' => $request->review,
-            'is_flagged' => $isFlagged,
-        ]);
-
-        return back()->with('success', __('review_saved'));
     }
 
     public function update(Request $request, Review $review)
@@ -62,12 +71,12 @@ class ReviewController extends Controller
             'rating' => 'required|integer|min:1|max:5',
             'review' => 'nullable|string|max:500',
         ]);
-        $badWordService = new BadWordService();
-        $isFlagged = $badWordService->containsBadWord($request->review ?? '');
+
+        $isFlagged = (new BadWordService())->containsBadWord($request->review ?? '');
 
         $review->update([
-            'rating' => $request->rating,
-            'review' => $request->review,
+            'rating'     => $request->rating,
+            'review'     => $request->review,
             'is_flagged' => $isFlagged,
         ]);
 
@@ -85,3 +94,4 @@ class ReviewController extends Controller
         return back()->with('success', __('review_deleted'));
     }
 }
+

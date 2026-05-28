@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Complete</title>
+    <title>{{ __('setup_title_complete') }}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -68,13 +68,13 @@
         <span></span><span></span><span></span>
     </div>
 
-    <h1>Installation Complete!</h1>
-    <p>Application configured successfully and ready to use.<br>
-       Database connected and admin account has been created.</p>
+    <h1>{{ __('setup_install_complete') }}</h1>
+    <p>{{ __('setup_install_desc_1') }}<br>
+       {{ __('setup_install_desc_2') }}</p>
 
     <div class="btn-row">
-        <a href="/" class="btn-primary">Open Application →</a>
-        <a href="/login" class="btn-outline">Login</a>
+        <a href="/" class="btn-primary">{{ __('setup_open_app') }}</a>
+        <a href="/login" class="btn-outline">{{ __('auth_login_button') }}</a>
     </div>
 </div>
 </body>

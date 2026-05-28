@@ -111,6 +111,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Supported Locales
+    |--------------------------------------------------------------------------
+    |
+    | Daftar bahasa yang didukung aplikasi. Setiap entry memiliki:
+    | - 'name'   : Nama bahasa dalam bahasa Inggris
+    | - 'native' : Nama bahasa dalam bahasa aslinya
+    |
+    | Untuk menambah bahasa baru:
+    | 1. Tambah entry di array ini
+    | 2. Buat file lang/{locale}.json
+    | 3. Selesai
+    |
+    */
+
+    'supported_locales' => [
+        'en' => ['name' => 'English', 'native' => 'English'],
+        'id' => ['name' => 'Indonesian', 'native' => 'Bahasa Indonesia'],
+        'ja' => ['name' => 'Japanese', 'native' => '日本語'],
+        'ko' => ['name' => 'Korean', 'native' => '한국어'],
+        'ms' => ['name' => 'Malay', 'native' => 'Bahasa Melayu'],
+        'zh' => ['name' => 'Chinese', 'native' => '中文'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Encryption Key
     |--------------------------------------------------------------------------
     |

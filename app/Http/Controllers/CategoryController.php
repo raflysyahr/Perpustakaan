@@ -42,6 +42,43 @@ class CategoryController extends Controller
         return redirect()->route('admin.categories.index')->with('success', __('category_updated'));
     }
 
+    public function publicIndex()
+    {
+        $categories = Category::withCount('books')->orderBy('name')->paginate(6);
+        return view('categories.index', compact('categories'));
+    }
+
+    public function publicFetch(Request $request)
+    {
+        $categories = Category::withCount('books')->orderBy('name')
+            ->paginate(min(24, max(1, $request->integer('per_page', 6))));
+
+        return response()->json([
+            'data' => $categories->through(fn($cat) => [
+                'id'          => $cat->id,
+                'name'        => $cat->name,
+                'slug'        => $cat->slug,
+                'color'       => $cat->color,
+                'description' => $cat->description,
+                'books_count' => $cat->books_count,
+            ])->values(),
+            'pagination' => [
+                'current_page' => $categories->currentPage(),
+                'last_page'    => $categories->lastPage(),
+                'per_page'     => $categories->perPage(),
+                'total'        => $categories->total(),
+                'from'         => $categories->firstItem(),
+                'to'           => $categories->lastItem(),
+            ],
+        ]);
+    }
+
+    public function publicShow(Category $category)
+    {
+        $books = $category->books()->with(['author', 'category'])->paginate(4);
+        return view('categories.show', compact('category', 'books'));
+    }
+
     public function destroy(Category $category)
     {
         if ($category->books()->exists()) {

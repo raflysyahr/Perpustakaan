@@ -8,7 +8,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Database Configuration</title>
+    <title>{{ __('setup_title_db') }}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -109,9 +109,9 @@
 <body>
 <div class="card">
     <div class="card-header">
-        <div class="step-badge">Step 1 of 3</div>
-        <h1>Database Configuration</h1>
-        <p>Enter MySQL database connection details.</p>
+        <div class="step-badge">{{ __('setup_step_1_of_3') }}</div>
+        <h1>{{ __('setup_db_config') }}</h1>
+        <p>{{ __('setup_db_desc') }}</p>
     </div>
     <div class="card-body">
         <div class="steps">
@@ -133,33 +133,33 @@
 
             <div class="form-group row">
                 <div>
-                    <label>Host</label>
+                    <label>{{ __('setup_host') }}</label>
                     <input type="text" name="db_host" value="{{ old('db_host', '127.0.0.1') }}" required>
                 </div>
                 <div>
-                    <label>Port</label>
+                    <label>{{ __('setup_port') }}</label>
                     <input type="text" name="db_port" value="{{ old('db_port', '3306') }}" required>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Database Name</label>
-                <input type="text" name="db_database" value="{{ old('db_database') }}" placeholder="database_name" required>
+                <label>{{ __('setup_db_name') }}</label>
+                <input type="text" name="db_database" value="{{ old('db_database') }}" placeholder="{{ __('setup_db_name_placeholder') }}" required>
             </div>
 
             <div class="form-group">
-                <label>Username</label>
+                <label>{{ __('setup_username_label') }}</label>
                 <input type="text" name="db_username" value="{{ old('db_username', 'root') }}" required>
             </div>
 
             <div class="form-group">
-                <label>Password <span class="hint">(leave empty if none)</span></label>
+                <label>{{ __('setup_password_label') }} <span class="hint">({{ __('setup_password_empty_hint') }})</span></label>
                 <input type="password" name="db_password" placeholder="••••••••">
             </div>
 
             <div class="btn-row">
-                <button type="submit" id="submit-btn" class="btn-primary">Save & Continue →</button>
-                <button type="button" class="btn-outline" onclick="testConn()">Test</button>
+                <button type="submit" id="submit-btn" class="btn-primary">{{ __('setup_save_continue') }}</button>
+                <button type="button" class="btn-outline" onclick="testConn()">{{ __('setup_test') }}</button>
             </div>
         </form>
     </div>
@@ -174,7 +174,7 @@ form.addEventListener('submit', async function(e) {
     e.preventDefault();
     
     btn.disabled = true;
-    btn.textContent = 'Processing...';
+    btn.textContent = '{{ __("setup_processing") }}';
     testResult.style.display = 'none';
 
     const formData = new FormData(form);
@@ -193,13 +193,13 @@ form.addEventListener('submit', async function(e) {
             }
         } else {
             const errorData = await res.json();
-            showError(errorData.message || errorData.errors?.db_host?.[0] || 'An error occurred');
+            showError(errorData.message || errorData.errors?.db_host?.[0] || '{{ __("setup_error_occurred") }}');
             btn.disabled = false;
-            btn.textContent = 'Save & Continue →';
+            btn.textContent = '{{ __("setup_save_continue") }}';
         }
     } catch (err) {
         // Connection error - server restart
-        btn.textContent = 'Waiting for server...';
+        btn.textContent = '{{ __("setup_waiting_server") }}';
         
         await new Promise(r => setTimeout(r, 3000));
         
@@ -209,16 +209,16 @@ form.addEventListener('submit', async function(e) {
                 window.location.href = '{{ route("setup.admin") }}';
             }
         } catch {
-            showError('Cannot connect to server. Please try again.');
+            showError('{{ __("setup_cannot_connect") }}');
             btn.disabled = false;
-            btn.textContent = 'Save & Continue →';
+            btn.textContent = '{{ __("setup_save_continue") }}';
         }
     }
 });
 
 async function testConn() {
     const btn = event.target;
-    testResult.textContent = '...';
+    testResult.textContent = '{{ __("setup_test_connecting") }}';
     testResult.style.display = 'block';
     testResult.className = 'alert';
     btn.disabled = true;
@@ -233,7 +233,7 @@ async function testConn() {
         testResult.textContent = (json.success ? '✓ ' : '✗ ') + json.message;
     } catch (e) {
         testResult.className = 'alert alert-error';
-        testResult.textContent = 'Failed to connect to server.';
+        testResult.textContent = '{{ __("setup_connection_failed") }}';
     }
 
     btn.disabled = false;

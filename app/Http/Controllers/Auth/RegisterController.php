@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
+use Lunaweb\RecaptchaV3\Facades\RecaptchaV3;
 
 class RegisterController extends Controller
 {
@@ -21,14 +22,16 @@ class RegisterController extends Controller
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users',
             'password' => 'required|min:8|confirmed',
-            'human' => 'accepted',
-        ], [
-            'human.accepted' => __('auth_not_robot'),
+            'g-recaptcha-response' => 'required|recaptchav3:login,0.7',
+        ],[
+            'g-recaptcha-response.required' => __('recaptcha_token_missing'),
+            'g-recaptcha-response.recaptchav3' => __('recaptcha_verification_failed'),
         ]);
 
-        if ($request->filled('bot_check')) {
-            return back()->withErrors(['email' => __('access_denied')]);
-        }
+
+
+
+
 
         $formTime = $request->input('form_time', 0);
         if (time() - $formTime < 3) {

@@ -1,5 +1,6 @@
-@if(config('asset.mode') === 'online')
-    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-@else
-    <script src="{{ asset('build/assets/alpinejs.min.js') }}"></script>
-@endif
+<script
+    defer
+    src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"
+    integrity="sha384-X9kJyAubVxnP0hcA+AMMs21U445qsnqhnUF8EBlEpP3a42Kh/JwWjlv2ZcvGfphb"
+    crossorigin="anonymous">
+</script>

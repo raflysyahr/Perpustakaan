@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $book->title }} - Ebook Reader</title>
+    <title>{{ $book->title }} - {{ __('ebook_reader') }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
 
     {{--
@@ -62,19 +62,19 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                         </svg>
-                        <span>Back</span>
+                        <span>{{ __('ebook_back') }}</span>
                     </a>
                     <div class="h-4 w-px bg-ink-200"></div>
                     <div>
                         <h1 class="text-sm font-semibold text-ink-900 truncate max-w-[150px] sm:max-w-[200px]">
                             {{ $book->title }}
                         </h1>
-                        <p class="text-xs text-ink-500">{{ $book->author->name ?? 'Unknown' }}</p>
+                        <p class="text-xs text-ink-500">{{ $book->author->name ?? __('ebook_unknown') }}</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="text-xs sm:text-sm text-ink-600">
-                        📄 <span id="pageCount">-</span> pages
+                        📄 <span id="pageCount">-</span> {{ __('ebook_pages_label') }}
                     </span>
                     {{-- Download button removed for security --}}
                 </div>
@@ -110,7 +110,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                       d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
             </svg>
-            <p class="text-xs sm:text-sm text-ink-500">Loading PDF...</p>
+            <p class="text-xs sm:text-sm text-ink-500">{{ __('ebook_loading') }}</p>
         </div>
     </div>
 
@@ -206,7 +206,7 @@
                 // Label halaman — dipertahankan dari kode lama
                 const pageLabel = document.createElement('div');
                 pageLabel.className = 'text-xs sm:text-sm text-ink-400 mb-1 sm:mb-2 select-none';
-                pageLabel.textContent = 'Page ' + i + ' of ' + pdf.numPages;
+                pageLabel.textContent = '{{ __("ebook_page_of") }}'.replace(':page', i).replace(':total', pdf.numPages);
 
                 // Canvas — class & style dipertahankan dari kode lama
                 const canvas = document.createElement('canvas');
@@ -228,7 +228,7 @@
         } catch (error) {
             // Error handler — dipertahankan style dari kode lama
             loadingEl.innerHTML =
-                '<p class="text-red-500 text-sm select-none">Failed to load PDF</p>';
+                '<p class="text-red-500 text-sm select-none">' + '{{ __("ebook_failed") }}' + '</p>';
             console.error('PDF load error:', error);
         }
     </script>

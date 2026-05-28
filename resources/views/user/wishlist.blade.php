@@ -1,22 +1,22 @@
 {{-- resources/views/user/wishlist.blade.php --}}
 @extends('layouts.app')
-@section('title', 'My Wishlist')
+@section('title', __('wishlist_page_title'))
 
 @section('content')
 <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
     <div class="mb-6">
-        <h1 class="font-display text-2xl font-bold text-ink-900">My Wishlist</h1>
-        <p class="text-ink-500 text-sm mt-1">Books you want to borrow next</p>
+        <h1 class="font-display text-2xl font-bold text-ink-900">{{ __('wishlist_page_title') }}</h1>
+        <p class="text-ink-500 text-sm mt-1">{{ __('wishlist_description') }}</p>
     </div>
 
     @if($wishlists->isEmpty())
     <div class="bg-white rounded-2xl p-12 text-center border border-ink-100">
         <div class="text-5xl mb-3">💝</div>
-        <h3 class="font-semibold text-ink-700 mb-1">Wishlist is empty</h3>
-        <p class="text-sm text-ink-400 mb-4">Add books you want to borrow</p>
+        <h3 class="font-semibold text-ink-700 mb-1">{{ __('wishlist_empty') }}</h3>
+        <p class="text-sm text-ink-400 mb-4">{{ __('wishlist_empty_desc') }}</p>
         <a href="{{ route('books.index') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-primary-500 text-white text-sm font-medium rounded-xl hover:bg-primary-600 transition-colors">
-            Explore Books
+            {{ __('wishlist_explore') }}
         </a>
     </div>
     @else
@@ -43,7 +43,7 @@
                     </span>
                     <form method="POST" action="{{ route('user.wishlist.remove', $wishlist) }}">
                         @csrf @method('DELETE')
-                        <button type="submit" class="text-xs text-red-500 hover:text-red-700">Remove</button>
+                        <button type="submit" class="text-xs text-red-500 hover:text-red-700">{{ __('wishlist_remove') }}</button>
                     </form>
                 </div>
             </div>

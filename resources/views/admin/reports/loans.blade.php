@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Loan Report</title>
+    <title>{{ __('loan_report') }}</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; margin: 20px; }
         h1 { font-size: 18px; text-align: center; margin-bottom: 5px; }
@@ -25,34 +25,34 @@
 </head>
 <body>
     <div class="header">
-        <div class="logo">📚 LIBRARY<br>Loan Report</div>
+        <div class="logo">{{ __('loan_report') }}</div>
         <div class="date">
-           Printed: {{ now()->format('d/m/Y H:i') }}<br>
+           {{ __('report_printed', ['date' => now()->format('d/m/Y H:i')]) }}<br>
            @if(isset($filters['date_from']) && isset($filters['date_to']))
-                Period: {{ $filters['date_from'] }} - {{ $filters['date_to'] }}
+                {{ __('report_period', ['from' => $filters['date_from'], 'to' => $filters['date_to']]) }}
             @else
-                All Data
+                {{ __('report_all_data') }}
             @endif
         </div>
     </div>
 
     @if(isset($filters['status']) && $filters['status'] !== 'all')
         <div class="filters">
-            <strong>Filter:</strong> Status = {{ ucfirst($filters['status']) }}
+            <strong>{{ __('report_filter') }}</strong> {{ __('report_filters_status', ['value' => ucfirst($filters['status'])]) }}
         </div>
     @endif
 
     <table>
         <thead>
             <tr>
-                <th>No</th>
-                <th>User</th>
-                <th>Email</th>
-                <th>Book</th>
-                <th>Loan Date</th>
-                <th>Due Date</th>
-                <th>Return Date</th>
-                <th>Status</th>
+                <th>{{ __('th_no') }}</th>
+                <th>{{ __('report_user') }}</th>
+                <th>{{ __('auth_email') }}</th>
+                <th>{{ __('th_book') }}</th>
+                <th>{{ __('th_loan_date') }}</th>
+                <th>{{ __('th_due_date') }}</th>
+                <th>{{ __('th_return_date') }}</th>
+                <th>{{ __('th_status') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -68,29 +68,29 @@
                     <td>
                         <span class="status status-{{ $loan->status }}">
                             @switch($loan->status)
-                                @case('pending') Pending @break
-                                @case('active') Active @break
-                                @case('overdue') Overdue @break
-                                @case('returned') Returned @break
-                                @case('cancelled') Cancelled @break
+                                @case('pending') {{ __('status_pending') }} @break
+                                @case('active') {{ __('status_active') }} @break
+                                @case('overdue') {{ __('status_overdue') }} @break
+                                @case('returned') {{ __('status_returned') }} @break
+                                @case('cancelled') {{ __('report_cancelled') }} @break
                             @endswitch
                         </span>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="8" style="text-align: center;">No loan data</td>
+                    <td colspan="8" style="text-align: center;">{{ __('report_no_data', ['type' => 'loan']) }}</td>
                 </tr>
             @endforelse
         </tbody>
     </table>
 
     <p style="text-align: right; font-weight: bold;">
-        Total: {{ $loans->count() }} loans
+        {{ __('report_total_loans', ['count' => $loans->count()]) }}
     </p>
 
     <div class="footer">
-        This report was printed automatically from the Library system
+        {{ __('report_auto_footer') }}
     </div>
 </body>
 </html>

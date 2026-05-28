@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Lunaweb\RecaptchaV3\Facades\RecaptchaV3;
+use Illuminate\Support\Facades\Http;
 
+use Illuminate\Support\Facades\Log;
 class LoginController extends Controller
 {
     public function showLoginForm()
@@ -14,22 +17,18 @@ class LoginController extends Controller
 
     public function login(Request $request)
     {
+
+
         $request->validate([
             'login' => 'required',
             'password' => 'required',
-            'human' => 'accepted',
+            'g-recaptcha-response' => 'required|recaptchav3:login,0.7',
         ], [
-            'human.accepted' => __('auth_not_robot'),
+            'g-recaptcha-response.required'    => __('recaptcha_token_missing'),
+            'g-recaptcha-response.recaptchav3' => __('recaptcha_verification_failed'),
         ]);
 
-        if ($request->filled('bot_check')) {
-            return back()->withErrors(['login' => __('access_denied')]);
-        }
 
-        $formTime = $request->input('form_time', 0);
-        if (time() - $formTime < 3) {
-            return back()->withErrors(['login' => __('too_fast')]);
-        }
 
         $ip = $request->ip();
         $ipKey = 'login_ip:' . $ip;

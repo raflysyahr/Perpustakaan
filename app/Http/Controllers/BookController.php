@@ -5,6 +5,10 @@ use App\Models\Book;
 use App\Models\Author;
 use App\Models\Publisher;
 use App\Models\Category;
+use App\Models\BookLoan;
+use App\Models\LoanRequest;
+use App\Models\Booking;
+use App\Models\Wishlist;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -47,12 +51,56 @@ class BookController extends Controller
         if ($request->available) $query->where('available_stock', '>', 0);
         if ($request->risk) $query->where('risk_level', $request->risk);
 
-        $books = $query->paginate(12)->withQueryString();
+        $books = $query->paginate(4)->withQueryString();
         $categories = Category::all();
         $authors = Author::all();
         $publishers = Publisher::all();
 
         return view('books.index', compact('books', 'categories', 'authors', 'publishers'));
+    }
+
+    public function publicFetch(Request $request)
+    {
+        $query = Book::with(['author', 'publisher', 'category'])->where('is_active', true);
+
+        if ($request->search) {
+            $query->where(function($q) use ($request) {
+                $q->where('title', 'like', "%{$request->search}%")
+                  ->orWhereHas('author', fn($a) => $a->where('name', 'like', "%{$request->search}%"))
+                  ->orWhereHas('publisher', fn($p) => $p->where('name', 'like', "%{$request->search}%"))
+                  ->orWhere('isbn', 'like', "%{$request->search}%");
+            });
+        }
+        if ($request->category) $query->where('category_id', $request->category);
+        if ($request->author) $query->where('author_id', $request->author);
+        if ($request->publisher) $query->where('publisher_id', $request->publisher);
+        if ($request->available) $query->where('available_stock', '>', 0);
+        if ($request->risk) $query->where('risk_level', $request->risk);
+
+        $perPage = $request->integer('per_page', 12);
+        $books = $query->paginate(min($perPage, 48))->withQueryString();
+
+        return response()->json([
+            'data' => $books->through(fn($book) => [
+                'id' => $book->id,
+                'title' => $book->title,
+                'slug' => $book->slug,
+                'cover_url' => $book->cover_url,
+                'available_stock' => $book->available_stock,
+                'risk_level' => $book->risk_level,
+                'risk_label' => $book->risk_label,
+                'author' => $book->author ? ['id' => $book->author->id, 'name' => $book->author->name] : null,
+                'category' => $book->category ? ['id' => $book->category->id, 'name' => $book->category->name, 'color' => $book->category->color] : null,
+            ])->values(),
+            'pagination' => [
+                'current_page' => $books->currentPage(),
+                'last_page' => $books->lastPage(),
+                'per_page' => $books->perPage(),
+                'total' => $books->total(),
+                'from' => $books->firstItem(),
+                'to' => $books->lastItem(),
+            ],
+        ]);
     }
 
     public function adminSearch(Request $request)
@@ -127,7 +175,54 @@ class BookController extends Controller
             $averageRating = round($reviews->avg('rating'), 1);
         }
 
-        return view('books.show', compact('book', 'relatedBooks', 'userReview', 'hasReturned', 'reviews', 'averageRating'));
+
+            $totalBorrowers = BookLoan::where('book_id', $book->id)->whereIn('status', ['active', 'overdue', 'returned'])->count();
+
+            if ($totalBorrowers > 1000) {
+                        $displayBorrowers = round($totalBorrowers / 1000, 1) . 'k+';
+                    } elseif ($totalBorrowers > 99) {
+                        $displayBorrowers = '99+';
+                    } else {
+                        $displayBorrowers = $totalBorrowers . " " . __("books_times_borrowed");
+                    }
+                    $details = [
+                        ['label' => __('books_detail_publisher'), 'value' => $book->publisher->name, 'html' => false],
+                        ['label' => __('books_detail_year'), 'value' => $book->publish_year, 'html' => false],
+                        ['label' => __('books_detail_language'), 'value' => $book->language, 'html' => false],
+                        ['label' => __('books_detail_pages'), 'value' => $book->total_pages ? $book->total_pages . ' ' . __('books_stock_format') : '—', 'html' => false],
+                        ['label' => __('books_detail_stock'), 'value' => __('books_available_stock', ['available' => $book->available_stock, 'total' => $book->stock]), 'html' => false],
+                        ['label' => __('books_detail_fine_per_day'), 'value' => 'Rp ' . number_format($book->late_fee_per_day, 0, ',', '.'), 'html' => false],
+                        ['label' => __('books_detail_replacement'), 'value' => 'Rp ' . number_format($book->replacement_price, 0, ',', '.'), 'html' => false],
+                        ['label' => __('books_detail_borrowed'), 'value' => '<span class="cursor-pointer hover:text-primary-600 transition-colors" title="Click for details" onclick="showBorrowersModal(' . $totalBorrowers . ')">' . $displayBorrowers . '</span>', 'html' => true],];
+
+
+        if (auth()->check()) {
+            $activeLoan = BookLoan::where('user_id', auth()->id())
+                ->where('book_id', $book->id)
+                ->whereIn('status', ['active', 'overdue'])
+                ->first();
+            $pendingRequest = LoanRequest::where('user_id', auth()->id())
+                ->where('book_id', $book->id)
+                ->where('status', 'pending')
+                ->first();
+
+            $userBooking = Booking::where('user_id', auth()->id())
+                ->where('book_id', $book->id)
+                ->whereIn('status', ['waiting', 'active'])
+                ->first();
+            $hasWaitingQueue = Booking::where('book_id', $book->id)
+                ->where('status', 'waiting')
+                 ->exists();
+            $inWishlist = Wishlist::where('user_id', auth()->id())
+                ->where('book_id', $book->id)
+                ->exists();
+
+            return view('books.show', compact('book', 'relatedBooks', 'userReview', 'hasReturned', 'reviews', 'averageRating','totalBorrowers','activeLoan','pendingRequest','userBooking','hasWaitingQueue','inWishlist','displayBorrowers','details'));
+
+        }else{
+            return view('books.show', compact('book', 'relatedBooks', 'userReview', 'hasReturned', 'reviews', 'averageRating','totalBorrowers','displayBorrowers','details'));
+
+        }
     }
 
     // Admin methods
@@ -216,24 +311,11 @@ class BookController extends Controller
     }
 }
 
-        // Use manual input or auto-detect
- /**       if ($request->filled('ebook_pages')) {
-            $data['ebook_pages'] = $request->ebook_pages;
-        } elseif (isset($data['ebook_file'])) {
-            $filename = $data['ebook_file'];
-            $pdfPath = storage_path('app/' . $filename);
-            if (file_exists($pdfPath)) {
-                $pdfContent = file_get_contents($pdfPath);
-                preg_match_all('/\/Type\s*\/Page/', $pdfContent, $matches);
-                $data['ebook_pages'] = !empty($matches[0]) ? count($matches[0]) : null;
-            }elseif (file_exists($pdfPath)) {
-                // PDF > 5MB — pakai input manual, null kalau tidak diisi
-                $data['ebook_pages'] = $request->filled('ebook_pages')
-        $        ? (int) $request->ebook_pages
-$             : null;
-            }
-        }
-  */
+
+
+
+
+
         Log::info('Book STORE - Request all: ', $request->all());
         Log::info('Book STORE - ebook_pages: ', [$request->input('ebook_pages') ?? 'null']);
 
@@ -356,20 +438,7 @@ public function update(Request $request, Book $book)
             : null;
     }
 }
-	/**elseif (isset($data['ebook_file'])) {
-            $filename = $data['ebook_file'];
-            $pdfPath = storage_path('app/' . $filename);
-            if (file_exists($pdfPath)) {
-                $pdfContent = file_get_contents($pdfPath);
-                preg_match_all('/\/Type\s*\/Page/', $pdfContent, $matches);
-                $data['ebook_pages'] = !empty($matches[0]) ? count($matches[0]) : null;
-            }elseif (file_exists($pdfPath)) {
-        // PDF > 5MB — pakai input manual, null kalau tidak diisi
-        $data['ebook_pages'] = $request->filled('ebook_pages')
-            ? (int) $request->ebook_pages
-            : null;
-    }
-	}*/
+
 
         Log::info('Book UPDATE - Request all: ', $request->all());
         Log::info('Book UPDATE - ebook_pages via input(): ', [$request->input('ebook_pages')]);

@@ -7,7 +7,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setup — Application Settings</title>
+    <title>{{ __('setup_title_settings') }}</title>
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -118,9 +118,9 @@
 <body>
 <div class="card">
     <div class="card-header">
-        <div class="step-badge">Step 3 of 4</div>
-        <h1>Application Settings</h1>
-        <p>Application name and logo. Leave empty to use defaults.</p>
+        <div class="step-badge">{{ __('setup_step_3_of_4') }}</div>
+        <h1>{{ __('setup_app_settings') }}</h1>
+        <p>{{ __('setup_app_settings_desc') }}</p>
     </div>
     <div class="card-body">
         <div class="steps">
@@ -142,35 +142,35 @@
             @csrf
 
             <div class="form-group">
-                <label>Application Name <span class="hint">(leave empty for default: Library)</span></label>
-                <input type="text" name="app_name" value="{{ old('app_name') }}" placeholder="Library">
+                <label>{{ __('setup_app_name') }} <span class="hint">({{ __('setup_app_name_hint') }})</span></label>
+                <input type="text" name="app_name" value="{{ old('app_name') }}" placeholder="{{ __('setup_app_name_placeholder') }}">
             </div>
 
             <div class="form-group">
-                <label>Logo Header <span class="hint">(PNG/JPG, max 2MB, leave empty for default)</span></label>
+                <label>{{ __('setup_logo_header') }} <span class="hint">({{ __('setup_logo_hint') }})</span></label>
                 <div class="file-input-wrapper">
-                    <label for="logo" class="file-input-btn">Choose File</label>
+                    <label for="logo" class="file-input-btn">{{ __('setup_choose_file') }}</label>
                     <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/jpg">
-                    <span class="file-name" id="logo-name">No file selected</span>
+                    <span class="file-name" id="logo-name">{{ __('setup_no_file') }}</span>
                 </div>
                 <div class="preview-box" id="logo-preview">
-                    <span class="preview-placeholder">Logo Preview</span>
+                    <span class="preview-placeholder">{{ __('setup_logo_preview') }}</span>
                 </div>
             </div>
 
             <div class="form-group">
-                <label>Favicon <span class="hint">(ICO/PNG, max 1MB, leave empty for default)</span></label>
+                <label>{{ __('setup_favicon_label') }} <span class="hint">({{ __('setup_favicon_hint') }})</span></label>
                 <div class="file-input-wrapper">
-                    <label for="favicon" class="file-input-btn">Choose File</label>
+                    <label for="favicon" class="file-input-btn">{{ __('setup_choose_file') }}</label>
                     <input type="file" id="favicon" name="favicon" accept="image/png,image/x-icon,image/vnd.microsoft.icon">
-                    <span class="file-name" id="favicon-name">No file selected</span>
+                    <span class="file-name" id="favicon-name">{{ __('setup_no_file') }}</span>
                 </div>
                 <div class="preview-box" id="favicon-preview">
-                    <span class="preview-placeholder">Favicon Preview</span>
+                    <span class="preview-placeholder">{{ __('setup_favicon_preview') }}</span>
                 </div>
             </div>
 
-            <button type="submit" id="submit-btn">Save & Continue →</button>
+            <button type="submit" id="submit-btn">{{ __('setup_save_continue') }}</button>
         </form>
     </div>
 </div>
@@ -182,31 +182,31 @@ const alertMsg = document.getElementById('alert-msg');
 
 document.getElementById('logo').addEventListener('change', function(e) {
     const file = e.target.files[0];
-    document.getElementById('logo-name').textContent = file ? file.name : 'No file selected';
+    document.getElementById('logo-name').textContent = file ? file.name : '{{ __("setup_no_file") }}';
     
     if (file) {
         const reader = new FileReader();
         reader.onload = function(e) {
-            document.getElementById('logo-preview').innerHTML = '<img src="' + e.target.result + '" alt="Logo Preview">';
+            document.getElementById('logo-preview').innerHTML = '<img src="' + e.target.result + '" alt="{{ __("setup_logo_preview") }}">';
         };
         reader.readAsDataURL(file);
     } else {
-        document.getElementById('logo-preview').innerHTML = '<span class="preview-placeholder">Logo Preview</span>';
+        document.getElementById('logo-preview').innerHTML = '<span class="preview-placeholder">{{ __("setup_logo_preview") }}</span>';
     }
 });
 
 document.getElementById('favicon').addEventListener('change', function(e) {
     const file = e.target.files[0];
-    document.getElementById('favicon-name').textContent = file ? file.name : 'No file selected';
+    document.getElementById('favicon-name').textContent = file ? file.name : '{{ __("setup_no_file") }}';
     
     if (file) {
         const reader = new FileReader();
         reader.onload = function(e) {
-            document.getElementById('favicon-preview').innerHTML = '<img src="' + e.target.result + '" alt="Favicon Preview">';
+            document.getElementById('favicon-preview').innerHTML = '<img src="' + e.target.result + '" alt="{{ __("setup_favicon_preview") }}">';
         };
         reader.readAsDataURL(file);
     } else {
-        document.getElementById('favicon-preview').innerHTML = '<span class="preview-placeholder">Favicon Preview</span>';
+        document.getElementById('favicon-preview').innerHTML = '<span class="preview-placeholder">{{ __("setup_favicon_preview") }}</span>';
     }
 });
 
@@ -214,7 +214,7 @@ form.addEventListener('submit', async function(e) {
     e.preventDefault();
     
     btn.disabled = true;
-    btn.textContent = 'Processing...';
+    btn.textContent = '{{ __("setup_processing") }}';
     alertMsg.innerHTML = '';
 
     const formData = new FormData(form);
@@ -233,12 +233,12 @@ form.addEventListener('submit', async function(e) {
             }
         } else {
             const errorData = await res.json();
-            showError(errorData.message || 'An error occurred');
+            showError(errorData.message || '{{ __("setup_error_occurred") }}');
             btn.disabled = false;
-            btn.textContent = 'Save & Continue →';
+            btn.textContent = '{{ __("setup_save_continue") }}';
         }
     } catch (err) {
-        btn.textContent = 'Waiting for server...';
+        btn.textContent = '{{ __("setup_waiting_server") }}';
         
         await new Promise(r => setTimeout(r, 3000));
         
@@ -248,9 +248,9 @@ form.addEventListener('submit', async function(e) {
                 window.location.href = '{{ route("setup.complete") }}';
             }
         } catch {
-            showError('Cannot connect to server. Please try again.');
+            showError('{{ __("setup_cannot_connect") }}');
             btn.disabled = false;
-            btn.textContent = 'Save & Continue →';
+            btn.textContent = '{{ __("setup_save_continue") }}';
         }
     }
 });

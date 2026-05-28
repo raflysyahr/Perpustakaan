@@ -1,8 +1,10 @@
 {{-- resources/views/auth/login.blade.php --}}
 @extends('layouts.app')
 @section('title', __('nav_login'))
-
+@section("scripts")
+    {!! RecaptchaV3::initJs() !!}
 @section('content')
+
 <div class="min-h-screen flex items-center justify-center py-16 px-4">
     <div class="w-full max-w-md">
         {{-- Logo --}}
@@ -36,6 +38,8 @@
             <form method="POST" action="{{ route('login') }}" class="space-y-5">
                 @csrf
 
+                {!! RecaptchaV3::field('login') !!}
+
                 {{-- Error Messages --}}
                 @if(session('error'))
                     <div class="px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2">
@@ -54,6 +58,9 @@
                         {{ __('auth_remaining_attempts') }}: {{ session('sisa_percobaan') }}
                     </div>
                 @endif
+                @error('g-recaptcha-response')
+                    <div class="px-4 py-3 bg-orange-50 border border-orange-200 rounded-xl text-sm text-orange-700">{{ $message }}</div>
+                @enderror
 
                 <div class="space-y-5">
                 <div>
@@ -88,18 +95,18 @@
                     </label>
                 </div>
 
-                <div class="flex items-center bg-ink-100 gap-3 p-3 bg-primary-50 rounded-lg">
-                    <input type="checkbox" name="human" id="human" value="1" required
-                        class="w-5 h-5 rounded border-ink-300 text-primary-600 focus:ring-primary-500">
-                    <label for="human" class="text-sm text-ink-700 cursor-pointer select-none">
-                        {{ __('auth_not_robot') }}
-                    </label>
-                </div>
-                <input type="checkbox" name="bot_check" class="hidden" style="display:none" tabindex="-1" autocomplete="off">
-                <input type="hidden" name="form_time" value="{{ time() }}">
-                @error('captcha')
-                    <div class="text-red-500 text-sm">{{ $message }}</div>
-                @enderror
+
+
+
+
+
+
+
+
+
+
+
+
 
                 <button type="submit" class="w-full py-3 bg-gradient-to-r from-primary-500 to-primary-700 text-white font-semibold rounded-xl hover:shadow-lg hover:shadow-primary-200 transition-all hover:-translate-y-0.5">
                     {{ __('auth_login_button') }}

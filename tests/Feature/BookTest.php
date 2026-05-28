@@ -94,6 +94,73 @@ class BookTest extends TestCase
         $response->assertDontSee('Inactive Book');
     }
 
+    public function test_books_fetch_returns_json_pagination()
+    {
+        Book::factory()->count(15)->create([
+            'author_id'    => $this->author->id,
+            'publisher_id' => $this->publisher->id,
+            'category_id'  => $this->category->id,
+            'is_active'    => true,
+        ]);
+
+        $response = $this->getJson(route('books.fetch'));
+
+        $response->assertStatus(200);
+        $response->assertJsonStructure([
+            'data' => [['id', 'title', 'slug', 'cover_url', 'available_stock', 'risk_level', 'risk_label', 'author', 'category']],
+            'pagination' => ['current_page', 'last_page', 'per_page', 'total', 'from', 'to'],
+        ]);
+        $this->assertCount(12, $response->json('data'));
+        $this->assertEquals(15, $response->json('pagination.total'));
+    }
+
+    public function test_books_fetch_respects_filters()
+    {
+        Book::factory()->create([
+            'title'        => 'Python Programming',
+            'author_id'    => $this->author->id,
+            'publisher_id' => $this->publisher->id,
+            'category_id'  => $this->category->id,
+            'is_active'    => true,
+        ]);
+        Book::factory()->create([
+            'title'        => 'Java Programming',
+            'author_id'    => $this->author->id,
+            'publisher_id' => $this->publisher->id,
+            'category_id'  => $this->category->id,
+            'is_active'    => true,
+        ]);
+
+        $response = $this->getJson(route('books.fetch', ['search' => 'Python']));
+
+        $response->assertStatus(200);
+        $this->assertCount(1, $response->json('data'));
+        $this->assertEquals('Python Programming', $response->json('data.0.title'));
+    }
+
+    public function test_books_fetch_only_shows_active_books()
+    {
+        Book::factory()->create([
+            'title'        => 'Visible Book',
+            'author_id'    => $this->author->id,
+            'publisher_id' => $this->publisher->id,
+            'category_id'  => $this->category->id,
+            'is_active'    => true,
+        ]);
+        Book::factory()->create([
+            'title'        => 'Hidden Book',
+            'author_id'    => $this->author->id,
+            'publisher_id' => $this->publisher->id,
+            'category_id'  => $this->category->id,
+            'is_active'    => false,
+        ]);
+
+        $response = $this->getJson(route('books.fetch'));
+        $titles = collect($response->json('data'))->pluck('title');
+        $this->assertContains('Visible Book', $titles);
+        $this->assertNotContains('Hidden Book', $titles);
+    }
+
     public function test_book_detail_page_accessible()
     {
         $book = Book::factory()->create([

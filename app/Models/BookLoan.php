@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Facades\Log;
+
 class BookLoan extends Model
 {
     use HasFactory;
@@ -87,12 +89,15 @@ class BookLoan extends Model
 
     public function canExtend(): bool
     {
+
         if ($this->status === 'returned') {
+
             return false;
         }
 
         if (now()->lt($this->due_date)) {
             $daysUntilDue = now()->diffInDays($this->due_date, false);
+
             if ($daysUntilDue > 1) {
                 return false;
             }
@@ -103,17 +108,47 @@ class BookLoan extends Model
             ->exists();
 
         if ($hasQueue) {
+
             return false;
         }
 
-        if ($this->is_extended && $this->extended_at) {
-            $daysSinceExtended = $this->extended_at->diffInDays(now());
+        $lastExtendedReturn = self::where('book_id', $this->book_id)
+        ->where('user_id', $this->user_id)
+        ->where('status', 'returned')
+        ->where('is_extended', true)
+        ->whereNotNull('return_date')
+        ->where('id', '!=', $this->id)
+        ->orderByDesc('return_date')
+        ->first();
+
+        if ($lastExtendedReturn) {
+            $daysSinceExtended = $lastExtendedReturn->return_date->diffInDays(now());
             if ($daysSinceExtended < 7) {
                 return false;
             }
         }
 
         return true;
+    }
+
+
+    public function cooldownEndsAt(): ?\Carbon\Carbon
+{
+        $lastExtendedReturn = self::where('book_id', $this->book_id)
+            ->where('user_id', $this->user_id)
+            ->where('status', 'returned')
+            ->where('is_extended', true)
+            ->whereNotNull('return_date')
+            ->orderByDesc('return_date')
+            ->first();
+
+        if (!$lastExtendedReturn) {
+            return null;
+        }
+
+        $cooldownEnd = $lastExtendedReturn->return_date->addDays(7);
+
+        return now()->lt($cooldownEnd) ? $cooldownEnd : null;
     }
 
     public function extend(): bool

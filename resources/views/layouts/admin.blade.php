@@ -38,7 +38,7 @@
             <a href="{{ route('admin.loan-requests') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.loan-requests') ? 'nav-active' : 'text-ink-400 hover:text-white hover:bg-ink-800' }}">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 {{ __('sidebar_requests') }}
-                @php $pendingCount = \App\Models\LoanRequest::where('status','pending')->count(); @endphp
+
                 @if($pendingCount > 0)
                     <span class="ml-auto bg-primary-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">{{ $pendingCount }}</span>
                 @endif
@@ -46,7 +46,7 @@
             <a href="{{ route('admin.loans.index') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.loans.*') ? 'nav-active' : 'text-ink-400 hover:text-white hover:bg-ink-800' }}">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 {{ __('sidebar_all_loans') }}
-                @php $activeLoansCount = \App\Models\BookLoan::whereIn('status', ['active', 'overdue'])->count(); @endphp
+
                 @if($activeLoansCount > 0)
                     <span class="ml-auto bg-emerald-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">{{ $activeLoansCount }}</span>
                 @endif
@@ -54,7 +54,7 @@
             <a href="{{ route('admin.bookings') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs('admin.bookings') ? 'nav-active' : 'text-ink-400 hover:text-white hover:bg-ink-800' }}">
                 <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 {{ __('nav_booking') }}
-                @php $bookingCount = \App\Models\Booking::where('status', 'pending')->count(); @endphp
+
                 @if($bookingCount > 0)
                     <span class="ml-auto bg-amber-500 text-white text-xs px-1.5 py-0.5 rounded-full font-bold">{{ $bookingCount }}</span>
                 @endif
