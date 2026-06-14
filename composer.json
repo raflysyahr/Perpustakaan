@@ -11,9 +11,12 @@
         "goodnesskay/laravelpdfviewer": "^1.0",
         "josiasmontag/laravel-recaptchav3": "^1.0",
         "laravel/framework": "^13.0",
+        "laravel/sanctum": "^4.0",
         "laravel/socialite": "^5.26",
         "laravel/tinker": "^3.0",
+        "midtrans/midtrans-php": "^2.6",
         "phpseclib/phpseclib": "^3.0.52",
+        "simplesoftwareio/simple-qrcode": "^4.2",
         "twilio/sdk": "^8.11"
     },
     "require-dev": {

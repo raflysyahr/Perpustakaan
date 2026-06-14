@@ -37,7 +37,6 @@ class BookLoanFactory extends Factory
             'deposit_status'    => 'none',
             'deposit_paid_at'   => null,
             'deposit_refunded_at' => null,
-            'deposit_code'      => null,
         ];
     }
 
@@ -70,7 +69,6 @@ class BookLoanFactory extends Factory
         return $this->state([
             'deposit_amount' => $amount,
             'deposit_status' => 'pending',
-            'deposit_code'   => strtoupper(substr(md5(uniqid()), 0, 8)),
         ]);
     }
 }

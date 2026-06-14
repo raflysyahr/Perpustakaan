@@ -15,7 +15,7 @@ class BookLoan extends Model
         'return_date', 'status', 'fine_amount', 'fine_paid', 'notes', 'loan_duration_days',
         'current_page', 'total_pages', 'bookmark_notes', 'last_read_at',
         'is_extended', 'extended_at',
-        'deposit_amount', 'deposit_status', 'deposit_paid_at', 'deposit_refunded_at', 'deposit_code'
+        'deposit_amount', 'deposit_status', 'deposit_paid_at', 'deposit_refunded_at'
     ];
 
     protected $casts = [

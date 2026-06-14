@@ -178,4 +178,30 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $this->notify(new VerifyEmailNotification());
     }
+
+    public function wallet()
+{
+    return $this->hasOne(Wallet::class);
+}
+
+public function walletTransactions()
+{
+    return $this->hasMany(WalletTransaction::class);
+}
+
+public function withdrawals()
+{
+    return $this->hasMany(Withdrawal::class);
+}
+
+// Auto buat wallet saat user register
+protected static function booted()
+{
+    static::created(function ($user) {
+        $user->wallet()->create([
+            'balance'        => 0,
+            'locked_balance' => 0,
+        ]);
+    });
+}
 }

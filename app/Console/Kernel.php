@@ -12,12 +12,7 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Jalankan pengecekan expired booking setiap 1 menit
-        $schedule->command('bookings:expire')
-                 ->everyMinute()
-                 ->withoutOverlapping()   // Cegah double-run jika command sebelumnya belum selesai
-                 ->runInBackground()      // Tidak block scheduler process
-                 ->appendOutputTo(storage_path('logs/bookings-expire.log'));
+        // Schedule dipindah ke bootstrap/app.php (Laravel 11+)
     }
 
     /**

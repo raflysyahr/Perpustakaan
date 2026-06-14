@@ -1,0 +1,1089 @@
+# DESKRIPSI UI & FUNGSI UI — LibraFlow (Library Management System)
+
+> Dokumen ini berisi deskripsi lengkap UI dan fungsi interaktif dari setiap halaman aplikasi LibraFlow.
+> Format: prompt AI — dapat digunakan untuk generate ulang atau memahami seluruh UI aplikasi.
+> Stack: Laravel 13 (Blade) + TailwindCSS (CDN) + Alpine.js 3.x + Chart.js
+
+---
+
+## DAFTAR ISI
+
+1. [Layout Master — app.blade.php](#1-layout-master)
+2. [Layout Admin — admin.blade.php](#2-layout-admin)
+3. [Home Page](#3-home-page)
+4. [Book Collection (Katalog Buku)](#4-book-collection)
+5. [Book Detail](#5-book-detail)
+6. [Ebook Reader](#6-ebook-reader)
+7. [Login Page](#7-login)
+8. [Register Page](#8-register)
+9. [Email Verification](#9-email-verification)
+10. [User Dashboard](#10-user-dashboard)
+11. [User Loans (Peminjaman Saya)](#11-user-loans)
+12. [User Loan Detail](#12-user-loan-detail)
+13. [User Bookings](#13-user-bookings)
+14. [User Wishlist](#14-user-wishlist)
+15. [User Profile](#15-user-profile)
+16. [User Notifications](#16-user-notifications)
+17. [Phone Verification](#17-phone-verification)
+18. [Admin Dashboard](#18-admin-dashboard)
+19. [Admin Books Management (CRUD)](#19-admin-books-management)
+20. [Admin Book Create/Edit Form](#20-admin-book-createedit-form)
+21. [Admin Authors Management](#21-admin-authors-management)
+22. [Admin Publishers Management](#22-admin-publishers-management)
+23. [Admin Categories Management](#23-admin-categories-management)
+24. [Admin Loan Requests](#24-admin-loan-requests)
+25. [Admin All Loans](#25-admin-all-loans)
+26. [Admin Fines](#26-admin-fines)
+27. [Admin Bookings](#27-admin-bookings)
+28. [Admin Users](#28-admin-users)
+29. [Admin Reviews](#29-admin-reviews)
+30. [Admin Reports (PDF)](#30-admin-reports)
+31. [Setup Wizard](#31-setup-wizard)
+32. [Error Pages (403/404/500)](#32-error-pages)
+
+---
+
+## 1. LAYOUT MASTER
+
+**File:** `layouts/app.blade.php`
+**Fungsi:** Layout utama untuk SEMUA halaman aplikasi.
+
+### UI Components:
+
+**A. Head Section**
+- Meta charset, viewport, CSRF token
+- Dynamic title via `@yield('title')`
+- Favicon + Apple touch icon (configurable via `config('app.favicon')`)
+- Google Fonts: DM Sans (sans-serif) + Playfair Display (display font)
+- TailwindCSS via CDN dengan custom config (`tailwind.config` inline)
+- Alpine.js 3.x via CDN
+- Chart.js via CDN
+- Custom CSS: mesh-bg background pattern, dark mode overrides, perforation circles, typography refinement
+
+**B. Tailwind Config Custom**
+- Color palette `primary` (orange: 50-900)
+- Color palette `ink` (warm gray/brown: 50-900)
+- Dark mode: `class` strategy
+
+**C. Navbar (Sticky Top)**
+- Glass effect (`glass-card` class), shadow, border
+- x-data: `scrolled` boolean (detect scroll > 20px)
+- **Logo:** Gradient icon box + app name (truncated to max 10 chars per word)
+- **Dark Mode Toggle:** Sun/Moon icon button dengan Alpine.js, persist ke localStorage
+- **Navigation Links:**
+  - Home
+  - Books
+  - Categories (dropdown)
+  - Authors (dropdown)
+  - Publishers (dropdown)
+- **Notifications Bell:** Icon button, badge (unread count), click toggle `notifOpen`
+  - Dropdown panel showing last 5 notifications
+  - Each: icon + title + message + relative time + mark-as-read
+  - "View All" link
+- **User Dropdown (login state):**
+  - Avatar + name
+  - Menu: Dashboard, My Loans, Bookings, Wishlist, Profile, Notifications, Phone Verify (if not verified)
+  - Admin: menu points to admin dashboard
+  - Logout button (POST form)
+- **Login/Register buttons (guest state)**
+
+**D. Flat Navigation Bar**
+- Appears only on Home and Book Collection pages
+- Horizontal scroll links: Home, Book Collection, Bookings (user), Wishlist (user), Notifications, Loans
+- Styled with dark background (`bg-ink-900`)
+
+**E. Flash Messages**
+- Success (green) and Error (red) toast
+- Auto-hide after 4 seconds (Alpine.js timer)
+- Slide-in animation from top
+
+**F. Notification Modal**
+- Global modal triggered by `window.showNotificationModal(success, message)`
+- Shows checkmark (success) or X (failed) icon
+- Auto-close 3 detik
+
+**G. Alert Modal**
+- Alpine.js component for confirmation dialogs
+- `window.showAlert(title, message)` dispatches custom event `show-alert`
+
+**H. Footer**
+- Logo + app name, navigation links
+- Contact info (email, phone, address)
+- Copyright with current year
+- Language switcher dropdown (6 languages: EN, ID, JA, KO, MS, ZH)
+- Dark mode toggle duplicate
+
+### Global JavaScript Functions:
+- `alertModal()` — Alpine data object for alert dialog
+- `showAlert(title, message)` — trigger custom alert
+- `showNotificationModal(success, message)` — show notification modal
+- `markAsRead(id, actionUrl)` — POST mark notification as read
+- `refreshCaptcha(key)` — refresh captcha image
+- `updateBookmark(loanId, form)` — AJAX PUT update bookmark
+- `checkUsername(username)` — AJAX GET check username availability
+
+---
+
+## 2. LAYOUT ADMIN
+
+**File:** `layouts/admin.blade.php`
+**Fungsi:** Extension dari `app.blade.php`, tambahkan sidebar kiri untuk navigasi admin.
+
+### UI Components:
+
+**A. Sidebar (Fixed Left, 240px)**
+- Background: `bg-ink-900` (dark), full height, scrollable
+- Active route indicator: `nav-active` class (highlighted background)
+
+**Sidebar Menu Groups:**
+
+GROUP 1 — DASHBOARD
+- Dashboard (icon: folder)
+
+GROUP 2 — COLLECTION
+- Books (icon: book-open) — route `admin.books.*`
+- Authors (icon: users) — route `admin.authors.*`
+- Publishers (icon: building) — route `admin.publishers.*`
+- Categories (icon: tag) — route `admin.categories.*`
+
+GROUP 3 — LOANS
+- Loan Requests (icon: clipboard) — badge pending count (primary color)
+- All Loans (icon: calendar) — badge active count (emerald color)
+- Bookings (icon: calendar) — badge booking count (amber color)
+
+GROUP 4 — MEMBERS
+- Members (icon: people) — route `admin.users.*`
+
+**B. Main Content Area**
+- Left margin: `ml-60` to accommodate sidebar
+- Content via `@yield('page-content')`
+
+**C. Shared Data (passed from controller)**
+- `$pendingCount` — waiting loan requests
+- `$activeLoansCount` — active + overdue loans
+- `$bookingCount` — waiting + active bookings
+
+---
+
+## 3. HOME PAGE
+
+**File:** `home.blade.php` (212 baris)
+**Route:** `/` (name: `home`)
+**Controller:** `HomeController@index`
+**Data:** `$userCount`, `$bookCount`, `$loanCount`, `$listBookOverview` (6), `$listBook` (12 latest), `$listCategory` (6), `$listAuthor` (6)
+
+### Sections:
+
+**A. Hero Section**
+- Background: decorative blur circles (primary color)
+- Badge: "Online Library" pill with pulsing dot
+- Headline: "Discover the World of Books Right Here" (gradient text)
+- Subheadline: descriptive paragraph
+- CTA Buttons:
+  - "Explore Books" — gradient primary button with search icon → `/books`
+  - "Register Free" — outlined button (guest only) → `/register`
+- Stats row: Books+ count, Members+ count, Loans+ count (with vertical dividers)
+- Visual: 3-column staggered book cover grid (6 books, staggered positioning)
+
+**B. Search Section**
+- Background: dark gradient (`ink-900` to `ink-800`)
+- Search input with glass effect, search icon, submit button
+- Quick category filters: pill buttons for each category → `/books?category=X`
+
+**C. Popular Books Section**
+- Header: "Latest Collection" subtitle + "Popular Books" title + "View All" link
+- Grid: responsive 2-6 columns
+- Each book card:
+  - Cover image (aspect 2:3) with hover scale effect
+  - Gradient overlay on hover
+  - Availability badge (emerald "Available" / red "Borrowed"), slides up on hover
+  - Category badge (top-right, colored background)
+  - Title (line-clamp 2) + Author name below
+
+**D. Categories Section**
+- Background: `bg-ink-50`
+- Header centered: "Explore Categories"
+- Grid: 2-8 columns
+- Each category card: colored icon box + name + book count
+- "Show More" link to `/categories`
+
+**E. Authors Section**
+- Header: "Famous Authors" + "Favorite Authors"
+- Grid: 2-5 columns
+- Each author card: photo (rounded circle) or initial fallback with gradient
+  - Name + works count
+- "Show More" link to `/authors`
+
+**F. CTA Section (Guest Only)**
+- Dark gradient card with decorative circles
+- Headline + description
+- "Get Started" gradient button → `/register`
+
+### Animations:
+- Stagger animation classes: `stagger-1` through `stagger-5`
+- Floating animation on hero icon: `animate-float`
+- Pulse animation on badge: `animate-pulse`
+- Hover lift effect: `hover-lift`
+
+---
+
+## 4. BOOK COLLECTION (Katalog Buku)
+
+**File:** `books/index.blade.php` (537 baris)
+**Route:** `GET /books` (name: `books.index`)
+**Controller:** `BookController@index`
+**Data:** `$books` (paginated 4/page), `$categories`, `$authors`, `$publishers`
+**Middleware:** public
+
+### UI Components:
+
+**A. Page Header**
+- Title: "Book Collection"
+- Count text: "X books found"
+
+**B. Sidebar Filters (Left, collapsible on mobile)**
+- Mobile toggle button (hamburger), hidden on `lg:`
+
+Filter Groups (each in white card with shadow):
+1. **Search** — text input with search icon, debounce 300ms
+2. **Category** — radio buttons with color dot indicator
+3. **Author** — select dropdown
+4. **Publisher** — select dropdown
+5. **Available Only** — checkbox
+6. **Risk Level** — radio buttons (All, Low/Green, Medium/Orange, High/Red)
+7. **Clear Filters** — red outlined button (hidden if no filters active)
+
+**C. Books Grid (Main Area)**
+- Loading overlay: spinner + "Searching..." text (hidden by default)
+- Empty state: 🔍 icon + "Book not found" + "Try different filters"
+- Grid: responsive 2-5 columns
+- Each book card:
+  - Cover image (aspect 2:3) with hover scale
+  - Availability badge (✓ green / ✗ red)
+  - Hover overlay: "View Details" button + "Available/Borrowed" badge
+  - Category badge (bottom-left)
+  - Title (line-clamp 2) + Author + "Available" count
+
+**D. JavaScript (AJAX Filtering)**
+- `fetchUrl = route('books.fetch')`
+- Filter change → AJAX GET → update grid + pagination + URL (pushState)
+- Debounce 300ms on search input
+- AbortController to cancel previous request
+- Popstate handler for browser back/forward
+
+---
+
+## 5. BOOK DETAIL
+
+**File:** `books/show.blade.php` (482 baris)
+**Route:** `GET /books/{book:slug}` (name: `books.show`)
+**Controller:** `BookController@show`
+**Data:** `$book`, `$relatedBooks`, `$userReview`, `$hasReturned`, `$reviews`, `$averageRating`, `$activeLoan`, `$pendingRequest`, `$userBooking`, `$hasWaitingQueue`, `$inWishlist`
+
+### UI Components:
+
+**A. Back Link**
+- ← "Back to Collection"
+
+**B. Main Card (3-column grid)**
+- **Left (1 col):** Cover image large with shadow, floating animation, availability badge (emerald/red)
+- **Right (2 col):**
+  - Category + Risk badges (side by side)
+  - Average rating: stars (★☆) + numeric + review count
+  - ISBN + Shelf location
+  - Book title (display font, bold)
+  - Author: photo/initial circle + "by Author Name" link
+  - Details grid (2-3 columns): Publisher, Year, Language, Pages, Stock, Fine, Replacement, Borrowers count
+  - Dimensions grid (3 columns): Weight (g), Width (cm), Length (cm)
+  - Synopsis (if exists)
+  - Ebook button (blue) if ebook exists — opens in new tab, shows page count
+
+**C. Action Buttons (Conditional — 6+ states)**
+
+State 1 — **Guest:** "Login to Borrow" gradient primary button → `/login`
+
+State 2 — **Admin:** "Edit Book" (outlined) + "Delete" (red outlined, triggers modal)
+
+State 3 — **User + Active Loan:**
+- Blue info card: "Currently Borrowed" + due date + extend eligibility
+- If can extend: "Extend 3 Days" blue button (POST)
+- If queue exists: amber info "Cannot extend — queue waiting"
+- If already extended: gray info "Extension limit reached"
+- If cooldown: gray info "Cooldown until date"
+
+State 4 — **User + Booking (active):**
+- "Borrow Now" gradient amber button (POST /request)
+- Expiry time countdown
+- "Cancel Booking" red outlined button
+
+State 5 — **User + Booking (waiting):**
+- Amber info: "In Queue — Wait your turn"
+- "Cancel Booking" red outlined button
+
+State 6 — **User + Pending Request:**
+- Green card: "Loan Request Submitted" with status + timestamp
+- "Cancel Request" red outlined button
+
+State 7 — **User + Available + No Queue:**
+- Deposit info (amber card, if high-risk): amount + refundable note
+- "Submit Loan Request" gradient primary button (POST /request)
+
+State 8 — **User + No Stock / Has Queue:**
+- "Queue Booking" gradient amber button (POST /book)
+- Subtitle: "Priority queue" or "Join waiting queue"
+
+**Wishlist (always visible for user):**
+- Not in wishlist → "Add to Wishlist" pink outlined button
+- In wishlist → pink info card "Already in Wishlist 💝"
+
+**D. Review Form (if user has returned this book)**
+- Star rating (1-5): interactive clickable stars with Alpine.js `x-data`
+  - Click updates `rating` variable
+  - Hidden input submits value
+  - If editing: pre-filled with existing rating
+- Review textarea (max 500 chars) with character count
+- Submit/Update button
+
+**E. Related Books Section**
+- "More by Author Name" title
+- Horizontal scroll (overflow-x-auto, no-scrollbar)
+- Book cards: cover image + title (line-clamp 2)
+
+**F. Reviews List**
+- "Reader Reviews" title
+- Each review: avatar + name + date + star rating + review text
+- Flagged reviews show amber warning "Inappropriate Language"
+- Divider between reviews
+
+**G. Modals**
+- **Borrowers Modal** (`<dialog>`): gradient header + count display
+- **Delete Modal** (fixed overlay): icon + confirmation text + Cancel/Delete buttons
+
+### JavaScript Functions:
+- `showBorrowersModal(total)` — open borrowers count dialog
+- `openDeleteModal(url, title)` — show delete confirmation
+- `closeDeleteModal()` — hide delete modal
+
+---
+
+## 6. EBOOK READER
+
+**File:** `books/ebook.blade.php`
+**Route:** `GET /books/{slug}/ebook` (name: `books.ebook`)
+**Controller:** `BookController@viewEbook`
+**Middleware:** auth
+
+### UI Components:
+- Embedded PDF viewer (full viewport height)
+- Stream URL via signed URL (expires 2 hours)
+- PDF.js for rendering (if used via CDN)
+- Back button to book detail
+- Security headers: X-Frame-Options, CSP, X-Content-Type-Options
+
+---
+
+## 7. LOGIN
+
+**File:** `auth/login.blade.php` (122 baris)
+**Route:** `GET/POST /login` (name: `login`)
+**Controller:** `LoginController@login`
+**Middleware:** guest
+
+### UI Components:
+- **Header:** App logo (gradient icon) + "Welcome Back" + "Login to LibraryName"
+- **Form Card** (glass effect):
+  - reCAPTCHA v3 hidden field
+  - Error/success messages:
+    - Red alert for login errors
+    - Orange alert for remaining attempts
+    - reCAPTCHA error
+  - **Email/Username field:** icon + input with placeholder
+  - **Password field:** icon + input with show/hide toggle (Alpine.js `x-data="{ show: false }"`)
+  - **Remember Me checkbox**
+  - **Login button** — full-width gradient primary
+  - **Register link:** "Don't have an account?"
+
+### Validation:
+- reCAPTCHA v3 (min score 0.7)
+- IP rate limit (20/10 menit)
+- Attempt lock (5 fails → 1 menit lock)
+
+---
+
+## 8. REGISTER
+
+**File:** `auth/register.blade.php` (117 baris)
+**Route:** `GET/POST /register` (name: `register`)
+**Controller:** `RegisterController@register`
+**Middleware:** guest
+
+### UI Components:
+- **Header:** Like login but "Create Account"
+- **Form Fields:**
+  - Name (text input, max 100)
+  - Username (text, alpha_dash, max 50) — with AJAX check availability
+  - Email (email input, unique)
+  - Password (min 8, with show/hide toggle)
+  - Confirm Password
+  - Hidden `form_time` (anti-bot: < 3 detik = too fast)
+- reCAPTCHA v3
+- **Register button** — full-width gradient primary
+- **Login link:** "Already have an account?"
+
+---
+
+## 9. EMAIL VERIFICATION
+
+**File:** `auth/verify.blade.php` (38 baris)
+**Route:** `GET /email/verify` (name: `verification.notice`)
+**Controller:** `VerificationController@show`
+
+### UI Components:
+- Info card: "Verification email sent to your-email@example.com"
+- "Resend Verification Email" button (throttled: 5/min)
+- "Back to Home" link
+
+---
+
+## 10. USER DASHBOARD
+
+**File:** `user/dashboard.blade.php` (264 baris)
+**Route:** `GET /user/dashboard` (name: `user.dashboard`)
+**Controller:** `LoanController@userDashboard`
+**Middleware:** auth, verified, user.role
+
+### UI Components:
+
+**A. Header**
+- "Dashboard" title
+- "Welcome back, {Name}" subtitle
+
+**B. Stats Cards (5 gradient cards)**
+1. **Currently Borrowed** (blue gradient) — icon 📚 — loan count
+2. **Overdue** (red gradient) — icon ⚠️ — overdue count
+3. **Active Bookings** (amber gradient) — icon 📅 — booking count
+4. **Active Bookmarks** (emerald gradient) — icon 🔖 — bookmark count
+5. **Wishlist** (pink gradient) — icon 💝 — wishlist count
+
+**C. Active Loans (2/3 width)**
+- Card with "📚 Active Loans" header + "View All" link
+- Empty state: 📭 "No active loans"
+- List: cover image + title + author + due date + status + bookmark progress bar + "Extend" button
+
+**D. Right Sidebar (1/3 width)**
+- **Bookings:** Bookings list with status badges
+- **Wishlist:** Quick view of wishlist items
+
+---
+
+## 11. USER LOANS
+
+**File:** `user/loans.blade.php` (353 baris)
+**Route:** `GET /user/loans` (name: `user.loans`)
+**Controller:** `LoanController@myLoans`
+
+### UI Components:
+
+**A. Header**
+- "My Loans" title + description
+
+**B. Summary Cards (3 white cards)**
+1. Currently Borrowed count (blue)
+2. Overdue count (red)
+3. Total Fines (red if > 0, emerald if 0) — formatted Rupiah
+
+**C. Pending Loans Section (if any)**
+- Amber pulsing dot + "Pending Approval" title
+- Cards: cover image + title + author + reason (if any) + "Pending" badge + submission time
+
+**D. Active Loans Section**
+- Blue dot + "Currently Borrowed Books" title
+- Each loan card:
+
+  **Jika normal (belum overdue):**
+  - Cover + title + author
+  - Status badge: "Active" (blue) or "Extended ✓" (green)
+  - Progress bar: reading percentage (current_page / total_pages)
+  - Due date + remaining days
+  - "Extend" button (if eligible) / cooldown info / extension used info
+  - Fine info if applicable
+
+  **Jika overdue:**
+  - Status badge: "Overdue" (red)
+  - Overdue days count
+  - Fine amount (red)
+  - Red info card with fine details + "Pay Fine" button (POST) — triggers confirmation modal
+
+  **Return button (admin on detail page)**
+
+**E. History Section (Returned Loans)**
+- Paginated list (10/page)
+- Each: cover + title + status "Returned" (green) + return date + fine (if any + unpaid)
+
+**F. JavaScript**
+- Confirmation modal before extending loan
+- Confirmation modal before paying fine
+
+---
+
+## 12. USER LOAN DETAIL
+
+**File:** `user/loan-detail.blade.php`
+**Route:** `GET /user/loans/{loan}` (name: `user.loan.show`)
+**Controller:** `LoanController@showLoan`
+
+### UI Components:
+- Extended loan detail view
+- **Book Info:** cover, title, author
+- **Loan Info:** loan code, date borrowed, due date, status
+- **Reading Progress:** bookmark form (current page input + notes + update button)
+- **Progress Bar:** visual progress with percentage
+- **Extend Button** (if eligible)
+- **Fine Section:** amount, days overdue (if any)
+- **Deposit Section:** amount, status (pending/paid/refunded/forfeited), pay deposit button
+
+---
+
+## 13. USER BOOKINGS
+
+**File:** `user/bookings.blade.php`
+**Route:** `GET /user/bookings` (name: `user.bookings`)
+
+### UI Components:
+- **Header:** "My Bookings"
+- **Tabs or sections:** Active Bookings, History
+- **Active Bookings:**
+  - Cover + title + status badge:
+    - "Waiting" (amber) — queue position info
+    - "Ready to Borrow" (green) — "Borrow Now" button + expiry time
+    - "Expired" (gray)
+  - "Cancel Booking" button (for waiting/active)
+- **History:** completed, cancelled, expired bookings with timestamps
+
+---
+
+## 14. USER WISHLIST
+
+**File:** `user/wishlist.blade.php`
+**Route:** `GET /user/wishlist` (name: `user.wishlist`)
+
+### UI Components:
+- **Header:** "My Wishlist 💝"
+- **Empty state:** heart icon + "Your wishlist is empty" + "Browse Books" link
+- **Grid:** responsive book cards
+  - Cover image + title + author + availability badge
+  - "Remove from Wishlist" (pink outlined button) — POST DELETE
+  - "Borrow" button (if available)
+
+---
+
+## 15. USER PROFILE
+
+**File:** `user/profile.blade.php`
+**Route:** via `HomeController`
+**Middleware:** auth
+
+### UI Components:
+- **Avatar:** current avatar photo with upload button
+- **Edit Form:**
+  - Name (text)
+  - Username (text, unique, with AJAX check)
+  - Email (read-only or changeable with verification)
+  - Phone (read-only with verify status)
+  - Address (textarea)
+- **Password Change** (optional section):
+  - Current password
+  - New password + confirm
+- **Save button** — gradient primary
+
+---
+
+## 16. USER NOTIFICATIONS
+
+**File:** `user/notifications.blade.php`
+**Route:** via `HomeController`
+**Middleware:** auth
+
+### UI Components:
+- **Header:** "Notifications" + "Mark All Read" button
+- **List:** each notification card:
+  - Icon (based on type: loan, booking, fine, system)
+  - Title (bold if unread)
+  - Message
+  - Relative time
+  - Action button (if has action_url)
+  - Click to mark as read and redirect
+
+---
+
+## 17. PHONE VERIFICATION
+
+**File:** `user/phone-verify.blade.php`
+**Route:** via `PhoneVerificationController`
+**Middleware:** auth
+
+### UI Components:
+- **Header:** "Verify Phone Number"
+- **Step 1 — Input Phone:** country code + phone number input
+- **Step 2 — Send OTP:** "Send Code" button (throttled 5/min)
+- **Step 3 — Verify OTP:** 6-digit code inputs + "Verify" button
+- **Step 4 — Resend:** "Resend Code" link (throttled 5/min) with countdown
+- Success: green check + redirect to dashboard
+
+---
+
+## 18. ADMIN DASHBOARD
+
+**File:** `admin/dashboard.blade.php` (471 baris)
+**Route:** `GET /admin/dashboard` (name: `admin.dashboard`)
+**Controller:** `AdminController@index`
+**Middleware:** auth, admin
+
+### UI Components:
+
+**A. Alert Section (conditional)**
+- **Overdue Alert:** red card with warning icon — list of overdue loans (book title + user + days overdue)
+  - Grid 2-3 columns of mini cards
+  - Pulse animation on alert
+- **Due Today Alert:** amber card with clock icon — list of due-today loans (book + user)
+
+**B. Page Header**
+- "Dashboard" title + "Welcome, {Admin Name}" + current date (formatted: "Monday, 31 May 2026")
+
+**C. Quick Actions Grid (6 shortcut buttons)**
+Each button: gradient icon box + label
+1. Add Book (primary gradient) — icon: book-open
+2. Add Author (violet gradient) — icon: user
+3. Add Publisher (sky gradient) — icon: building
+4. Add Category (emerald gradient) — icon: tag
+5. Loan Requests (amber gradient) — icon: clipboard
+6. View Reports (rose gradient) — icon: chart
+
+**D. Stats Grid (5 metric cards)**
+1. Total Books + label
+2. Available Books + label  
+3. Active Loans + label
+4. Overdue Loans + label (red if > 0)
+5. Total Members + label
+
+**E. Charts Section (2 charts)**
+- **Line Chart:** Monthly loans trend (last 12 months) — Chart.js
+- **Bar Chart:** Books by category — Chart.js
+- Filter: Year dropdown for chart data
+
+**F. Quick Tables (3 sections)**
+- **Recent Loans:** latest 5 loans (code, book, user, status, date)
+  - Status badges: Active (blue), Overdue (red), Returned (green)
+  - "View All" link
+- **Recent Bookings:** latest bookings with status + expiry
+- **Pending Reviews:** flagged reviews count + "Manage" link
+
+---
+
+## 19. ADMIN BOOKS MANAGEMENT
+
+**File:** `admin/books/index.blade.php`
+**Route:** `GET /admin/books` (name: `admin.books.index`)
+**Middleware:** auth, admin
+
+### UI Components:
+- **Header:** "Books Management" + "Add Book" button (primary)
+- **Search & Filter Bar:** search input + category select + status select (active/inactive) + featured checkbox + Filter + Reset buttons
+- **Table:** columns = Cover (thumb), Title, Author, Category, Stock/Available, Risk (colored badge), Status (active/inactive toggle), Actions (Edit/Delete)
+  - Edit button (amber)
+  - Delete button (red, with confirmation)
+- **Pagination**
+- **Bulk data:** 200 records loaded as JSON in `<script>` for quick search (potential performance issue)
+
+---
+
+## 20. ADMIN BOOK CREATE/EDIT FORM
+
+**File:** `admin/books/create.blade.php` & `admin/books/edit.blade.php` (409 baris)
+**Route:** `GET/POST /admin/books/create` + `GET/PUT /admin/books/{book}/edit`
+**Middleware:** auth, admin
+
+### UI Components (Complex Form — `x-data="bookForm()"`):
+
+**Left Column — Cover Upload (sticky)**
+- Drag & drop zone with Alpine.js (`x-data="{ dragging: false }"`)
+- States: empty (dashed border + upload icon + "Drag image here") / preview (image + hover overlay with edit & delete buttons)
+- Click to open file picker
+- Accept: jpg, png, webp (max 2MB)
+
+**Right Column — Form Fields (3-column grid inside):**
+
+ROW 1 — Identity
+- Title (text, required)
+- ISBN (text)
+- Language (select: Indonesian/English/Japanese/Korean/Malay/Chinese)
+
+ROW 2 — Relations
+- Author (select, required)
+- Publisher (select)
+- Category (select, required)
+
+ROW 3 — Classification  
+- Risk Level (select: Low/Medium/High) — determines loan rules
+- Edition (text)
+- Shelf Location (text)
+
+ROW 4 — Details
+- Publish Year (number)
+- Total Pages (number)
+- Weight (number, grams)
+- Width (number, cm)
+- Length (number, cm)
+
+ROW 5 — Stock & Pricing
+- Stock (number, required)
+- Available Stock (number)
+- Late Fee Per Day (number, Rupiah)
+- Replacement Price (number, Rupiah, for high-risk deposit)
+
+ROW 6 — Media
+- Cover URL (text, alternative to file upload)
+- Ebook File (file upload, max 50MB, PDF only — PDF page auto-detect)
+
+ROW 7 — Status
+- Active (checkbox)
+- Featured (checkbox)
+
+ROW 8 — Description
+- Synopsis (textarea, rich text area)
+
+**Form Buttons:**
+- "Save Book" (primary)
+- "Cancel" (outlined → back to list)
+
+**JavaScript:**
+- Alpine.js `bookForm()` component: `previewUrl`, `handleDrop(event)`, `removeImage()`
+- Drag events: dragover, dragleave, drop
+
+---
+
+## 21. ADMIN AUTHORS MANAGEMENT
+
+**File:** `admin/authors/` (index, create, edit)
+**Routes:** CRUD via `AuthorController`
+**Middleware:** auth, admin
+
+### UI (Index):
+- **Header:** "Authors Management" + "Add Author" button
+- **Table or Grid:** photo + name + bio preview + books count + Actions (Edit/Delete)
+
+### UI (Create/Edit Form):
+- Name (text, required)
+- Bio (textarea)
+- Photo (file upload, max 1MB)
+- Save + Cancel buttons
+
+---
+
+## 22. ADMIN PUBLISHERS MANAGEMENT
+
+**File:** `admin/publishers/` (index, create, edit)
+**Routes:** CRUD via `PublisherController`
+**Middleware:** auth, admin
+
+### UI (Index):
+- **Header:** "Publishers Management" + "Add Publisher" button
+- **Table:** logo + name + city + website (link) + books count + Actions
+
+### UI (Create/Edit Form):
+- Name (text, required)
+- City (text)
+- Website (URL)
+- Logo (file upload)
+- Save + Cancel
+
+---
+
+## 23. ADMIN CATEGORIES MANAGEMENT
+
+**File:** `admin/categories/` (index, create, edit)
+**Routes:** CRUD via `CategoryController`
+**Middleware:** auth, admin
+
+### UI (Index):
+- **Header:** "Categories Management" + "Add Category" button
+- **Table/Grid:** color swatch + name + description + slug + books count + Actions
+
+### UI (Create/Edit Form):
+- Name (text, required)
+- Slug (text, auto-generated)
+- Color (color picker or preset swatches)
+- Description (textarea)
+- Save + Cancel
+
+---
+
+## 24. ADMIN LOAN REQUESTS
+
+**File:** `admin/loans/requests.blade.php`
+**Route:** `GET /admin/loan-requests` (name: `admin.loan-requests`)
+**Middleware:** auth, admin
+
+### UI Components:
+- **Header:** "Loan Requests" + pending count badge
+- **Tabs/Sections:** Pending (default), Approved, Rejected
+- **Request Cards:**
+  - Cover image + book title + author
+  - User info: avatar + name + member since
+  - Reason (if any)
+  - Request date (relative time)
+  - **Action Buttons:**
+    - "Approve" (green button, POST) — triggers deposit flow if high-risk
+    - "Reject" (red button, POST) — with reason modal
+
+### Deposit Flow (High-Risk Books):
+- After approve: show deposit info (amount, code)
+- "Mark Deposit as Paid" button
+- Then loan becomes active
+
+---
+
+## 25. ADMIN ALL LOANS
+
+**File:** `admin/loans/index.blade.php` (426 baris)
+**Route:** `GET /admin/loans` (name: `admin.loans.index`)
+**Middleware:** auth, admin
+
+### UI Components:
+- **Header:** "Loan Management" + overdue/due-today alert badges
+- **Filter Bar:** search member name + status dropdown (Active/Overdue/Returned) + Filter + Reset
+- **Table:**
+  - Columns: Code, Member (avatar+name), Book (title), Borrowed Date, Due Date, Fine, Deposit Status, Status, Actions
+  - **Status Badges:** Active (blue), Overdue (red with pulse), Returned (green), Lost (gray)
+  - **Deposit Badges:** None, Pending (amber), Paid (green), Refunded (blue), Forfeited (red)
+  - **Actions:**
+    - "Return" (green button) — triggers return modal with damage options
+    - "Pay Fine" (amber button) — if fine > 0 and unpaid
+    - "View" (link)
+
+### Return Modal (x-data):
+- Confirmation: "Return {book title} by {member name}?"
+- **Book Condition options** (for high-risk deposit):
+  - Good → refund deposit
+  - Damaged → forfeit deposit  
+  - Lost → forfeit deposit + replacement fee
+- Fine calculation preview
+- Confirm button
+
+---
+
+## 26. ADMIN FINES
+
+**File:** `admin/loans/fines.blade.php`
+**Route:** `GET /admin/fines` (name: `admin.loans.fines`)
+**Middleware:** auth, admin
+
+### UI Components:
+- **Header:** "Fines Management"
+- **Summary:** total unpaid fines amount (large number)
+- **Table:**
+  - Columns: Loan Code, Member, Book, Fine Amount, Status (Paid/Unpaid), Actions
+  - "Mark as Paid" button (for unpaid fines)
+  - Filter by status
+
+---
+
+## 27. ADMIN BOOKINGS
+
+**File:** `admin/bookings/index.blade.php`
+**Route:** `GET /admin/bookings` (name: `admin.bookings`)
+**Middleware:** auth, admin
+
+### UI Components:
+- **Header:** "All Bookings"
+- **Tabs:** Active, Waiting, Expired, Completed, Cancelled
+- **Table/Cards:**
+  - Book cover + title
+  - User avatar + name
+  - Status badge (Waiting/Active/Expired/Completed/Cancelled)
+  - Created date
+  - Expiry time (for active)
+  - **Actions:**
+    - "Cancel Booking" (red, admin override)
+
+---
+
+## 28. ADMIN USERS
+
+**File:** `admin/users/index.blade.php` + `admin/users/stats.blade.php`
+**Route:** `GET /admin/users` + `GET /admin/users/{user}/stats`
+**Middleware:** auth, admin
+
+### UI (Index):
+- **Header:** "Members Management"
+- **Search:** by name, email, username
+- **Table:**
+  - Columns: Avatar, Name, Username, Email, Phone, Role, Status (Active/Inactive), Loans Count, Joined Date, Actions
+  - Actions: View Stats, Edit, Ban/Activate
+
+### UI (Stats Page):
+- User profile summary
+- **Stats Cards:** Total Loans, Active Loans, Overdue, Total Fines, Reviews Count
+- **Loan History:** list of all loans by this user
+
+---
+
+## 29. ADMIN REVIEWS
+
+**File:** `admin/reviews/index.blade.php`
+**Route:** via `ReviewController`
+**Middleware:** auth, admin
+
+### UI Components:
+- **Header:** "Reviews Management"
+- **Filter:** All / Flagged only toggle
+- **Table:**
+  - Book, User, Rating (stars), Review text (truncated), Flagged badge, Date
+  - Flagged: amber "Inappropriate" badge
+  - **Actions:** Delete (with confirmation)
+
+---
+
+## 30. ADMIN REPORTS (PDF)
+
+**File:** `admin/reports/` (loans, books, fines, users)
+**Route:** `GET /admin/reports/{type}` (name: `admin.reports.*`)
+**Controller:** `ReportController`
+
+### UI Components:
+- **Header:** "Generate Report"
+- **Date Range Filter:** start date + end date
+- **Report Type:** Loans / Books / Fines / Users
+- **Generate PDF button** — downloads PDF via DomPDF
+- **Preview table** (before export): showing data that will be included
+- **Total row** (for fines report): sum of all fines
+
+---
+
+## 31. SETUP WIZARD
+
+**File:** `setup/` (index, admin, settings, complete)
+**Route:** `/setup/*` (no middleware)
+**Controller:** `SetupController`
+
+### Step 1 — Database Config (`setup/index.blade.php`)
+- DB Connection fields: Host, Port, Database Name, Username, Password
+- "Test Connection" button (AJAX POST `/setup/test-db`)
+- "Next" button (saves config, runs migrate)
+- Error display for connection failures
+
+### Step 2 — Create Admin (`setup/admin.blade.php`)
+- Admin account form: Name, Username, Email, Password, Confirm Password
+- App Name input
+- "Create" button (creates admin user + saves app name)
+- Loading state during migration
+
+### Step 3 — App Settings (`setup/settings.blade.php`)
+- App Name (pre-filled)
+- App Description (textarea)
+- Logo upload
+- Favicon upload
+- Default Language select
+- Address, Phone, Email (contact info)
+- "Save & Finish" button
+
+### Step 4 — Complete (`setup/complete.blade.php`)
+- Success animation (checkmark)
+- "Installation Complete!" message
+- "Go to Dashboard" button → `/login`
+- Option to view documentation
+
+---
+
+## 32. ERROR PAGES
+
+### 403 Forbidden (`errors/403.blade.php`)
+- Lock icon
+- "Access Denied" message
+- "Back to Home" link
+
+### 404 Not Found (`errors/404.blade.php`)
+- Search icon or custom illustration
+- "Page Not Found"
+- "The page you're looking for doesn't exist"
+- "Back to Home" link
+
+### 500 Server Error (`errors/500.blade.php`)
+- Warning icon
+- "Something went wrong"
+- "Please try again later"
+- "Back to Home" link
+
+---
+
+## GLOBAL COMPONENTS & INTERAKSI
+
+### Dark Mode
+- Toggle di navbar (sun/moon icon)
+- Persist ke localStorage (`darkMode` key)
+- Class `dark` di `<html>` element
+- Tailwind `darkMode: 'class'`
+- CSS overrides untuk: backgrounds, text colors, borders, shadows, cards, inputs, buttons, status colors
+
+### Flash Messages
+- Success: green background + checkmark icon + message text
+- Error: red background + X icon + message text
+- Auto-hide: 4 detik (setTimeout via Alpine.js)
+- Animation: slide-in from top, fade-out
+
+### Form Components (Blade `x-` components)
+- `x-inputs.text` — text input with label + error
+- `x-inputs.select` — select dropdown with label
+- `x-inputs.textarea` — textarea with label + error
+- `x-inputs.file` — file upload with preview
+- `x-inputs.label` — label component
+- `x-inputs.wrapper` — form group wrapper
+
+### Modal System
+- **Alert Modal:** Alpine.js `x-data` with `showAlert()` trigger
+- **Notification Modal:** JavaScript function `showNotificationModal(success, message)`
+- **Delete Modal:** Fixed overlay with backdrop blur
+- **HTML5 `<dialog>` element:** for borrowers count modal
+- **Confirmation Modal:** for extend/return/delete actions
+
+### Language Switcher
+- Dropdown di footer (6 languages)
+- Trigger: `/lang/{locale}` route
+- Session-based, persist selama sesi
+- Flags or language codes
+
+### Pagination
+- Custom Tailwind-styled pagination (`vendor/pagination/tailwind.blade.php`)
+- Prev/Next + page numbers
+- Active page highlighted
+
+---
+
+## RINGKasan FUNGSI INTERAKTIF
+
+| Fungsi | Trigger | Mekanisme |
+|--------|---------|-----------|
+| Login | Form submit | POST + reCAPTCHA + rate limit |
+| Register | Form submit | POST + reCAPTCHA + anti-bot |
+| Search Books | Input debounce 300ms | AJAX GET + pushState |
+| Filter Books | Radio/select change | AJAX GET + abort previous |
+| Request Loan | Button click | POST + row lock + transaction |
+| Book Booking | Button click | POST + transaction + FIFO |
+| Cancel Booking | Button click | POST + promote next in queue |
+| Approve Loan | Button click | POST + stock decrement + deposit |
+| Return Book | Button click | POST + fine calc + queue promote |
+| Extend Loan | Button click | PUT + cooldown check + +3 days |
+| Pay Fine | Button click | POST + fine_paid = true |
+| Pay Deposit | Form submit | POST + stock decrement |
+| Update Bookmark | Form submit | AJAX PUT + JSON response |
+| Add to Wishlist | Button click | POST + notification |
+| Submit Review | Form submit | POST + bad word filter |
+| Mark Notification | Click | POST read + redirect |
+| Check Username | Input blur | AJAX GET check availability |
+| Send OTP | Button click | POST + Twilio/simulation |
+| Verify Phone | Form submit | POST + code validation |
+| Dark Mode | Toggle click | Alpine.js + localStorage |
+| Language Switch | Select change | GET /lang/{locale} |
+| File Upload | Drag & drop / click | Alpine.js file reader + preview |
+| PDF Page Detect | File upload | PHP read last 50KB + regex count |
+| Ebook Stream | Link click | Temporary signed URL (2h) |

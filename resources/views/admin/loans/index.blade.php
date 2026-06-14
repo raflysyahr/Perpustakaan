@@ -87,7 +87,6 @@
                             'has_deposit' => $loan->hasDeposit(),
                             'is_deposit_paid' => $loan->isDepositPaid(),
                             'is_deposit_pending' => $loan->isDepositPending(),
-                            'deposit_code' => $loan->deposit_code,
                             'can_return' => in_array($loan->status, ['active', 'overdue']) && (!$loan->hasDeposit() || $loan->isDepositPaid()),
                             'return_url' => route('admin.loans.return', $loan),
                             'user_stats_url' => route('admin.users.stats', $loan->user),
@@ -252,10 +251,7 @@
                 if (loan.is_deposit_paid) {
                     depositHtml = `<span class="text-xs truncate font-semibold text-emerald-600">✓ {{ __('paid') }}</span>`;
                 } else if (loan.is_deposit_pending) {
-                    depositHtml = `<div>
-                        <span class="text-xs truncate font-semibold text-amber-600">{{ __('pending_deposit') }}</span>
-                        <p class="text-xs truncate text-ink-400 mt-0.5">{{ __('th_code') }}: <code class="bg-amber-100 px-1 rounded font-mono">${escapeHtml(loan.deposit_code)}</code></p>
-                    </div>`;
+                    depositHtml = `<span class="text-xs truncate font-semibold text-amber-600">{{ __('pending_deposit') }}</span>`;
                 } else {
                     depositHtml = `<span class="text-xs text-ink-400">—</span>`;
                 }

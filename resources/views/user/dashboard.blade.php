@@ -74,9 +74,39 @@
         </div>
     </div>
 
-    <div class="grid lg:grid-cols-3 gap-6">
+    {{-- Wallet Card --}}
+    <div class="mb-8">
+        <div class="bg-gradient-to-br from-amber-600 to-amber-800 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-48 h-48 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+            <div class="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+            <div class="relative z-10 flex items-center justify-between">
+                <div>
+                    <p class="text-amber-100 text-xs font-medium uppercase tracking-wider">{{ __('wallet_dashboard_title') }}</p>
+                    <p class="font-display text-xl font-bold mt-1">
+                        Rp {{ number_format(auth()->user()->wallet?->balance ?? 0, 0, ',', '.') }}
+                    </p>
+                    @if(auth()->user()->wallet?->locked_balance > 0)
+                    <p class="text-amber-200 text-xs mt-1">
+                        {{ __('wallet_dashboard_locked') }} Rp {{ number_format(auth()->user()->wallet->locked_balance, 0, ',', '.') }}
+                    </p>
+                    @endif
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('user.wallet.index') }}"
+                       class="inline-flex items-center gap-2 px-3 py-3 bg-white/10 hover:bg-white/20 backdrop-blur-sm text-white text-sm font-bold rounded-xl transition-all border border-white/10">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                        </svg>
+                        {{ __('wallet_dashboard_deposit_btn') }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6 ">
         {{-- Left: Peminjaman Aktif --}}
-        <div class="lg:col-span-2 space-y-6">
+        <div class="lg:col-span-2 space-y-6 col-span-1">
             <div class="bg-white rounded-2xl shadow-sm border border-ink-100 p-5">
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-semibold text-ink-900 flex items-center gap-2">
@@ -92,14 +122,23 @@
                     </div>
                 @else
                     <div class="space-y-3">
-                        @foreach($activeLoans->take(5) as $loan)
+                        @foreach($activeLoans->take(6) as $loan)
                         <div class="flex items-center gap-4 p-3 bg-ink-50 rounded-xl">
                             <img src="{{ $loan->book->cover }}" alt="{{ $loan->book->title }}"
                                 class="w-12 h-16 object-cover rounded-lg"
                                 onerror="this.src='https://placeholder.co/48x64/e07710/fff?text=📚'">
-                            <div class="flex-1 min-w-0">
-                                <h3 class="font-medium text-ink-800 text-sm truncate">{{ $loan->book->title }}</h3>
+                            <div class="flex-1 min-w-0 ">
+                                <h3 class="font-medium  text-ink-800 text-sm truncate">{{ $loan->book->title }}</h3>
+                                <div class="flex gap-4 items-center h-[30px]">
                                 <p class="text-xs text-ink-500">{{ __('dashboard_due_label') }} {{ $loan->due_date->format('d M') }}</p>
+
+                                    @if($loan->status === 'overdue')
+                                    <span class="px-2 bg-red-100 text-red-700 text-xs rounded-full font-medium">{{ __('status_overdue') }}</span>
+                                    @else
+                                        <span class="text-xs text-ink-500">{{ __('dashboard_days_remaining', ['days' => $loan->days_remaining]) }}</span>
+                                    @endif
+
+                                </div>
                                 @if($loan->current_page > 0)
                                     <div class="mt-1">
                                         <div class="flex items-center gap-1 text-xs text-emerald-600">
@@ -110,13 +149,6 @@
                                             <div class="bg-emerald-500 h-full rounded-full" style="width: {{ $loan->progress_percent }}%"></div>
                                         </div>
                                     </div>
-                                @endif
-                            </div>
-                            <div class="text-right">
-                                @if($loan->status === 'overdue')
-                                    <span class="px-2 py-1 bg-red-100 text-red-700 text-xs rounded-full font-medium">{{ __('status_overdue') }}</span>
-                                @else
-                                    <span class="text-xs text-ink-500">{{ __('dashboard_days_remaining', ['days' => $loan->days_remaining]) }}</span>
                                 @endif
                             </div>
                         </div>

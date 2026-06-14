@@ -57,6 +57,10 @@
         /* Jadi: */
         .dark input:not(.bg-transparent), .dark select:not(.bg-transparent), .dark textarea:not(.bg-transparent) { background-color: #2a2a2a !important; border-color: #3a3a3a !important; color: #ffffff !important; }
         .dark .bg-gradient-to-br.from-primary-400 { background: linear-gradient(to bottom right, #a3420c, #853612) !important; }
+
+        /* Perforation circles untuk ticket detail — ikut warna mesh-bg */
+        .perforation-circle { background: #fdf8f0; }
+        .dark .perforation-circle { background: #0a0a0a !important; }
         .dark a:hover { background-color: rgba(255,255,255,0.05) !important; }
         .dark .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         .dark .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -77,6 +81,7 @@
         /* Button outline - lebih jelas */
         .dark button.border-red-200 { border-color: #f87171 !important; background-color: rgba(248,113,113,0.15) !important; }
     </style>
+    @stack('styles')
 </head>
 <body x-data="{ notifOpen: false, darkMode: localStorage.getItem('darkMode') === 'true' }" x-init="$watch('darkMode', val => localStorage.setItem('darkMode', val)); document.documentElement.classList.toggle('dark', darkMode)" :class="darkMode ? 'dark' : ''" class="mesh-bg min-h-screen text-ink-900 dark:text-dark-100">
 
@@ -104,20 +109,12 @@
                         $words = preg_split('/(?=[A-Z])|\s+/', $appName);
                         $words = array_filter($words);
                         $words = array_values($words);
-                        $maxChars = 10;
-                        $displayName = '';
-                        foreach ($words as $i => $word) {
-                            if ($i === 0) {
-                                $word = substr($word, 0, $maxChars);
-                            }
-                            if ($i === count($words) - 1) {
-                                $displayName .= '<span class="text-primary-600">' . $word . '</span>';
-                            } else {
-                                $displayName .= $word . '';
-                            }
-                        }
+                        $firstWord = isset($words[0]) ? substr($words[0], 0, 10) : '';
+                        $lastWord = $words[count($words) - 1] ?? '';
                     @endphp
-                    <span class="font-display text-xl font-bold text-ink-900">{!! $displayName !!}</span>
+                    <span class="font-display text-xl font-bold text-ink-900">
+                        {{ $firstWord }}<span class="text-primary-600">{{ $lastWord }}</span>
+                    </span>
                 </a>
 
                 {{-- Desktop Nav --}}
@@ -292,6 +289,14 @@
             </div>
         </div>
     @endif
+    @if(session('info'))
+        <div x-data="{ show: true }" x-init="setTimeout(() => show = false, 4000)" x-show="show" x-transition class="fixed top-20 w-[90%] right-4 z-50 toast-enter">
+            <div class="flex items-center gap-3 px-4 py-3 bg-blue-500 text-white rounded-xl shadow-xl max-w-sm">
+                <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span class="text-sm font-medium">{{ session('info') }}</span>
+            </div>
+        </div>
+    @endif
 
     {{-- Main Content --}}
     <main>
@@ -360,20 +365,12 @@
                         $words = preg_split('/(?=[A-Z])|\s+/', $appName);
                         $words = array_filter($words);
                         $words = array_values($words);
-                        $maxChars = 10;
-                        $displayName = '';
-                        foreach ($words as $i => $word) {
-                            if ($i === 0) {
-                                $word = substr($word, 0, $maxChars);
-                            }
-                            if ($i === count($words) - 1) {
-                                $displayName .= '<span class="text-primary-400">' . $word . '</span>';
-                            } else {
-                                $displayName .= $word . '';
-                            }
-                        }
+                        $firstWord = isset($words[0]) ? substr($words[0], 0, 10) : '';
+                        $lastWord = $words[count($words) - 1] ?? '';
                     @endphp
-                    <span class="font-display text-xl font-bold text-white">{!! $displayName !!}</span>
+                    <span class="font-display text-xl font-bold text-white">
+                        {{ $firstWord }}<span class="text-primary-400">{{ $lastWord }}</span>
+                    </span>
                     </div>
                     <p class="text-sm text-ink-400 leading-relaxed">{{ __('footer_description') }}</p>
                 </div>
@@ -543,6 +540,27 @@ window.showAlert = function(title, message) {
     window.dispatchEvent(new CustomEvent('show-alert', {
         detail: { title, message }
     }));
+}
+
+// ── Global Confirm Modal ──
+window.confirmCallbacks = {};
+
+window.openConfirmModal = function(id, onConfirm) {
+    confirmCallbacks[id] = onConfirm;
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('hidden');
+}
+
+window.closeConfirmModal = function(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+    delete confirmCallbacks[id];
+}
+
+window.executeConfirm = function(id) {
+    const cb = confirmCallbacks[id];
+    if (typeof cb === 'function') cb();
+    closeConfirmModal(id);
 }
 
 function showNotificationModal(success, message) {

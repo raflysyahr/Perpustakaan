@@ -94,7 +94,8 @@
                     $hasQueue  = isset($bookIdsWithQueue[$loan->book_id]);
                 @endphp
 
-                <div class="relative book-card bg-white rounded-2xl p-5 shadow-sm border border-ink-100 overflow-hidden stagger-{{ $loop->index + 1 }} pl-7">
+                <div class="relative book-card bg-white rounded-2xl p-5 shadow-sm border border-ink-100 overflow-hidden stagger-{{ $loop->index + 1 }} pl-7 cursor-pointer"
+                     >
 
                     {{-- Overdue warning badge --}}
                     @if($loan->status === 'overdue')
@@ -105,7 +106,7 @@
 
                     {{-- Book Info --}}
                     {{-- PERBAIKAN: hapus spasi ganda di class "flex  items-start" --}}
-                    <div class="flex items-start gap-4">
+                    <div class="flex items-start gap-4" onclick="window.location='{{ route('user.loan.show', $loan) }}'">
                         <img src="{{ $loan->book->cover }}" alt="{{ $loan->book->title }}"
                             class="w-20 h-20 object-cover rounded-lg shadow-sm flex-shrink-0"
                             onerror="this.src='https://via.placeholder.com/56x80/e07710/fff?text=📚'">
@@ -119,37 +120,37 @@
                     {{-- Loan Meta Grid --}}
                     {{-- PERBAIKAN: hapus wrapper <div><div> yang tidak perlu --}}
                     <div class="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <div>
-                            <p class="text-xs text-ink-400">{{ __('loans_loan_code') }}</p>
-                            <code class="text-xs font-medium text-ink-700 bg-ink-50 px-1.5 py-0.5 rounded">{{ $loan->loan_code }}</code>
-                        </div>
-                        <div>
-                            <p class="text-xs text-ink-400">{{ __('loans_loan_date') }}</p>
-                            <p class="text-xs font-medium text-ink-700">{{ $loan->loan_date->format('d M Y') }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-ink-400">{{ __('loans_due_date') }}</p>
-                            <p class="text-xs font-medium {{ $loan->status === 'overdue' ? 'text-red-600' : 'text-ink-700' }}">
-                                {{ $loan->due_date->format('d M Y') }}
-                            </p>
-                        </div>
-                        <div>
-                            @if($loan->status === 'overdue')
-                                <p class="text-xs text-red-400">{{ __('loans_fine_est') }}</p>
-                                <p class="text-xs font-bold text-red-600">Rp {{ number_format($loan->calculateFine(), 0, ',', '.') }}</p>
-                            @else
-                                <p class="text-xs text-ink-400">{{ __('loans_time_left') }}</p>
-                                <p class="text-xs font-semibold text-emerald-600">{{ $loan->days_remaining }} {{ __('loans_days_left') }}</p>
-                            @endif
-                        </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                     </div>
 
                     {{-- Extend Button --}}
                     @if($canExtend)
                         <form method="POST" action="{{ route('user.loan.extend', $loan) }}" class="mt-2">
                             @csrf @method('PUT')
-                            <button type="submit" class="flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-lg hover:bg-blue-200">
-                                ⏰ {{ __('loans_extend_3_days') }}
+                            <button type="submit" onclick="event.stopPropagation()" class="flex items-center gap-1 px-2 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-lg hover:bg-blue-200">
+                                {{ __('loans_extend_3_days') }}
                             </button>
                         </form>
                     @elseif($loan->is_extended && $loan->extended_at)
@@ -194,24 +195,26 @@
                     {{-- PERBAIKAN: hapus wrapper <div><div> yang tidak perlu --}}
                     @if($loan->isDepositPending())
                         <div class="mt-2">
-                            <button type="button"
-                                onclick="document.getElementById('depositModal{{ $loan->id }}').style.display='flex'"
-                                class="flex items-center gap-1 px-2 py-1 bg-emerald-500 text-white text-xs font-medium rounded-lg hover:bg-emerald-600">
-                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-                                {{ __('loans_confirm_deposit') }}
-                            </button>
+                            <form method="POST" action="{{ route('user.loan.pay-deposit', $loan) }}">
+                                @csrf
+                                <button type="submit"
+                                    class="flex items-center gap-1 px-2 py-1 bg-emerald-500 text-white text-xs font-medium rounded-lg hover:bg-emerald-600">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                                    {{ __('loans_confirm_deposit') }}
+                                </button>
+                            </form>
                         </div>
                     @endif
                     @endif
 
                     {{-- Reading Progress / Bookmark --}}
                     <div class="mt-3" x-data="{ open{{ $loan->id }}: false }">
-                        <button @click="open{{ $loan->id }} = !open{{ $loan->id }}" class="flex items-center gap-2 text-xs text-primary-600 hover:text-primary-700">
+                        <button @click.stop="open{{ $loan->id }} = !open{{ $loan->id }}" class="flex items-center gap-2 text-xs text-primary-600 hover:text-primary-700">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                            <span>{{ __('loans_bookmark', ['page' => $loan->current_page ?? 0, 'total' => $loan->total_pages ?? $loan->book->total_pages ?? '?']) }}</span>
+                            <span>{{ __('loans_bookmark', ['page' => $loan->current_page ?? 0, 'total' => $loan->total_pages ?: $loan->book?->total_pages ?? '?']) }}</span>
                         </button>
 
-                        <div x-show="open{{ $loan->id }}" x-transition class="mt-2 p-3 bg-primary-50 rounded-lg">
+                        <div x-show="open{{ $loan->id }}" x-transition class="mt-2 p-3 bg-ink-50 rounded-lg">
                             <form onsubmit="event.preventDefault(); updateBookmark({{ $loan->id }}, this)">
                                 <div class="grid grid-cols-2 gap-2 mb-2">
                                     <div>
@@ -219,12 +222,12 @@
                                         <input type="number" name="current_page"
                                             value="{{ $loan->current_page ?? 0 }}"
                                             min="0"
-                                            max="{{ $loan->total_pages ?? $loan->book->total_pages ?? 0 }}"
+                                            max="{{ $loan->book->total_pages ?? 0 }}"
                                             class="w-full px-2 py-1.5 text-sm border rounded-lg">
                                     </div>
                                     <div>
                                         <label class="text-xs text-ink-500">{{ __('loans_total_pages') }}</label>
-                                        <p class="text-sm font-medium text-ink-700">{{ $loan->total_pages ?? $loan->book->total_pages ?? '?' }}</p>
+                                        <p class="text-sm font-medium text-ink-700">{{ $loan->total_pages ?: $loan->book?->total_pages ?? '?' }} </p>
                                     </div>
                                 </div>
                                 <div class="mb-2">
@@ -232,8 +235,8 @@
                                     <textarea name="notes" rows="2" class="w-full px-2 py-1.5 text-sm border rounded-lg"
                                         placeholder="{{ __('loans_notes_placeholder') }}">{{ $loan->bookmark_notes ?? '' }}</textarea>
                                 </div>
-                                <button type="submit" class="px-3 py-1.5 bg-primary-500 text-white text-xs rounded-lg hover:bg-primary-600">
-                                    💾 {{ __('loans_save_bookmark') }}
+                                <button type="submit" onclick="event.stopPropagation()" class="px-3 py-1.5 bg-primary-500 text-white text-xs rounded-lg hover:bg-primary-600">
+                                    {{ __('loans_save_bookmark') }}
                                 </button>
                             </form>
                         </div>
@@ -256,36 +259,7 @@
     </div>
     @endif
 
-    {{-- Deposit Modals --}}
-    @foreach($activeLoans->where('deposit_status', 'pending') as $loan)
-    <div id="depositModal{{ $loan->id }}"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-900/50"
-        style="display: none;"
-        onclick="if(event.target === this) this.style.display='none'">
-        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm overflow-hidden">
-            <div class="bg-gradient-to-r from-emerald-500 to-emerald-700 px-4 sm:px-6 py-4 text-white flex items-center justify-between">
-                <h3 class="font-display text-base sm:text-lg font-bold">{{ __('loans_confirm_deposit_title') }}</h3>
-                <button type="button"
-                    onclick="document.getElementById('depositModal{{ $loan->id }}').style.display='none'"
-                    class="text-white/80 hover:text-white p-1">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <div class="p-4 sm:p-6">
-                <p class="text-xs sm:text-sm text-ink-600 mb-4">{{ __('loans_deposit_instructions') }}</p>
-                <form method="POST" action="{{ route('user.loan.pay-deposit', $loan) }}" class="space-y-4">
-                    @csrf
-                    <input type="text" name="deposit_code" required
-                        class="w-full px-4 py-3 text-center text-lg font-mono uppercase border-2 border-ink-200 rounded-xl focus:border-emerald-500 focus:ring-0 focus:outline-none"
-                        placeholder="XXXXXXXX" maxlength="8">
-                    <button type="submit" class="w-full py-3 bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-colors text-sm sm:text-base">
-                        {{ __('loans_verify') }}
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
-    @endforeach
+
 
     {{-- History --}}
     <div>
@@ -309,7 +283,7 @@
                     </thead>
                     <tbody class="divide-y divide-ink-200">
                         @foreach($historyLoans as $loan)
-                        <tr class="hover:bg-ink-50/30 transition-colors">
+                        <tr class="hover:bg-ink-50/30 transition-colors cursor-pointer" onclick="window.location='{{ route('user.loan.show', $loan) }}'">
                             <td class="px-5 py-3.5">
                                 <p class="font-medium text-ink-800 text-xs">{{ $loan->book->title }}</p>
                                 <p class="text-ink-400 text-xs">{{ $loan->book->author->name }}</p>
@@ -348,5 +322,7 @@
     </div>
 
 </div>
+
+
 @endsection
 

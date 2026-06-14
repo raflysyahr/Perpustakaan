@@ -14,6 +14,8 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Exceptions\SuccessException;
+use App\Models\WalletTransaction;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class LoanController extends Controller
 {
@@ -50,6 +52,8 @@ class LoanController extends Controller
             ->latest()
             ->take(5)
             ->get();
+
+        $user->load('wallet');
 
         return view('user.dashboard', compact('activeLoans', 'bookings', 'loansWithBookmark', 'stats', 'wishlists'));
     }
@@ -148,6 +152,39 @@ class LoanController extends Controller
             'historyLoans',
             'totalFines',
             'bookIdsWithQueue',
+        ));
+    }
+
+    public function showLoan(BookLoan $loan)
+    {
+        if ($loan->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $loan->load('book.author', 'book.publisher', 'book.category');
+
+        // Cek antrian booking untuk buku ini
+        $queueCount = Booking::where('book_id', $loan->book_id)
+            ->where('status', 'waiting')
+            ->count();
+
+        // Hitung status
+        $canExtend = $loan->canExtend();
+        $hasQueue  = $queueCount > 0;
+
+        // Hitung progress reading
+        $totalPages = $loan->total_pages ?? $loan->book->total_pages ?? 0;
+        $currentPage = $loan->current_page ?? 0;
+        $progressPercent = $totalPages > 0 ? min(100, round(($currentPage / $totalPages) * 100)) : 0;
+
+        return view('user.loan-detail', compact(
+            'loan',
+            'canExtend',
+            'hasQueue',
+            'queueCount',
+            'totalPages',
+            'currentPage',
+            'progressPercent',
         ));
     }
 
@@ -284,8 +321,7 @@ class LoanController extends Controller
 
     } catch (\Exception $e) {
         Log::error('Loan request failed: ' . $e->getMessage());
-        return back()->with('error', $e->getMessage());
-//        return back()->with('error', __('operation_failed'));
+        return back()->with('error', __('operation_failed'));
     }
 }
 
@@ -404,8 +440,7 @@ public function bookLoan(Request $request, Book $book)
 
     } catch (\Exception $e) {
         Log::error('Booking/queue failed: ' . $e->getMessage());
-        // PERBAIKAN: Gunakan $e->getMessage() agar spesifik
-        return back()->with('error', $e->getMessage());
+        return back()->with('error', __('operation_failed'));
     }
 }
 
@@ -461,7 +496,7 @@ public function cancelBooking(Booking $booking)
 
     } catch (\Exception $e) {
         Log::error('Cancel booking failed: ' . $e->getMessage());
-        return back()->with('error', $e->getMessage());
+        return back()->with('error', __('operation_failed'));
     }
 }
 
@@ -506,7 +541,7 @@ public function cancelBooking(Booking $booking)
 
         } catch (\Exception $e){
             Log::error('Cancel loan request failed: ' . $e->getMessage());
-            return back()->with('error', $e->getMessage());
+            return back()->with('error', __('operation_failed'));
         }
     }
 
@@ -568,7 +603,7 @@ public function cancelBooking(Booking $booking)
 
     } catch (\Exception $e) {
         Log::error('Admin cancel booking failed: ' . $e->getMessage());
-        return back()->with('error', $e->getMessage());
+        return back()->with('error', __('operation_failed'));
     }
 }
 
@@ -688,7 +723,6 @@ public function cancelBooking(Booking $booking)
             if ($book->requiresDeposit()) {
                 $loanData['deposit_amount'] = $book->deposit_amount;
                 $loanData['deposit_status'] = 'pending';
-                $loanData['deposit_code']   = strtoupper(substr(md5(uniqid()), 0, 8));
             }
 
             $loan = BookLoan::create($loanData);
@@ -705,7 +739,6 @@ public function cancelBooking(Booking $booking)
                     'message'    => __('deposit_required_message', [
                         'title'  => $book->title,
                         'amount' => number_format($book->deposit_amount, 0, ',', '.'),
-                        'code'   => $loanData['deposit_code'],
                     ]),
                     'type'       => 'warning',
                     'icon'       => 'currency-dollar',
@@ -713,7 +746,6 @@ public function cancelBooking(Booking $booking)
                 ]);
 
                 // Deposit: stok belum dikurangi, tunggu konfirmasi pembayaran
-                $depositCode = $loanData['deposit_code'];
             } else {
                 $book->decrement('available_stock');
                 $loanRequest->update(['status' => 'approved']);
@@ -743,7 +775,7 @@ public function cancelBooking(Booking $booking)
 
     } catch (\Exception $e) {
         Log::error('Loan approval failed: ' . $e->getMessage());
-        return back()->with('error', $e->getMessage());
+        return back()->with('error', __('operation_failed'));
     }
 }
 
@@ -781,17 +813,67 @@ public function cancelBooking(Booking $booking)
             $freshLoan->update($loanData);
             $book->increment('available_stock');
 
+            // ✅ Proses wallet hanya jika deposit sudah dibayar via wallet
             if ($freshLoan->hasDeposit() && $freshLoan->isDepositPaid()) {
-                $bookDamaged = $request->boolean('book_damaged', false);
-                $bookLost = $request->boolean('book_lost', false);
+                $wallet = $freshLoan->user->wallet()->lockForUpdate()->first();
 
-                if ($bookLost) {
+                $bookDamaged = $request->boolean('book_damaged', false);
+                $bookLost    = $request->boolean('book_lost', false);
+
+                if ($bookLost || $bookDamaged) {
+                    // Buku hilang/rusak → deposit hangus
+                    $wallet->decrement('locked_balance', $freshLoan->deposit_amount);
+
+                    WalletTransaction::create([
+                        'user_id'     => $freshLoan->user_id,
+                        'order_id'    => 'FORF-' . $freshLoan->id . '-' . time(),
+                        'type'        => 'fine',
+                        'amount'      => $freshLoan->deposit_amount,
+                        'status'      => 'success',
+                        'description' => 'Deposit hangus (' . ($bookLost ? 'buku hilang' : 'buku rusak') . '): ' . $freshLoan->book->title,
+                    ]);
+
                     $freshLoan->forfeitDeposit();
                     $depositForfeited = true;
-                } elseif ($bookDamaged) {
-                    $freshLoan->forfeitDeposit();
-                    $depositForfeited = true;
+
+                } elseif ($fineAmount > 0) {
+                    // Ada denda keterlambatan → potong dari deposit, sisa dikembalikan
+                    $wallet->deductFine($freshLoan->deposit_amount, $fineAmount);
+
+                    WalletTransaction::create([
+                        'user_id'     => $freshLoan->user_id,
+                        'order_id'    => 'FINE-' . $freshLoan->id . '-' . time(),
+                        'type'        => 'fine',
+                        'amount'      => $fineAmount,
+                        'status'      => 'success',
+                        'description' => 'Denda keterlambatan: ' . $freshLoan->book->title,
+                    ]);
+
+                    WalletTransaction::create([
+                        'user_id'     => $freshLoan->user_id,
+                        'order_id'    => 'UNLO-' . $freshLoan->id . '-' . time(),
+                        'type'        => 'deposit_unlock',
+                        'amount'      => $freshLoan->deposit_amount - $fineAmount,
+                        'status'      => 'success',
+                        'description' => 'Deposit dikembalikan (setelah denda): ' . $freshLoan->book->title,
+                    ]);
+
+                    $freshLoan->refundDeposit();
+                    $depositRefunded = true;
+
                 } else {
+                    // Tidak ada denda, buku aman → kembalikan deposit penuh
+                    $wallet->unlockBalance($freshLoan->deposit_amount);
+
+                    WalletTransaction::create([
+                        'user_id'     => $freshLoan->user_id,
+                        'order_id'    => 'UNLO-' . $freshLoan->id . '-' . time(),
+                        'type'        => 'deposit_unlock',
+                        'amount'      => $freshLoan->deposit_amount,
+                        'status'      => 'success',
+                        'description' => 'Deposit dikembalikan penuh: ' . $freshLoan->book->title,
+                    ]);
+
                     $freshLoan->refundDeposit();
                     $depositRefunded = true;
                 }
@@ -847,7 +929,7 @@ public function cancelBooking(Booking $booking)
 
     } catch (\Exception $e) {
         Log::error('Return loan failed: ' . $e->getMessage());
-        return back()->with('error', $e->getMessage());
+        return back()->with('error', __('operation_failed'));
     }
 }
 
@@ -889,27 +971,98 @@ public function updateOverdueStatus()
 
     public function payFine(BookLoan $loan)
     {
-        try{
+try {
+        DB::transaction(function () use ($loan) {
+            $freshLoan = BookLoan::lockForUpdate()->findOrFail($loan->id);
+
+            $wallet = Auth::user()->wallet()->lockForUpdate()->first();
+
+            // ✅ Guard: pastikan wallet ada
+            if (!$wallet) {
+                throw new \Exception('Wallet tidak ditemukan');
+            }
+
+            if ($freshLoan->fine_amount <= 0 || $freshLoan->fine_paid) {
+                throw new \Exception(__('no_fines'));
+            }
+
+            // ✅ Cek saldo cukup untuk bayar denda
+            if (!$wallet->isBalanceSufficient($freshLoan->fine_amount)) {
+                throw new \Exception('Saldo tidak cukup untuk membayar denda');
+            }
+
+            // ✅ Potong saldo wallet
+            $wallet->decrement('balance', $freshLoan->fine_amount);
+
+            // ✅ Catat transaksi
+            WalletTransaction::create([
+                'user_id'     => Auth::id(),
+                'order_id'    => 'FINE-PAY-' . $freshLoan->id . '-' . time(),
+                'type'        => 'fine',
+                'amount'      => $freshLoan->fine_amount,
+                'status'      => 'success',
+                'description' => 'Bayar denda: ' . $freshLoan->book->title,
+            ]);
+
+            $freshLoan->update(['fine_paid' => true]);
+        });
+
+        return back()->with('success', __('fine_marked_paid'));
+
+    } catch (\Exception $e) {
+        Log::error('Pay fine failed: ' . $e->getMessage());
+        return back()->with('error', $e->getMessage());
+    }
+
+    }
+
+    public function payFineUser(BookLoan $loan)
+    {
+        try {
             DB::transaction(function () use ($loan) {
                 $freshLoan = BookLoan::lockForUpdate()->findOrFail($loan->id);
+
+                // ✅ Otorisasi: hanya pemilik pinjaman yang bisa bayar
+                if ($freshLoan->user_id !== Auth::id()) {
+                    throw new \Exception(__('unauthorized'));
+                }
+
+                $wallet = Auth::user()->wallet()->lockForUpdate()->first();
+
+                // ✅ Guard: pastikan wallet ada
+                if (!$wallet) {
+                    throw new \Exception('Wallet tidak ditemukan');
+                }
 
                 if ($freshLoan->fine_amount <= 0 || $freshLoan->fine_paid) {
                     throw new \Exception(__('no_fines'));
                 }
 
-                // ✅ Update di akhir, tanpa throw
-                $freshLoan->update(['fine_paid' => true]);
+                // ✅ Cek saldo cukup untuk bayar denda
+                if (!$wallet->isBalanceSufficient($freshLoan->fine_amount)) {
+                    throw new \Exception('Saldo tidak cukup untuk membayar denda');
+                }
 
+                // ✅ Potong saldo wallet
+                $wallet->decrement('balance', $freshLoan->fine_amount);
+
+                // ✅ Catat transaksi
+                WalletTransaction::create([
+                    'user_id'     => Auth::id(),
+                    'order_id'    => 'FINE-PAY-' . $freshLoan->id . '-' . time(),
+                    'type'        => 'fine',
+                    'amount'      => $freshLoan->fine_amount,
+                    'status'      => 'success',
+                    'description' => 'Bayar denda: ' . $freshLoan->book->title,
+                ]);
+
+                $freshLoan->update(['fine_paid' => true]);
             });
 
             return back()->with('success', __('fine_marked_paid'));
 
-        } catch (SuccessException $e) {
-        // ✅ Sukses → redirect kemana saja
-                return back()->with('success', $e->getMessage());
-
-        }catch (\Exception $e) {
-            Log::error('Reject loan failed: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            Log::error('Pay fine failed: ' . $e->getMessage());
             return back()->with('error', $e->getMessage());
         }
     }
@@ -925,7 +1078,7 @@ public function updateOverdueStatus()
         }
 
         // Ambil nilai total pages dari loan, fallback ke book
-        $maxPage = $loan->total_pages ?? $loan->book?->total_pages;
+        $maxPage = $loan->total_pages ?: $loan->book?->total_pages;
 
         // Jika total_pages tidak diketahui sama sekali, tolak request
         if (is_null($maxPage) || $maxPage < 1) {
@@ -982,58 +1135,69 @@ public function updateOverdueStatus()
         }
     }
 
-    public function payDeposit(Request $request, BookLoan $loan)
+    public function payDeposit(BookLoan $loan)
     {
-        $request->validate([
-            'deposit_code' => 'required|string'
-        ]);
-
         try {
-            DB::transaction(function () use ($request, $loan) {
-                $freshLoan = BookLoan::lockForUpdate()->findOrFail($loan->id);
-                $book = Book::lockForUpdate()->findOrFail($freshLoan->book_id);
+        DB::transaction(function () use ($loan) {
+            $freshLoan = BookLoan::lockForUpdate()->findOrFail($loan->id);
+            $book      = Book::lockForUpdate()->findOrFail($freshLoan->book_id);
+            $wallet    = Auth::user()->wallet()->lockForUpdate()->first();
 
-                if ($freshLoan->user_id !== Auth::id()) {
-                    throw new \Exception(__('unauthorized'));
-                }
+            if ($freshLoan->user_id !== Auth::id()) {
+                throw new \Exception(__('unauthorized'));
+            }
 
-                if (!$freshLoan->hasDeposit()) {
-                    throw new \Exception(__('no_deposit_required'));
-                }
+            if (!$freshLoan->hasDeposit()) {
+                throw new \Exception(__('no_deposit_required'));
+            }
 
-                if ($freshLoan->isDepositPaid()) {
-                    throw new \Exception(__('deposit_already_paid'));
-                }
+            if ($freshLoan->isDepositPaid()) {
+                throw new \Exception(__('deposit_already_paid'));
+            }
 
-                if ($freshLoan->status === 'returned') {
-                    throw new \Exception(__('loan_already_returned'));
-                }
+            if ($freshLoan->status === 'returned') {
+                throw new \Exception(__('loan_already_returned'));
+            }
 
-                if (strtoupper($request->deposit_code) !== $freshLoan->deposit_code) {
-                    throw new \Exception(__('deposit_code_incorrect'));
-                }
+            // ✅ Cek saldo wallet cukup
+            if (!$wallet->isBalanceSufficient($freshLoan->deposit_amount)) {
+                throw new \Exception('Saldo wallet tidak cukup, silakan topup terlebih dahulu');
+            }
 
-                $freshLoan->payDeposit();
-                $book->decrement('available_stock');
+            // ✅ Kunci saldo dari wallet
+            $wallet->lockBalance($freshLoan->deposit_amount);
 
-                Notification::create([
-                    'user_id' => $freshLoan->user_id,
-                    'title'   => __('deposit_confirmed_title'),
-                    'message' => __('deposit_confirmed_message', [
-                        'amount' => number_format($freshLoan->deposit_amount, 0, ',', '.'),
-                        'title'  => $book->title,
-                    ]),
-                    'type'    => 'success',
-                    'icon'    => 'check-circle',
-                ]);
-            });
+            // ✅ Catat transaksi wallet
+            WalletTransaction::create([
+                'user_id'     => Auth::id(),
+                'order_id'    => 'DEP-' . $freshLoan->id . '-' . time(),
+                'type'        => 'deposit_lock',
+                'amount'      => $freshLoan->deposit_amount,
+                'status'      => 'success',
+                'description' => 'Deposit pinjam buku: ' . $book->title,
+            ]);
 
-            return back()->with('success', __('deposit_confirmed'));
+            $freshLoan->payDeposit();
+            $book->decrement('available_stock');
 
-        } catch (\Exception $e) {
-            Log::error('Pay deposit failed: ' . $e->getMessage());
-            return back()->with('error', $e->getMessage());
-        }
+            Notification::create([
+                'user_id' => $freshLoan->user_id,
+                'title'   => __('deposit_confirmed_title'),
+                'message' => __('deposit_confirmed_message', [
+                    'amount' => number_format($freshLoan->deposit_amount, 0, ',', '.'),
+                    'title'  => $book->title,
+                ]),
+                'type' => 'success',
+                'icon' => 'check-circle',
+            ]);
+        });
+
+        return back()->with('success', __('deposit_confirmed'));
+
+    } catch (\Exception $e) {
+        Log::error('Pay deposit failed: ' . $e->getMessage());
+        return back()->with('error', $e->getMessage());
+    }
     }
 
     /**
@@ -1047,5 +1211,39 @@ public function updateOverdueStatus()
             ->where('status', 'waiting')
             ->update(['status' => 'completed']);
     }
+
+
+public function printTicket(BookLoan $loan)
+{
+    if ($loan->user_id !== Auth::id()) {
+        abort(403);
+    }
+
+    $loan->load('book.author', 'book.publisher');
+
+    // Gunakan cara yang sama seperti showLoan()
+    $queueCount = Booking::where('book_id', $loan->book_id)
+        ->where('status', 'waiting')
+        ->count();
+
+    // Siapkan data yang sama seperti show()
+    //$hasQueue     = $loan->queues()->exists();
+    //    $queueCount   = $loan->queues()->count();
+     $hasQueue    = $queueCount > 0;
+    $canExtend   = $loan->canExtend();
+    $canExtend    = !$loan->is_extended && !$hasQueue && $loan->status !== 'overdue';
+    $currentPage  = $loan->reading_progress ?? 0;
+    $totalPages   = $loan->book->total_pages ?? 0;
+    $progressPercent = $totalPages > 0 ? round(($currentPage / $totalPages) * 100) : 0;
+
+    $pdf = Pdf::loadView('user.loan-detail-pdf', compact(
+        'loan', 'hasQueue', 'queueCount', 'canExtend',
+        'currentPage', 'totalPages', 'progressPercent'
+    ));
+
+    return $pdf->stream('loan-' . $loan->loan_code . '.pdf');
+    // Atau ->download(...) kalau mau langsung download
 }
+}
+
 

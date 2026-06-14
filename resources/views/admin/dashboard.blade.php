@@ -360,7 +360,7 @@
                     <svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 </div>
                 <h3 class="font-display text-xl font-bold text-ink-900 mb-2">{{ __('return_confirmation') }}</h3>
-                <p class="text-ink-600 mb-6">{{ __('return_confirm_message', ['title' => '<span id="modalBookTitle" class="font-semibold text-ink-800"></span>']) }}</p>
+                <p class="text-ink-600 mb-6">{!! __('return_confirm_message', ['title' => '<span id="modalBookTitle" class="font-semibold text-ink-800"></span>']) !!}</p>
 
                 <div class="flex gap-3">
                     <button type="button" onclick="closeReturnModal()" class="flex-1 px-4 py-2.5 border border-ink-300 text-ink-700 font-semibold rounded-xl hover:bg-ink-100 transition-colors">

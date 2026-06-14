@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
         then: function () {
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
 
         $middleware->prepend(\App\Http\Middleware\CheckInstalled::class);
         $middleware->appendToGroup('web', \App\Http\Middleware\Localization::class);
@@ -34,7 +36,20 @@ return Application::configure(basePath: dirname(__DIR__))
             'localize' => \App\Http\Middleware\Localization::class,
         ]);
     })->withSchedule(function (Schedule $schedule) {
-        $schedule->command('bookings:expire')->everyMinute();
+        // Jalankan pengecekan expired booking setiap 1 menit
+        $schedule->command('bookings:expire')
+                 ->everyMinute()
+                 ->withoutOverlapping()
+                 ->runInBackground()
+                 ->appendOutputTo(storage_path('logs/bookings-expire.log'));
+
+        // Expire wallet topup yang pending > 24 jam
+        $schedule->call(function () {
+            \App\Models\WalletTransaction::where('status', 'pending')
+                ->where('type', 'topup')
+                ->where('created_at', '<', now()->subHours(24))
+                ->update(['status' => 'expired']);
+        })->hourly();
     })->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (\Throwable $e, \Illuminate\Http\Request $request) {
 

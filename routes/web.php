@@ -15,6 +15,10 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\PhoneVerificationController;
 use App\Http\Controllers\ReviewController;
 
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\WalletController;
+
+use App\Http\Controllers\Admin\WithdrawalController;
 
 
 
@@ -23,11 +27,7 @@ use App\Http\Controllers\ReviewController;
 
 
 
-
-
-
-
-
+Route::post('/midtrans/notification', [PaymentController::class, 'notification']);
 
 // Language Switcher
 Route::get('/lang/{locale}', function (string $locale) {
@@ -67,19 +67,57 @@ Route::get('/books/{book:slug}/ebook', [BookController::class, 'viewEbook'])->na
 Route::get('/books/{book:slug}/ebook/stream', [BookController::class, 'streamEbook'])->name('books.ebook.stream')->middleware(['auth','signed']);
 
 
+
+
+// ═══════════════════════════════════════════════
+// Tambahkan ke routes/web.php
+// di dalam Route::middleware('auth')->group(...)
+// ═══════════════════════════════════════════════
+
+Route::prefix('user/wallet')->name('user.wallet.')->middleware(['auth', 'verified', 'user.role'])->group(function () {
+
+    // Halaman utama wallet
+    Route::get('/', [WalletController::class, 'index'])->name('index');
+
+    // Topup — POST form (pilih metode + nominal)
+    Route::post('/topup', [WalletController::class, 'topup'])->name('topup');
+
+    // Halaman payment detail (setelah topup)
+    Route::get('/payment', [WalletController::class, 'paymentPage'])->name('payment');
+
+    // Polling check status
+    Route::get('/check-status', [WalletController::class, 'checkStatus'])->name('check-status');
+
+    // Cancel transaksi
+    Route::post('/cancel/{orderId}', [WalletController::class, 'cancel'])->name('cancel');
+
+    // Withdraw
+    Route::post('/withdraw', [WalletController::class, 'withdraw'])->name('withdraw');
+});
+
+
+
+
+
 // User Routes (butuh email terverifikasi)
 Route::middleware(['auth', 'verified', 'user.role'])->prefix('user')->name('user.')->group(function () {
+
+
     Route::get('/loans', [LoanController::class, 'myLoans'])->name('loans');
+    Route::get('/loans/{loan}', [LoanController::class, 'showLoan'])->name('loan.show');
+    Route::get('/loans/{loan}/print', [LoanController::class, 'printTicket'])->name('loan.print');
     Route::get('/dashboard', [LoanController::class, 'userDashboard'])->name('dashboard');
     Route::get('/wishlist', [LoanController::class, 'myWishlist'])->name('wishlist');
     Route::post('/books/{book}/wishlist', [LoanController::class, 'addToWishlist'])->name('wishlist.add');
     Route::delete('/wishlist/{wishlist}', [LoanController::class, 'removeFromWishlist'])->name('wishlist.remove');
     Route::post('/books/{book}/request', [LoanController::class, 'requestLoan'])->name('request-loan')->middleware('throttle:10,1');
     Route::delete('/books/{book}/request', [LoanController::class, 'cancelLoanRequest'])->name('loan-requests.cancel');
+
     Route::post('/books/{book}/book', [LoanController::class, 'bookLoan'])->name('book-loan')->middleware('throttle:10,1');
     Route::put('/loans/{loan}/bookmark', [LoanController::class, 'updateBookmark'])->name('loan.bookmark');
     Route::put('/loans/{loan}/extend', [LoanController::class, 'extendLoan'])->name('loan.extend');
     Route::post('/loans/{loan}/pay-deposit', [LoanController::class, 'payDeposit'])->name('loan.pay-deposit');
+    Route::post('/loans/{loan}/pay-fine', [LoanController::class, 'payFineUser'])->name('loan.pay-fine');
     Route::get('/bookings', [LoanController::class, 'myBookings'])->name('bookings');
     Route::post('/bookings/{booking}/cancel', [LoanController::class, 'cancelBooking'])->name('booking.cancel');
     Route::get('/profile', [HomeController::class, 'profile'])->name('profile');
@@ -125,6 +163,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/loan-requests', [LoanController::class, 'adminRequests'])->name('loan-requests');
     Route::post('/loan-requests/{loanRequest}/approve', [LoanController::class, 'approveLoan'])->name('loan-requests.approve');
     Route::post('/loan-requests/{loanRequest}/reject', [LoanController::class, 'rejectLoan'])->name('loan-requests.reject');
+
+    Route::get('/withdrawals', [WithdrawalController::class, 'index'])->name('admin.withdrawals.index');
+Route::post('/withdrawals/{id}/approve', [WithdrawalController::class, 'approve']);
+Route::post('/withdrawals/{id}/reject', [WithdrawalController::class, 'reject']);
 
     // Users Management
     Route::get('/users', [AdminController::class, 'users'])->name('users.index');
